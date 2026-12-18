@@ -76,79 +76,32 @@ The name on screen is **Aquila**. Do not put the old working title "Redstring" i
 
 ## Parallel subagents
 
-Frontend and backend are different directory trees. They meet only at `src/contracts/`, which Step 0 freezes. Two agents can run at the same time, in two git worktrees, without editing the same files.
+One agent per worktree. Edit only that lane's files. After Step 0, these are frozen: `src/contracts/**`, `src/db/index.ts`, `package.json`, `next.config.ts`. Ask before changing them.
 
-Create the worktrees from `main` after Step 0 is pushed:
+| Lane | Who | Branch | Owns |
+|---|---|---|---|
+| Board | Grok | `board` | `src/app/page.tsx`, `layout.tsx`, `globals.css`, `src/board/**`, `src/app/api/cases/[id]/export/**` |
+| Tracer | Grok | `tracer` | `src/adapters/**`, `src/tracer/**`, `src/db/cache.ts` |
+| Agents | Grok | `agents` | `src/agents/**`, `src/db/cases.ts`, `src/app/api/cases/**` except export |
+| Labels and demo | Claude Code | `labels-demo`, worktree `../aquila-labels` | `src/labels/**`, `src/db/labels.ts`, `scripts/**`, `data/**`, `README.md`, `docs/BUILD_LOG.md`, `docs/VIDEO.md` |
 
-```bash
-git worktree add ../aquila-frontend -b frontend
-git worktree add ../aquila-backend -b backend
-```
+Do not touch `../aquila-labels` or any file in that lane.
 
-Run one subagent in each worktree. Do not open a second agent in a worktree that already has one. Do not let either agent edit `package.json`, `next.config.ts`, `src/contracts/**`, `src/db/index.ts`, `docs/PLAN.md`, `docs/DESIGN.md`, or `docs/brand/**`.
+Worktrees for the Grok lanes are created from `main` after Step 0. Each has its own `npm install` and its own `.env`. Commit on the lane branch. Do not merge or push to `main` unless the user asks.
 
-### Frontend agent
+Shared calls, do not rename them:
 
-Worktree: `../aquila-frontend`. Scope: the board a person sees.
+- `lookupLabel({ chain, address })` in `src/labels/lookup.ts` is synchronous and returns `{ name, category, source }` or `null`. `null` is normal.
+- `runCase(seed, caseId)` resolves when the case has finished, or throws.
+- `src/db/cases.ts` exports `createCase(seed)`, `getCase(id)`, and `listEvents(caseId): SsePayload[]` in emit order.
+- `data/demo/events.jsonl` is one `SsePayload` per line: `{"event":"node.added","data":{"node":{...}}}`. `GET /api/cases/demo/events` replays it with short delays and no network. `GET /api/cases/demo` returns `data/demo/case.json`.
+- Every Blockscout and Etherscan response goes through `src/db/cache.ts`. A second run of the same URLs makes no new calls.
 
-Owns:
+Tracing three chains at depth 2 can need about 243 calls, and the cap is 200. Expand the largest flows first, share the budget across chains, and stop at any `LIMITS` cap.
 
-- `src/app/page.tsx`
-- `src/app/layout.tsx`
-- `src/app/globals.css`
-- `src/board/**`
+The eagle SVG uses `currentColor`. An `<img>` renders it black. Inline it, or use a CSS mask, so the mark is `#5c6570`.
 
-Does:
-
-- Render the mock case, then the live case, in React Flow.
-- Draw cards, the three string styles, chain lanes, the side panel, filter chips, and the legend.
-- Subscribe to `GET /api/cases/:id/events` and apply `node.added`, `edge.added`, `edge.updated`, `notes.ready`, `agent.event`, `case.done`, `case.error`.
-- Call `POST /api/cases`, `GET /api/cases/:id`, `POST /api/cases/:id/actions`, and `GET /api/cases/:id/export?format=md`.
-- Keep the gray metallic CI and the eagle header.
-
-Does not add routes under `src/app/api/`. If the export body needs a new field, ask for it in the `Case` type. Do not invent the field in the client.
-
-Done when `/api/cases/mock/events` plays the mock on the board, a click shows a tx hash or a URL, and the export view downloads Markdown.
-
-### Backend agent
-
-Worktree: `../aquila-backend`. Scope: data, tracing, agents, and every API route.
-
-Owns:
-
-- `src/app/api/**` (including export)
-- `src/adapters/**`
-- `src/tracer/**`
-- `src/agents/**`
-- `src/db/cache.ts`, `src/db/cases.ts`, `src/db/labels.ts`
-- `src/labels/**`
-- `scripts/**`
-- `data/**`
-
-Does:
-
-- Blockscout reads, Etherscan contract source, SQLite cache, tracing rules, bridge hunter.
-- Orchestrator, labeler, OSINT, analyst, fact-checker, prompts, SSE.
-- Label import and the demo prefetch that writes `data/demo/case.json` and `data/demo/events.jsonl`.
-- `GET /api/cases/mock/events` replays the mock with no network. `GET /api/cases/demo/events` replays the prefetched file with no network.
-
-Does not edit `src/board/**` or the page files. Shape responses to the types in `src/contracts/`. Do not add an SSE event name that is not in the plan.
-
-Done when `POST /api/cases` streams a real trace, notes, a fact-checker verdict, and `case.done`, and a second run of the same case is served from cache.
-
-### What both sides already share
-
-Frozen in `src/contracts/` after Step 0:
-
-- `Case`, `CaseNode`, `CaseEdge`, `Evidence`, `CaseNotes`, `AgentEvent`
-- SSE names and JSON payloads
-- tool signatures for `getTransactions`, `getTokenTransfers`, `getInternalTxs`, `lookupLabel`, `getContractSource`
-- zod schemas
-- `mock-case.json` (15 fictional nodes, all three edge kinds)
-
-The frontend can finish against the mock SSE stream while the backend is still on the first live chain. Neither side blocks the other on an unplanned type change.
-
-Humans on the team map onto the same trees. Board UI is the frontend worktree. Tracer, agents, labels, and the demo cache are the backend worktree. Docs for the submission (`README.md`, `docs/BUILD_LOG.md`, `docs/VIDEO.md`) stay on `main` unless a task names them.
+Frozen contracts in `src/contracts/`: `Case`, `CaseNode`, `CaseEdge`, `Evidence`, `CaseNotes`, `AgentEvent`, SSE names, tool signatures, zod schemas, and `mock-case.json`.
 
 ## Evidence
 
