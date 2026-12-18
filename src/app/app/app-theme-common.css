@@ -103,3 +103,29 @@
 :root .inv-shell .tb-page .tb-form button {
   height: 40px;
 }
+
+/* Mid-size screens: keep the header readable. The "Recorded real case" chip goes first,
+   then the trace field moves to its own row instead of being squeezed. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  :root .inv-shell .inv-demo {
+    display: none;
+  }
+  :root .inv-shell .inv-crumb ol {
+    min-width: max-content;
+  }
+}
+@media (min-width: 900px) and (max-width: 1149px) {
+  :root .inv-shell .inv-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 52px;
+    row-gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  :root .inv-shell .inv-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+}
