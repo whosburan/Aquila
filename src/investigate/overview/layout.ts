@@ -12,6 +12,8 @@ import type {
 
 export type MindKind = "subject" | "branch" | "wallet" | "post" | "cluster";
 
+export type MindIcon = "wallet" | "bridge" | "exchange" | "bitcoin" | "x" | "web" | "official" | "list";
+
 export type MindData = {
   kind: MindKind;
   depth: number;
@@ -23,6 +25,9 @@ export type MindData = {
   tone: "default" | "subject" | "high" | "sanctions";
   selKind: string;
   selId: string;
+  icon: MindIcon;
+  /** A caveat the card must show, such as a source that could not be opened. */
+  warning?: string;
 };
 
 export type MindEdgeData = {
@@ -53,31 +58,20 @@ export type MapDetail = {
 };
 
 export const NODE_SIZE: Record<MindKind, { width: number; height: number }> = {
-  subject: { width: 196, height: 96 },
-  branch: { width: 142, height: 32 },
-  wallet: { width: 158, height: 68 },
-  post: { width: 164, height: 72 },
-  cluster: { width: 142, height: 60 },
+  subject: { width: 208, height: 104 },
+  branch: { width: 240, height: 36 },
+  wallet: { width: 224, height: 72 },
+  post: { width: 240, height: 72 },
+  cluster: { width: 240, height: 72 },
 };
 
-const WALLET_CAP = 5;
-const POST_CAP = 4;
-const SAME_OWNER_CAP = 6;
+const WALLET_CAP = 6;
+const POST_CAP = 3;
+const HIT_CAP = 4;
 const SOURCE_CAP = 5;
 
 const SILVER = "#8A8F96";
 const RED = "#B3261E";
-
-const RING = {
-  root: { rx: 280, ry: 158 },
-  leaf: { rx: 530, ry: 304 },
-} as const;
-
-const BRANCH_ANGLE = {
-  money: 0,
-  social: -2.15,
-  network: 2.15,
-} as const;
 
 const BUCKETS = ["Flagged", "Bridges", "Exchanges", "Wallets"] as const;
 type Bucket = (typeof BUCKETS)[number];
@@ -114,17 +108,9 @@ const PLATFORM_LABEL: Record<Post["platform"], string> = {
   forum: "Forum",
 };
 
-type Side = "left" | "right" | "top" | "bottom";
-type RingName = "center" | "root" | "leaf";
+type Side = "left" | "right";
 
-type Spot = {
-  id: string;
-  kind: MindKind;
-  ring: RingName;
-  angle: number;
-  t: number;
-  data: MindData;
-};
+type Spot = { id: string; kind: MindKind; at: XY; data: MindData };
 
 type XY = { x: number; y: number };
 
@@ -185,8 +171,10 @@ function showAmount(flow: Flow): boolean {
 }
 
 function moneyLeaves(inv: Investigation): { wallet: Wallet; flow: Flow | undefined }[] {
+  const subject = inv.wallets.find((wallet) => wallet.id === inv.subjectWalletId)?.address;
   const ranked = inv.wallets
-    .filter((wallet) => wallet.id !== inv.subjectWalletId)
+    // The traced address on another chain is the same wallet, already in the middle.
+    .filter((wallet) => wallet.id !== inv.subjectWalletId && wallet.address !== subject)
     .map((wallet) => ({ wallet, usd: volume(inv.flows, wallet.id) }))
     .sort((a, b) => b.usd - a.usd || a.wallet.label.localeCompare(b.wallet.label));
   const chosen = ranked.slice(0, WALLET_CAP).map((item) => item.wallet);
@@ -195,7 +183,7 @@ function moneyLeaves(inv: Investigation): { wallet: Wallet; flow: Flow | undefin
   for (const flow of inv.flows) {
     if (flow.kind !== "likely-same-owner" || chosen.length >= WALLET_CAP + 1) continue;
     for (const id of [flow.from, flow.to]) {
-      if (id === inv.subjectWalletId || shown.has(id)) continue;
+      if (id === inv.subjectWalletId || shown.has(id) || id.endsWith(`:${subject}`)) continue;
       const other = flow.from === id ? flow.to : flow.from;
       if (other !== inv.subjectWalletId && !shown.has(other)) continue;
       const wallet = inv.wallets.find((item) => item.id === id);
@@ -224,124 +212,16 @@ function socialLeaves(inv: Investigation): Post[] {
     .slice(0, POST_CAP);
 }
 
-function networkLeaves(inv: Investigation): { group: NetworkHit["group"]; hits: NetworkHit[] }[] {
-  const grouped = new Map<NetworkHit["group"], NetworkHit[]>();
-  for (const hit of inv.network) {
-    const list = grouped.get(hit.group) ?? [];
-    list.push(hit);
-    grouped.set(hit.group, list);
-  }
-  const leaves: { group: NetworkHit["group"]; hits: NetworkHit[] }[] = [];
-  for (const group of GROUP_ORDER) {
-    const hits = grouped.get(group);
-    if (!hits || hits.length === 0) continue;
-    hits.sort((a, b) => b.confidence - a.confidence || a.title.localeCompare(b.title));
-    leaves.push({ group, hits });
-  }
-  return leaves;
-}
-
-function leafBoxesOverlap(
-  a: number,
-  b: number,
-  size: { width: number; height: number },
-  gap: number,
-): boolean {
-  const ax = RING.leaf.rx * Math.cos(a);
-  const ay = RING.leaf.ry * Math.sin(a);
-  const bx = RING.leaf.rx * Math.cos(b);
-  const by = RING.leaf.ry * Math.sin(b);
-  const hw = size.width / 2;
-  const hh = size.height / 2;
-  return !(
-    ax + hw + gap <= bx - hw ||
-    bx + hw + gap <= ax - hw ||
-    ay + hh + gap <= by - hh ||
-    by + hh + gap <= ay - hh
-  );
-}
-
-function fanByChord(
-  center: number,
-  count: number,
-  size: { width: number; height: number },
-  gap: number,
-  maxSpread: number,
-): number[] {
-  if (count <= 0) return [];
-  if (count === 1) return [center];
-  const spreadOf = (spread: number) => {
-    const start = center - spread / 2;
-    const step = spread / (count - 1);
-    return Array.from({ length: count }, (_, index) => start + step * index);
-  };
-  let lo = 0;
-  let hi = maxSpread;
-  for (let pass = 0; pass < 24; pass += 1) {
-    const mid = (lo + hi) / 2;
-    const angles = spreadOf(mid);
-    let tight = false;
-    for (let index = 1; index < angles.length; index += 1) {
-      if (leafBoxesOverlap(angles[index - 1], angles[index], size, gap)) {
-        tight = true;
-        break;
-      }
-    }
-    if (tight) lo = mid;
-    else hi = mid;
-  }
-  return spreadOf(hi);
-}
-
-function centerOf(spot: Spot): XY {
-  if (spot.ring === "center") return { x: 0, y: 0 };
-  const ring = spot.ring === "root" ? RING.root : RING.leaf;
-  return {
-    x: Math.cos(spot.angle) * ring.rx * spot.t,
-    y: Math.sin(spot.angle) * ring.ry * spot.t,
-  };
-}
-
-function overlaps(a: Spot, b: Spot, gap: number): boolean {
-  const ca = centerOf(a);
-  const cb = centerOf(b);
-  const sa = NODE_SIZE[a.kind];
-  const sb = NODE_SIZE[b.kind];
-  const ax = ca.x - sa.width / 2;
-  const ay = ca.y - sa.height / 2;
-  const bx = cb.x - sb.width / 2;
-  const by = cb.y - sb.height / 2;
-  return !(
-    ax + sa.width + gap <= bx ||
-    bx + sb.width + gap <= ax ||
-    ay + sa.height + gap <= by ||
-    by + sb.height + gap <= ay
-  );
-}
-
-function resolve(spots: Spot[]) {
-  for (let pass = 0; pass < 5; pass += 1) {
-    let moved = false;
-    for (let i = 0; i < spots.length; i += 1) {
-      for (let j = i + 1; j < spots.length; j += 1) {
-        if (!overlaps(spots[i], spots[j], 8)) continue;
-        const mover = [spots[i], spots[j]]
-          .filter((spot) => spot.ring === "leaf" && spot.t < 1.16)
-          .sort((a, b) => a.t - b.t)[0];
-        if (!mover) continue;
-        mover.t = Math.min(1.16, mover.t + 0.04);
-        moved = true;
-      }
-    }
-    if (!moved) break;
-  }
+/** Address lists and official notices first, then news and research. Confirmed before unconfirmed. */
+function networkLeaves(inv: Investigation): NetworkHit[] {
+  return inv.network
+    .slice()
+    .sort((a, b) => b.confidence - a.confidence || GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.title.localeCompare(b.title))
+    .slice(0, HIT_CAP);
 }
 
 function sideOf(from: XY, to: XY): Side {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  if (Math.abs(dx) > Math.abs(dy)) return dx >= 0 ? "right" : "left";
-  return dy >= 0 ? "bottom" : "top";
+  return to.x >= from.x ? "right" : "left";
 }
 
 function httpsSources(sources: Source[]): Source[] {
@@ -363,23 +243,11 @@ function publicEntity(hit: NetworkHit): string {
   return hit.entity;
 }
 
-function hitLine(hit: NetworkHit): string {
-  if (hit.entityKind === "person-named-in-source") return "named in source";
-  const snippet = hit.snippet.trim();
-  return snippet ? `${hit.title} · ${snippet}` : hit.title;
-}
-
 function subjectTitle(inv: Investigation, wallet: Wallet | undefined): string {
   const name = inv.subjectName.trim();
   if (name && !name.startsWith("0x")) return name;
   if (wallet && wallet.label && !/^subject$/i.test(wallet.label)) return wallet.label;
   return name || "Subject";
-}
-
-function walletNodeId(id: string, subjectId: string, visible: Set<string>): string | null {
-  if (id === subjectId) return "subject";
-  if (visible.has(id)) return `wallet:${id}`;
-  return null;
 }
 
 function paintFlow(flow: Flow | undefined, fallback: "branch" | "mention" | "web"): {
@@ -394,7 +262,7 @@ function paintFlow(flow: Flow | undefined, fallback: "branch" | "mention" | "web
   }
   const dash = flow.kind === "likely-same-owner" ? "4 4" : undefined;
   if (flow.suspicious) return { color: RED, dash, kind: flow.kind };
-  return { color: SILVER, dash, kind: flow.kind };
+  return { color: "#6B7078", dash, kind: flow.kind };
 }
 
 function relationLabel(flow: Flow): string {
@@ -466,7 +334,8 @@ function makeEdge(
   return edge;
 }
 
-function makeNode(spot: Spot, center: XY): MindNode {
+function makeNode(spot: Spot): MindNode {
+  const center = spot.at;
   const size = NODE_SIZE[spot.kind];
   return {
     id: spot.id,
@@ -494,271 +363,175 @@ function walletMeta(wallet: Wallet, flow: Flow | undefined): string {
   return chain;
 }
 
+function walletIcon(wallet: Wallet): MindIcon {
+  if (wallet.chain === "bitcoin") return "bitcoin";
+  if (wallet.tags.includes("bridge")) return "bridge";
+  if (wallet.tags.includes("exchange")) return "exchange";
+  return "wallet";
+}
+
+const GAP = 12;
+/** Space a column heading takes above its cards. */
+const HEAD = 46;
+const COLUMN = { left: -304, right: 316 } as const;
+
+/** Centers for a column of equal cards, stacked around a middle line. */
+function stack(count: number, height: number, middle: number): number[] {
+  const step = height + GAP;
+  return Array.from({ length: count }, (_, index) => middle + (index - (count - 1) / 2) * step);
+}
+
+/**
+ * The traced wallet in the middle, money to the right, and what people say to the left: posts above,
+ * web sources below. Fixed columns, so nothing overlaps and the map reads the same in every case.
+ */
 export function buildMap(inv: Investigation): { nodes: MindNode[]; edges: MindEdge[] } {
   const subject = inv.wallets.find((wallet) => wallet.id === inv.subjectWalletId);
   const leaves = moneyLeaves(inv);
   const posts = socialLeaves(inv);
-  const clusters = networkLeaves(inv);
-  const subjectRisk = subject?.risk ?? inv.risk;
-  const topWallet = leaves[0]?.wallet;
-  const topPost = posts[0];
-  const topHit = clusters[0]?.hits[0];
+  const hits = networkLeaves(inv);
 
   const spots: Spot[] = [
     {
       id: "subject",
       kind: "subject",
-      ring: "center",
-      angle: 0,
-      t: 0,
+      at: { x: 0, y: 0 },
       data: {
         kind: "subject",
         depth: 0,
-        eyebrow: "Subject",
+        eyebrow: "Traced wallet",
         title: subjectTitle(inv, subject),
         address: subject?.address ?? "",
-        meta: subject
-          ? [CHAIN_LABEL[subject.chain], subject.balance.trim()].filter(Boolean).join(" · ")
-          : "",
-        risk: subjectRisk,
+        meta: "",
+        risk: subject?.risk ?? inv.risk,
         tone: "subject",
         selKind: "subject",
         selId: inv.subjectWalletId,
-      },
-    },
-    {
-      id: "branch:money",
-      kind: "branch",
-      ring: "root",
-      angle: BRANCH_ANGLE.money,
-      t: 1,
-      data: {
-        kind: "branch",
-        depth: 1,
-        eyebrow: "Money",
-        title: String(leaves.length),
-        address: "",
-        meta: "",
-        risk: "",
-        tone: "default",
-        selKind: topWallet ? "wallet" : "subject",
-        selId: topWallet?.id ?? inv.subjectWalletId,
-      },
-    },
-    {
-      id: "branch:social",
-      kind: "branch",
-      ring: "root",
-      angle: BRANCH_ANGLE.social,
-      t: 1,
-      data: {
-        kind: "branch",
-        depth: 1,
-        eyebrow: "Social",
-        title: String(posts.length),
-        address: "",
-        meta: "",
-        risk: "",
-        tone: "default",
-        selKind: topPost ? "post" : "",
-        selId: topPost?.id ?? "",
-      },
-    },
-    {
-      id: "branch:network",
-      kind: "branch",
-      ring: "root",
-      angle: BRANCH_ANGLE.network,
-      t: 1,
-      data: {
-        kind: "branch",
-        depth: 1,
-        eyebrow: "Network",
-        title: String(inv.network.length),
-        address: "",
-        meta: "",
-        risk: "",
-        tone: "default",
-        selKind: topHit ? "hit" : "",
-        selId: topHit?.id ?? "",
+        icon: "wallet",
       },
     },
   ];
-
-  const moneyAngles = fanByChord(BRANCH_ANGLE.money, leaves.length, NODE_SIZE.wallet, 14, 1.85);
-  leaves.forEach((leaf, index) => {
+  const edges: { id: string; from: string; to: string; paint: ReturnType<typeof paintFlow>; aria: string; flow?: Flow }[] = [];
+  const hub = (id: "money" | "social" | "network", label: string, icon: MindIcon, shown: number, total: number, at: XY) => {
     spots.push({
-      id: `wallet:${leaf.wallet.id}`,
+      id: `branch:${id}`,
+      kind: "branch",
+      at,
+      data: {
+        kind: "branch",
+        depth: 1,
+        eyebrow: label,
+        title: shown < total ? `${shown} of ${total}` : String(total),
+        address: "",
+        meta: "",
+        risk: "",
+        tone: "default",
+        selKind: "",
+        selId: id,
+        icon,
+      },
+    });
+  };
+
+  const walletRows = stack(leaves.length, NODE_SIZE.wallet.height, HEAD / 2);
+  if (leaves.length > 0)
+    hub("money", "Top money flows", "wallet", leaves.length, inv.wallets.length - 1, {
+      x: COLUMN.right,
+      y: walletRows[0] - NODE_SIZE.wallet.height / 2 - HEAD / 2 - 2,
+    });
+  leaves.forEach(({ wallet, flow }, index) => {
+    const id = `wallet:${wallet.id}`;
+    spots.push({
+      id,
       kind: "wallet",
-      ring: "leaf",
-      angle: moneyAngles[index] ?? BRANCH_ANGLE.money,
-      t: 1,
+      at: { x: COLUMN.right, y: walletRows[index] },
       data: {
         kind: "wallet",
         depth: 2,
-        eyebrow:
-          leaf.wallet.risk === "high" ? `${leaf.wallet.label} · high risk` : leaf.wallet.label,
+        eyebrow: wallet.label,
         title: "",
-        address: leaf.wallet.address,
-        meta: walletMeta(leaf.wallet, leaf.flow),
-        risk: leaf.wallet.risk,
-        tone: leaf.wallet.risk === "high" ? "high" : "default",
+        address: wallet.address,
+        meta: walletMeta(wallet, flow),
+        risk: wallet.risk,
+        tone: wallet.risk === "high" ? "high" : "default",
         selKind: "wallet",
-        selId: leaf.wallet.id,
+        selId: wallet.id,
+        icon: walletIcon(wallet),
       },
     });
+    edges.push({ id: `money:${wallet.id}`, from: "subject", to: id, paint: paintFlow(flow, "branch"), aria: edgeAria(`${wallet.label} flow`, flow), flow });
   });
 
-  const postAngles = fanByChord(BRANCH_ANGLE.social, posts.length, NODE_SIZE.post, 14, 1.2);
-  posts.forEach((post, index) => {
+  // One column on the left: posts, then web sources, each under its own heading.
+  const tall = NODE_SIZE.post.height;
+  const block = (count: number) => (count === 0 ? 0 : HEAD + count * (tall + GAP));
+  const top = -(block(posts.length) + block(hits.length)) / 2;
+  const postsMiddle = top + HEAD + (posts.length * (tall + GAP)) / 2;
+  const hitsTop = top + block(posts.length);
+  const hitsMiddle = hitsTop + HEAD + (hits.length * (tall + GAP)) / 2;
+
+  if (posts.length > 0) hub("social", "Posts on X", "x", posts.length, inv.posts.length, { x: COLUMN.left, y: top + HEAD / 2 });
+  stack(posts.length, tall, postsMiddle).forEach((y, index) => {
+    const post = posts[index];
     spots.push({
       id: `post:${post.id}`,
       kind: "post",
-      ring: "leaf",
-      angle: postAngles[index] ?? BRANCH_ANGLE.social,
-      t: 1,
+      at: { x: COLUMN.left, y },
       data: {
         kind: "post",
         depth: 2,
-        eyebrow: PLATFORM_LABEL[post.platform],
-        title: post.handle,
+        eyebrow: post.handle,
+        title: post.text,
         address: "",
-        meta: post.text,
+        meta: "",
         risk: "",
         tone: "default",
         selKind: "post",
         selId: post.id,
+        icon: "x",
+        ...(post.status === "downgraded" ? { warning: "Weak source" } : {}),
       },
     });
+    edges.push({ id: `mention:${post.id}`, from: "subject", to: `post:${post.id}`, paint: paintFlow(undefined, "mention"), aria: `Post by ${post.handle}` });
   });
 
-  const clusterAngles = fanByChord(BRANCH_ANGLE.network, clusters.length, NODE_SIZE.cluster, 12, 1.72);
-  clusters.forEach((cluster, index) => {
-    const lead = cluster.hits[0];
+  if (hits.length > 0) hub("network", "Web sources", "web", hits.length, inv.network.length, { x: COLUMN.left, y: hitsTop + HEAD / 2 });
+  stack(hits.length, tall, hitsMiddle).forEach((y, index) => {
+    const hit = hits[index];
     spots.push({
-      id: `cluster:${cluster.group}`,
+      id: `hit:${hit.id}`,
       kind: "cluster",
-      ring: "leaf",
-      angle: clusterAngles[index] ?? BRANCH_ANGLE.network,
-      t: 1,
+      at: { x: COLUMN.left, y },
       data: {
         kind: "cluster",
         depth: 2,
-        eyebrow: GROUP_LABEL[cluster.group],
-        title: cluster.hits.length === 1 ? "1 hit" : `${cluster.hits.length} hits`,
+        eyebrow: publicEntity(hit),
+        title: hit.title,
         address: "",
-        meta: publicEntity(lead),
-        risk: cluster.group === "sanctions" ? "high" : "",
-        tone: cluster.group === "sanctions" ? "sanctions" : "default",
+        meta: "",
+        risk: "",
+        tone: hit.group === "sanctions" ? "sanctions" : "default",
         selKind: "hit",
-        selId: lead.id,
+        selId: hit.id,
+        icon: hit.group === "sanctions" ? "list" : hit.group === "registry" ? "official" : "web",
+        ...(hit.confidence < 1 ? { warning: "Unconfirmed" } : {}),
       },
     });
+    edges.push({ id: `web:${hit.id}`, from: "subject", to: `hit:${hit.id}`, paint: paintFlow(undefined, "web"), aria: hit.title });
   });
 
-  resolve(spots);
+  const centers = new Map(spots.map((spot) => [spot.id, spot.at]));
+  return {
+    nodes: spots.map(makeNode),
+    edges: edges.map((edge) => makeEdge(edge.id, edge.from, edge.to, centers, edge.paint, edge.aria, edge.flow)),
+  };
+}
 
-  const centers = new Map<string, XY>();
-  const nodes = spots.map((spot) => {
-    const center = centerOf(spot);
-    centers.set(spot.id, center);
-    return makeNode(spot, center);
-  });
-
-  const edges: MindEdge[] = [
-    makeEdge(
-      "stem:money",
-      "subject",
-      "branch:money",
-      centers,
-      paintFlow(undefined, "branch"),
-      "Money branch",
-    ),
-    makeEdge(
-      "stem:social",
-      "subject",
-      "branch:social",
-      centers,
-      paintFlow(undefined, "mention"),
-      "Social branch",
-    ),
-    makeEdge(
-      "stem:network",
-      "subject",
-      "branch:network",
-      centers,
-      paintFlow(undefined, "web"),
-      "Network branch",
-    ),
-  ];
-
-  const usedFlows = new Set<string>();
-  for (const leaf of leaves) {
-    const paint = paintFlow(leaf.flow, "branch");
-    if (leaf.flow) usedFlows.add(leaf.flow.id);
-    edges.push(
-      makeEdge(
-        `money:${leaf.wallet.id}`,
-        "branch:money",
-        `wallet:${leaf.wallet.id}`,
-        centers,
-        paint,
-        edgeAria(`${leaf.wallet.label} flow`, leaf.flow),
-        leaf.flow,
-      ),
-    );
-  }
-
-  for (const post of posts) {
-    edges.push(
-      makeEdge(
-        `mention:${post.id}`,
-        "branch:social",
-        `post:${post.id}`,
-        centers,
-        paintFlow(undefined, "mention"),
-        `Mention ${post.handle}`,
-      ),
-    );
-  }
-
-  for (const cluster of clusters) {
-    edges.push(
-      makeEdge(
-        `web:${cluster.group}`,
-        "branch:network",
-        `cluster:${cluster.group}`,
-        centers,
-        paintFlow(undefined, "web"),
-        `${GROUP_LABEL[cluster.group]}, ${cluster.hits.length} hits`,
-      ),
-    );
-  }
-
-  const visible = new Set(leaves.map((leaf) => leaf.wallet.id));
-  let sameOwnerCount = 0;
-  for (const flow of inv.flows) {
-    if (flow.kind !== "likely-same-owner" || usedFlows.has(flow.id)) continue;
-    if (sameOwnerCount >= SAME_OWNER_CAP) break;
-    const source = walletNodeId(flow.from, inv.subjectWalletId, visible);
-    const target = walletNodeId(flow.to, inv.subjectWalletId, visible);
-    if (!source || !target || source === target) continue;
-    usedFlows.add(flow.id);
-    sameOwnerCount += 1;
-    edges.push(
-      makeEdge(
-        `same:${flow.id}`,
-        source,
-        target,
-        centers,
-        paintFlow(flow, "branch"),
-        edgeAria("Same owner, likely", flow),
-        flow,
-      ),
-    );
-  }
-
-  return { nodes, edges };
+/** Where a wallet sits on the trail, counted from the traced one. */
+function position(hops: number): string {
+  if (hops === 0) return "Traced wallet";
+  const steps = Math.abs(hops) === 1 ? "1 step" : `${Math.abs(hops)} steps`;
+  return hops < 0 ? `${steps} before` : `${steps} after`;
 }
 
 function walletById(inv: Investigation, id: string): Wallet | undefined {
@@ -796,8 +569,8 @@ function walletFacts(wallet: Wallet): MapFact[] {
   return [
     { label: "Received", value: wallet.received },
     { label: "Sent", value: wallet.sent },
-    { label: "Hops", value: String(wallet.hops) },
-    { label: "First seen", value: wallet.firstSeen },
+    { label: "Position", value: position(wallet.hops) },
+    { label: "First transfer", value: wallet.firstSeen.slice(0, 10) },
   ].filter((fact) => fact.value.trim().length > 0);
 }
 
@@ -817,7 +590,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
   if (focusId === "subject") {
     const note = subject?.note.trim() || inv.summary.trim();
     return {
-      eyebrow: "Subject",
+      eyebrow: "Traced wallet",
       title: subjectTitle(inv, subject),
       titleMono: false,
       risk: subject?.risk ?? inv.risk,
@@ -859,7 +632,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
       .filter(Boolean)
       .join(" ");
     return {
-      eyebrow: "Social",
+      eyebrow: "Posts on X",
       title: posts.length === 1 ? "1 post" : `${posts.length} posts`,
       titleMono: false,
       risk: null,
@@ -874,15 +647,15 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
 
   if (focusId === "branch:network") {
     return {
-      eyebrow: "Network",
-      title: inv.network.length === 1 ? "1 hit" : `${inv.network.length} hits`,
+      eyebrow: "Web sources",
+      title: inv.network.length === 1 ? "1 source" : `${inv.network.length} sources`,
       titleMono: false,
       risk: null,
       address: "",
       note: "Public web sources by type. A private person is shown as “named in source”.",
       facts: [],
       sources: httpsSources(inv.network.map((hit) => hit.source)),
-      action: "Open in Network",
+      action: "Open in Web sources",
       hash: "network",
     };
   }
@@ -909,14 +682,15 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
     if (!post) return null;
     const source = postSource(post);
     return {
-      eyebrow: PLATFORM_LABEL[post.platform],
+      eyebrow: "Post on X",
       title: post.handle,
       titleMono: false,
       risk: null,
       address: "",
-      note: post.text,
+      note: `“${post.text}”`,
       facts: [
         { label: "Date", value: post.date },
+        { label: "Check", value: post.status === "downgraded" ? "Not an account we know" : "Opened, quote found" },
       ].filter((fact) => fact.value.trim().length > 0),
       sources: source ? [source] : [],
       action: "Open in Social",
@@ -924,23 +698,26 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
     };
   }
 
-  if (focusId.startsWith("cluster:")) {
-    const group = focusId.slice("cluster:".length) as NetworkHit["group"];
-    const hits = inv.network
-      .filter((hit) => hit.group === group)
-      .slice()
-      .sort((a, b) => b.confidence - a.confidence);
-    if (hits.length === 0 || !GROUP_LABEL[group]) return null;
+  if (focusId.startsWith("hit:")) {
+    const hit = inv.network.find((item) => item.id === focusId.slice("hit:".length));
+    if (!hit) return null;
     return {
-      eyebrow: GROUP_LABEL[group],
-      title: hits.length === 1 ? "1 hit" : `${hits.length} hits`,
+      eyebrow: GROUP_LABEL[hit.group],
+      title: hit.title,
       titleMono: false,
-      risk: group === "sanctions" ? "high" : null,
+      risk: null,
       address: "",
-      note: hits.slice(0, 4).map(hitLine).join("\n"),
-      facts: [],
-      sources: httpsSources(hits.map((hit) => hit.source)),
-      action: "Open in Network",
+      note: hit.snippet === hit.title ? "" : hit.snippet,
+      facts: [
+        { label: "Publisher", value: publicEntity(hit) },
+        { label: "Date", value: hit.source.date ?? "" },
+        {
+          label: "Check",
+          value: hit.group === "sanctions" ? "Addresses are on the list" : hit.confidence >= 1 ? "Opened, quote found" : "Would not open, so it counts as weak",
+        },
+      ].filter((fact) => fact.value),
+      sources: httpsSources([hit.source]),
+      action: "Open in Web sources",
       hash: "network",
     };
   }

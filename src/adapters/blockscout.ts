@@ -2,6 +2,7 @@ import type { NormalizedTransfer, NormalizedTx, ToolInput } from "@/contracts/to
 import { CHAIN_IDS, type Chain } from "@/contracts/types";
 import { fetchCached } from "@/db/cache";
 import { budgetLeft, noteNetwork, pause, spacedFetch, type AdapterDeps } from "@/adapters/deps";
+import { loadFromEtherscan, type EtherscanRow } from "@/adapters/etherscan";
 
 const PAGE_SIZE = 50;
 const MAX_PAGES = 3;
@@ -37,11 +38,13 @@ export function blockscoutListUrl(
   address: string,
   resource: BlockscoutResource,
   page?: Record<string, unknown> | null,
+  sentOnly = false,
 ): string {
   const url = new URL(
     `https://api.blockscout.com/${CHAIN_IDS[chain]}/api/v2/addresses/${address.toLowerCase()}/${resource}`,
   );
   url.searchParams.set("items_count", String(PAGE_SIZE));
+  if (sentOnly) url.searchParams.set("filter", "from");
   if (page) {
     for (const [key, value] of Object.entries(page)) {
       if (value === null || value === undefined) continue;
@@ -60,8 +63,9 @@ function authHeaders(deps?: AdapterDeps): HeadersInit {
   return headers;
 }
 
-async function fetchPage(url: string, deps?: AdapterDeps) {
+async function fetchPage(url: string, deps?: AdapterDeps, address = "") {
   for (let attempt = 0; ; attempt += 1) {
+    if (deps?.stopped?.()) return null;
     try {
       const result = await fetchCached(url, { headers: authHeaders(deps) }, {
         fetchImpl: deps?.fetchImpl ?? spacedFetch,
@@ -78,6 +82,7 @@ async function fetchPage(url: string, deps?: AdapterDeps) {
     } catch {
       if (attempt === TRIES - 1) return null;
     }
+    if (!deps?.stopped?.()) deps?.onRetry?.(address);
     // Tests pass their own fetch and should not wait.
     if (!deps?.fetchImpl) await pause(RETRY_AFTER_MS * (attempt + 1));
   }
@@ -88,6 +93,7 @@ async function collectItems(
   resource: BlockscoutResource,
   deps?: AdapterDeps,
   maxPages = MAX_PAGES,
+  sent = false,
 ): Promise<PageResult> {
   if (deps?.deadChains?.has(input.chain)) return { items: [], failed: null };
 
@@ -96,7 +102,7 @@ async function collectItems(
   let page: Record<string, unknown> | null = null;
 
   for (let index = 0; index < maxPages && items.length < limit; index += 1) {
-    const result = await fetchPage(blockscoutListUrl(input.chain, input.address, resource, page), deps);
+    const result = await fetchPage(blockscoutListUrl(input.chain, input.address, resource, page, sent), deps, input.address);
     if (result?.blocked) break;
     if (!result || result.status !== 200) {
       if (index > 0 || result?.status === 404) break;
@@ -140,16 +146,125 @@ export async function getInternalTxs(input: ToolInput, deps?: AdapterDeps): Prom
   return keep(items.map((item) => parseInternal(item, input.chain)));
 }
 
+/** How long Blockscout gets before Etherscan is asked too. Busy wallets can take it over a minute. */
+const BACKUP_AFTER_MS = 5_000;
+/** No single wallet may hold up the trace for longer than this. */
+const GIVE_UP_AFTER_MS = 20_000;
+
+interface Activity {
+  rows: ParsedTransfer[];
+  failed: boolean;
+}
+
 /**
- * All three lists for one address. The first read of a chain goes alone, so a chain our key can't
- * read costs one call. After that the lists load together.
+ * Everything one address sent and received lately. Blockscout knows more, such as contract names and
+ * token prices, so it goes first. Etherscan steps in when Blockscout is slow or its main list fails.
  */
 export async function loadAddressActivity(
   chain: Chain,
   address: string,
   deps?: AdapterDeps,
   options: { first?: boolean; maxPages?: number } = {},
-): Promise<{ rows: ParsedTransfer[]; failed: boolean }> {
+): Promise<Activity> {
+  // Tests bring their own answers and have no second source.
+  if (deps?.fetchImpl) return loadFromBlockscout(chain, address, deps, options);
+
+  let settled = false;
+  const primary = loadFromBlockscout(chain, address, { ...deps, stopped: () => settled }, options);
+  const backup = async (): Promise<Activity | null> => {
+    deps?.onBackup?.(address);
+    const rows = await loadFromEtherscan(chain, address, deps);
+    return rows && { rows: await priceRows(rows, chain, deps), failed: false };
+  };
+  const late = pause(BACKUP_AFTER_MS).then(() => null);
+  try {
+    const quick = await Promise.race([primary, late]);
+    if (quick && !quick.incomplete) return quick;
+    if (deps?.deadChains?.has(chain)) return quick ?? { rows: [], failed: true };
+    if (quick) {
+      const extra = await backup();
+      return extra ? { rows: dedupe([...quick.rows, ...extra.rows]), failed: false } : quick;
+    }
+    const second = backup();
+    const answer = await Promise.race([
+      primary.then((result) => (result.incomplete ? second.then((other) => other ?? result) : result)),
+      second.then((result) => result ?? primary),
+      pause(GIVE_UP_AFTER_MS).then((): Activity => ({ rows: [], failed: true })),
+    ]);
+    return answer;
+  } finally {
+    settled = true;
+  }
+}
+
+/** Ether prices by day, 400 days to a request, from DefiLlama's public archive. */
+async function ethPrices(days: number[], deps?: AdapterDeps): Promise<Map<number, number>> {
+  const prices = new Map<number, number>();
+  if (days.length === 0) return prices;
+  const oldest = Math.min(...days);
+  const newest = Math.max(...days);
+  const starts: number[] = [];
+  // About three years back from the newest. Older transfers stay without a dollar value.
+  for (let start = Math.max(oldest, newest - 1_199); start <= newest; start += 400) starts.push(start);
+  await Promise.all(
+    starts.map(async (start) => {
+      const url = `https://coins.llama.fi/chart/coingecko:ethereum?start=${(start * DAY_MS + DAY_MS / 2) / 1000}&span=400&period=1d`;
+      try {
+        const result = await fetchCached(url, undefined, {
+          fetchImpl: (input) => fetch(input, { signal: AbortSignal.timeout(6_000) }),
+          now: deps?.now,
+          allowNetwork: () => budgetLeft(deps),
+        });
+        if (result.status !== 200) return;
+        const body = JSON.parse(result.body) as {
+          coins?: Record<string, { prices?: { timestamp: number; price: number }[] } | undefined>;
+        };
+        for (const { timestamp, price } of body.coins?.["coingecko:ethereum"]?.prices ?? [])
+          if (price > 0) prices.set(Math.floor((timestamp * 1000) / DAY_MS), price);
+      } catch {
+        // Without a price the amount still counts, only its dollar value is left out.
+      }
+    }),
+  );
+  return prices;
+}
+
+async function priceRows(rows: EtherscanRow[], chain: Chain, deps?: AdapterDeps): Promise<ParsedTransfer[]> {
+  const dayOf = (row: EtherscanRow) => Math.floor(Date.parse(row.time) / DAY_MS);
+  const prices = await ethPrices(rows.filter((row) => !row.dollar).map(dayOf), deps);
+  return rows.flatMap((row): ParsedTransfer[] => {
+    const value = formatUnits(row.raw, row.decimals);
+    if (!value) return [];
+    const destination = row.swapInput ? memoDestination(row.swapInput) : undefined;
+    return [
+      {
+        hash: row.hash,
+        from: row.from,
+        to: row.to,
+        time: row.time,
+        chain,
+        value,
+        token: row.token,
+        usd: usdOf(Number(value), row.dollar ? 1 : prices.get(dayOf(row))),
+        ...(row.tokenAddress ? { tokenAddress: row.tokenAddress } : {}),
+        fromIsContract: row.fromIsContract,
+        toIsContract: row.toIsContract,
+        ...(destination ? { bitcoinDestination: destination } : {}),
+      },
+    ];
+  });
+}
+
+/**
+ * All three lists for one address. The first read of a chain goes alone, so a chain our key can't
+ * read costs one call. After that the lists load together.
+ */
+async function loadFromBlockscout(
+  chain: Chain,
+  address: string,
+  deps?: AdapterDeps,
+  options: { first?: boolean; maxPages?: number } = {},
+): Promise<Activity & { incomplete?: boolean }> {
   if (deps?.deadChains?.has(chain)) return { rows: [], failed: false };
   const input: ToolInput = { chain, address };
   const load = (resource: BlockscoutResource) => collectItems(input, resource, deps, options.maxPages);
@@ -169,14 +284,18 @@ export async function loadAddressActivity(
   ]);
   if (transactions.failed === "chain") deps?.deadChains?.add(chain);
 
-  const natives = keep(transactions.items.map((item) => parseTransaction(item, chain)));
+  // A busy wallet's latest pages are mostly strangers sending dust. What it sent itself says more.
+  const busy = options.first && (transactions.failed === "wallet" || transactions.items.length >= PAGE_SIZE * MAX_PAGES);
+  const sent = busy ? await collectItems(input, "transactions", deps, 2, true) : null;
+  const natives = keep([...transactions.items, ...(sent?.items ?? [])].map((item) => parseTransaction(item, chain)));
   return {
     rows: dedupe([
       ...natives,
       ...keep(tokens.items.map((item) => parseTokenTransfer(item, chain))),
       ...(await priceInternals(keep(internals.items.map((item) => parseInternal(item, chain))), transactions.items, deps)),
     ]),
-    failed: transactions.failed !== null && tokens.failed !== null && internals.failed !== null,
+    failed: transactions.failed !== null && tokens.failed !== null && internals.failed !== null && !sent?.items.length,
+    ...(transactions.failed === "wallet" ? { incomplete: true } : {}),
   };
 }
 
@@ -226,6 +345,10 @@ export function bitcoinDestination(item: Record<string, unknown>): string | unde
   const to = isRecord(item.to) ? String(item.to.name ?? "") : "";
   const input = typeof item.raw_input === "string" ? item.raw_input : "";
   if (!/^(?:THORChain|MAYAChain)_Router/i.test(to) || !/^0x[0-9a-f]+$/i.test(input)) return undefined;
+  return memoDestination(input);
+}
+
+function memoDestination(input: string): string | undefined {
   return Buffer.from(input.slice(2), "hex").toString("latin1").match(SWAP_MEMO)?.[1];
 }
 

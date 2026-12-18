@@ -97,6 +97,10 @@ export interface AgentEvent {
   agent: AgentName;
   action: string;
   detail?: string;
+  /** The agent is still at it. It stops being busy with its next event. */
+  busy?: boolean;
+  /** Wallets read so far, out of those found so far. */
+  progress?: { done: number; total: number };
 }
 
 export interface CaseSeed {

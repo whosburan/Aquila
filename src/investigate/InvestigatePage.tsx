@@ -1,17 +1,19 @@
 "use client";
 
 import { postAction } from "@/board/actions";
-import type { CaseView } from "@/board/caseState";
 import { TraceBox } from "@/board/startTrace";
 import { useCase } from "@/board/useCase";
 import { caseToInvestigation } from "@/investigate/fromCase";
+import { AgentFeed } from "@/investigate/AgentFeed";
 import { InvestigateShell } from "@/investigate/InvestigateShell";
 import NotesTab from "@/investigate/NotesTab";
+import { ProgressCard, useProgress } from "@/investigate/ProgressCard";
 import { ReviewProvider, type Decision } from "@/investigate/review";
 import { SelectionProvider } from "@/investigate/selection";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag } from "@/investigate/ui";
 import dynamic from "next/dynamic";
+import "@/investigate/live.css";
 import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 const PAGE_CSS = `
@@ -207,15 +209,8 @@ const PAGE_CSS = `
     border-top: 1px solid #eaeaea;
   }
 }
-.inv-live { display: flex; align-items: center; gap: 10px; align-self: flex-start; max-width: 100%; padding: 8px 12px; border: 1px solid #eaeaea; border-radius: 8px; background: #fafafa; color: #4d4d4d; font-size: 14px; line-height: 1.4; }
-.inv-live p { margin: 0; overflow-wrap: anywhere; }
-.inv-live strong { color: #0a0a0a; font-weight: 500; text-transform: capitalize; }
+.inv-live { padding: 10px 14px; border: 1px solid #eaeaea; border-radius: 8px; font-size: 14px; line-height: 1.45; }
 .inv-live.is-error { margin: 0; border-color: rgba(179, 38, 30, 0.25); background: #fceeec; color: #b3261e; }
-.inv-live button { flex: none; padding: 4px 10px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #0a0a0a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-.inv-live button:hover { border-color: #5b6068; }
-.inv-pulse { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b3261e; }
-@media (prefers-reduced-motion: no-preference) { .inv-pulse { animation: inv-pulse 1.4s ease-in-out infinite; } }
-@keyframes inv-pulse { 50% { opacity: 0.25; } }
 .inv-listed { margin: 0; color: #666; font-size: 13px; line-height: 1.5; }
 .inv-listed a { color: #0a0a0a; text-underline-offset: 2px; }
 .inv-empty { padding: 72px 24px; border: 1px dashed #d4d4d4; border-radius: 10px; text-align: center; }
@@ -368,37 +363,6 @@ function TabPanel({ id, active, children }: { id: TabId; active: boolean; childr
   );
 }
 
-/** What the agents are doing right now, in one line. */
-function LiveStatus({ view, onSkip }: { view: CaseView; onSkip?: () => void }) {
-  if (view.status === "done") return null;
-  const last = [...view.log].reverse().find((entry) => entry.detail);
-  if (view.status === "error")
-    return (
-      <p className="inv-live is-error" role="alert">
-        {view.error ?? "This case stopped with an error."}
-      </p>
-    );
-  return (
-    <div className="inv-live" role="status">
-      <span className="inv-pulse" aria-hidden="true" />
-      <p>
-        {last ? (
-          <>
-            <strong>{last.agent.replace("-", " ")}</strong> {last.detail}
-          </>
-        ) : (
-          "Starting the trace…"
-        )}
-      </p>
-      {onSkip ? (
-        <button type="button" onClick={onSkip}>
-          Skip to the result
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 export default function InvestigatePage({ id }: { id: string }) {
   const recorded = id === "demo";
   const { view: stored, skip, replay } = useCase(id, recorded);
@@ -415,6 +379,7 @@ export default function InvestigatePage({ id }: { id: string }) {
     [stored, decisions],
   );
   const inv = useMemo(() => caseToInvestigation(view), [view]);
+  const progress = useProgress(view, recorded);
 
   const review = useCallback(
     async (edgeId: string, decision: Decision) => {
@@ -436,9 +401,11 @@ export default function InvestigatePage({ id }: { id: string }) {
   const address = subject?.address ?? view.seed.address;
   const empty = inv.wallets.length === 0;
   const finished = view.status === "done" || view.status === "error";
+  const searching = !finished && inv.flows.length === 0;
   const stats = [
-    { label: "Came in", value: inv.stats.totalIn },
-    { label: "Went out", value: inv.stats.totalOut },
+    // Nothing found yet is not the same as nothing there.
+    { label: "Came in", value: searching ? "…" : inv.stats.totalIn },
+    { label: "Went out", value: searching ? "…" : inv.stats.totalOut },
     { label: "Addresses", value: String(inv.stats.wallets) },
     { label: "Hops out", value: String(inv.stats.hops) },
     { label: "Posts", value: String(inv.stats.posts) },
@@ -457,7 +424,12 @@ export default function InvestigatePage({ id }: { id: string }) {
     );
 
   return (
-    <InvestigateShell id={id} address={address} onReplay={recorded && finished ? replay : undefined}>
+    <InvestigateShell
+      id={id}
+      address={address}
+      onReplay={recorded && finished ? replay : undefined}
+      share={finished ? undefined : progress.share}
+    >
       <style>{PAGE_CSS}</style>
       <ReviewProvider value={reviewApi}>
         <SelectionProvider key={inv.id}>
@@ -476,7 +448,6 @@ export default function InvestigatePage({ id }: { id: string }) {
                 {subject && subject.risk !== "subject" ? <RiskTag risk={subject.risk} /> : null}
                 {subject?.label ? <span className="inv-kind">{subject.label}</span> : null}
               </div>
-              <LiveStatus view={view} onSkip={recorded ? skip : undefined} />
               {inv.summary ? <p className="inv-summary">{inv.summary}</p> : null}
               {subject?.sources.length ? (
                 <p className="inv-listed">
@@ -487,6 +458,7 @@ export default function InvestigatePage({ id }: { id: string }) {
                 </p>
               ) : null}
             </header>
+            <ProgressCard view={view} progress={progress} recorded={recorded} onSkip={recorded ? skip : undefined} />
             <section aria-label="Case totals">
               <dl className="inv-stats">
                 {stats.map((stat) => (
@@ -524,7 +496,32 @@ export default function InvestigatePage({ id }: { id: string }) {
                   );
                 })}
               </div>
-              {empty && tab !== "notes" ? (
+              {tab === "overview" ? (
+                <div role="tabpanel" id="inv-panel-overview" aria-labelledby="inv-tab-overview" className="ov">
+                  {empty ? (
+                    <div className="ov-wait">
+                      {finished ? null : (
+                        <div className="ov-dots" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      )}
+                      <div>
+                        <h2>{finished ? "Nothing to show for this wallet" : "Looking for transfers"}</h2>
+                        <p>
+                          {finished
+                            ? "No transfers above $50 were found on Ethereum or Arbitrum, or the data provider could not be reached. The agents' messages say which."
+                            : "Wallets appear here as soon as the first transfers are read. Busy wallets can take half a minute."}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <MindMap inv={inv} />
+                  )}
+                  <AgentFeed view={view} progress={progress} wallets={inv.wallets} />
+                </div>
+              ) : empty && tab !== "notes" ? (
                 <div className="inv-empty">
                   <h2>{finished ? "Nothing to show for this wallet" : "Looking for transfers"}</h2>
                   <p>
@@ -535,9 +532,6 @@ export default function InvestigatePage({ id }: { id: string }) {
                 </div>
               ) : (
                 <>
-                  <TabPanel id="overview" active={tab === "overview"}>
-                    <MindMap inv={inv} />
-                  </TabPanel>
                   <TabPanel id="money" active={tab === "money"}>
                     <div className="inv-money-stack">
                       <MoneyTab inv={inv} />

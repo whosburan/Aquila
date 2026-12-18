@@ -352,11 +352,14 @@ export function InvestigateShell({
   id,
   address,
   onReplay,
+  share,
   children,
 }: {
   id?: string;
   address?: string;
   onReplay?: () => void;
+  /** 0 to 1 while agents work. Keeps a progress line in sight on every tab. */
+  share?: number;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -440,6 +443,11 @@ export function InvestigateShell({
             ) : null}
           </div>
         </header>
+        {share === undefined ? null : (
+          <div className="inv-topline" aria-hidden="true">
+            <span style={{ width: `${Math.max(2, share * 100)}%` }} />
+          </div>
+        )}
         <main className="inv-scroll">{children}</main>
       </div>
     </div>

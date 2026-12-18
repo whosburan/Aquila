@@ -83,6 +83,8 @@ export const agentEventSchema = z.object({
   agent: agentNameSchema,
   action: z.string(),
   detail: z.string().optional(),
+  busy: z.boolean().optional(),
+  progress: z.object({ done: z.number(), total: z.number() }).optional(),
 });
 
 export const caseSchema = z.object({

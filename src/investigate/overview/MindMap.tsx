@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState, useEffect } from "react";
-import { Controls, ReactFlow, type EdgeMouseHandler, useReactFlow } from "@xyflow/react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Controls, getViewportForBounds, ReactFlow, type EdgeMouseHandler, useReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag, SourceLink } from "@/investigate/ui";
 import { useSelection, type Sel } from "@/investigate/selection";
-import { buildMap, describeFocus, type MindEdge } from "./layout";
+import { buildMap, describeFocus, NODE_SIZE, type MindEdge, type MindNode } from "./layout";
 import { MindContext, nodeTypes } from "./nodes";
 import "./mindmap.css";
 
@@ -42,22 +42,28 @@ function focusFromSel(inv: Investigation, sel: NonNullable<Sel>): string | null 
   }
   if (sel.kind === "post") return `post:${sel.id}`;
   if (sel.kind === "hit") {
-    const hit = inv.network.find((item) => item.id === sel.id);
-    return hit ? `cluster:${hit.group}` : null;
+    return `hit:${sel.id}`;
   }
   if (sel.kind === "flow") return `flow:${sel.id}`;
   return null;
 }
 
+/** Wallets are on the right and sources on the left, so details open across from the card that was clicked. */
+function besideFocus(id: string | null): "left" | "right" {
+  return id && /^(wallet:|flow:|branch:money)/.test(id) ? "left" : "right";
+}
+
 function DetailCard({
   detail,
+  side,
   onClose,
 }: {
   detail: NonNullable<ReturnType<typeof describeFocus>>;
+  side: "left" | "right";
   onClose: () => void;
 }) {
   return (
-    <aside className="aqm-detail nopan nowheel" aria-label="Selected on the map" aria-live="polite">
+    <aside className="aqm-detail nopan nowheel" data-side={side} aria-label="Selected on the map" aria-live="polite">
       <div className="aqm-detail-top">
         <p className="aqm-kicker">{detail.eyebrow}</p>
         <button type="button" className="aqm-close" onClick={onClose}>
@@ -131,19 +137,54 @@ function Legend() {
 }
 
 /** Cards arrive one by one while a case builds. Keep all of them in view. */
-function Refit({ count }: { count: number }) {
-  const { fitView } = useReactFlow();
+const ZOOM = { min: 0.25, max: 1.2 };
+const PADDING = { top: "20px", right: "20px", bottom: "64px", left: "20px" } as const;
+
+/**
+ * Keeps the whole map in view as cards arrive and the window changes size. React Flow's own fitView
+ * waits for the next change to the cards, which after the last one never comes.
+ */
+function Refit({ nodes, canvas }: { nodes: MindNode[]; canvas: RefObject<HTMLDivElement | null> }) {
+  const { setViewport } = useReactFlow();
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void fitView({ padding: { top: 28, right: 28, bottom: 56, left: 28 }, duration: 200 });
-    }, 50);
-    return () => window.clearTimeout(timer);
-  }, [count, fitView]);
+    const el = canvas.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const box = entry.contentRect;
+      setSize({ width: Math.round(box.width), height: Math.round(box.height) });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [canvas]);
+  const latest = useRef(nodes);
+  useEffect(() => {
+    latest.current = nodes;
+  }, [nodes]);
+  const count = nodes.length;
+  useEffect(() => {
+    if (!width || !height || count === 0) return;
+    // A card's position is its center.
+    const boxes = latest.current.map((node) => {
+      const size = NODE_SIZE[node.data.kind];
+      return { x: node.position.x - size.width / 2, y: node.position.y - size.height / 2, ...size };
+    });
+    const x = Math.min(...boxes.map((box) => box.x));
+    const y = Math.min(...boxes.map((box) => box.y));
+    const bounds = {
+      x,
+      y,
+      width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
+      height: Math.max(...boxes.map((box) => box.y + box.height)) - y,
+    };
+    void setViewport(getViewportForBounds(bounds, width, height, ZOOM.min, ZOOM.max, PADDING), { duration: 200 });
+  }, [count, width, height, setViewport]);
   return null;
 }
 
 export default function MindMap({ inv }: { inv: Investigation }) {
   const { sel, setSel } = useSelection();
+  const canvas = useRef<HTMLDivElement>(null);
   const [pin, setPin] = useState<{ id: string; invId: string } | null>(null);
   const [closed, setClosed] = useState<{ invId: string; key: string } | null>(null);
   const selKey = sel ? `${sel.kind}:${sel.id}` : "";
@@ -169,11 +210,17 @@ export default function MindMap({ inv }: { inv: Investigation }) {
 
   const pick = useCallback(
     (id: string, selKind: string, selId: string) => {
+      // A second click on the open card closes it.
+      if (focusId === id) {
+        setPin(null);
+        setClosed({ invId: inv.id, key: `${selKind}:${selId}` });
+        return;
+      }
       setPin({ id, invId: inv.id });
       setClosed(null);
       setSel(toSel(selKind, selId));
     },
-    [inv.id, setSel],
+    [inv.id, setSel, focusId],
   );
 
   const api = useMemo(() => ({ focusId, pick }), [focusId, pick]);
@@ -197,17 +244,15 @@ export default function MindMap({ inv }: { inv: Investigation }) {
 
   return (
     <section className="aqm" aria-label="Investigation map">
-      <div className="aqm-canvas">
+      <div className="aqm-canvas" ref={canvas}>
         <MindContext.Provider value={api}>
           <ReactFlow
             key={inv.id}
             nodes={graph.nodes}
             edges={edges}
             nodeTypes={nodeTypes}
-            fitView
-            fitViewOptions={{ padding: { top: 28, right: 28, bottom: 56, left: 28 }, duration: 0 }}
-            minZoom={0.35}
-            maxZoom={1.6}
+            minZoom={0.25}
+            maxZoom={1.2}
             nodesDraggable={false}
             nodesConnectable={false}
             nodesFocusable={false}
@@ -221,8 +266,10 @@ export default function MindMap({ inv }: { inv: Investigation }) {
             deleteKeyCode={null}
             proOptions={{ hideAttribution: true }}
             onEdgeClick={onEdgeClick}
+            onNodeClick={() => undefined}
+            onPaneClick={dismiss}
           >
-            <Refit count={graph.nodes.length} />
+            <Refit nodes={graph.nodes} canvas={canvas} />
             <Controls
               showInteractive={false}
               position="top-right"
@@ -233,7 +280,7 @@ export default function MindMap({ inv }: { inv: Investigation }) {
         </MindContext.Provider>
       </div>
       <Legend />
-      {detail ? <DetailCard detail={detail} onClose={dismiss} /> : null}
+      {detail ? <DetailCard detail={detail} side={besideFocus(focusId)} onClose={dismiss} /> : null}
     </section>
   );
 }

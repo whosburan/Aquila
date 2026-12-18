@@ -8,6 +8,7 @@ import {
   type LabelCategory,
 } from "@/contracts/types";
 import { loadAddressActivity, type ParsedTransfer } from "@/adapters/blockscout";
+import { isTokenContract } from "@/adapters/etherscan";
 import type { AdapterDeps, ApiBudget } from "@/adapters/deps";
 import { lookupBitcoin } from "@/labels/bitcoin";
 import { lookupLabel } from "@/labels/lookup";
@@ -33,6 +34,8 @@ export interface TraceDeps {
   deadline?: number;
   /** Called as each wallet is read, so the board can build live. */
   onProgress?: (graph: { nodes: CaseNode[]; edges: CaseEdge[] }) => void;
+  /** Called for every wallet, with what was found, in words for the activity feed. */
+  onStep?: (step: { text: string; failed?: boolean; done: number; total: number }) => void;
 }
 
 /** Wallets read at the same time. */
@@ -42,6 +45,7 @@ const MAX_RECEIPTS = 25;
 
 const TERMINAL = new Set<LabelCategory>(["exchange", "bridge", "mixer", "defi", "sanctioned"]);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+const CHAIN_NAME: Record<Chain, string> = { ethereum: "Ethereum", arbitrum: "Arbitrum", base: "Base" };
 const KNOWN_CHAINS = new Set<Chain>(["ethereum", "arbitrum", "base"]);
 
 interface Job {
@@ -96,7 +100,26 @@ export async function trace(
     return { nodes: [], edges: [], apiCalls: budget.used, warnings };
   }
 
-  const adapterDeps: AdapterDeps = { fetchImpl: deps.fetchImpl, now, budget, deadChains, apiKey: deps.apiKey };
+  let done = 0;
+  const told = new Set<string>();
+  const step = (text: string, failed = false) => deps.onStep?.({ text, done, total: queued.size, ...(failed ? { failed } : {}) });
+  const adapterDeps: AdapterDeps = {
+    fetchImpl: deps.fetchImpl,
+    now,
+    budget,
+    deadChains,
+    apiKey: deps.apiKey,
+    onRetry: (wallet) => {
+      if (told.has(wallet)) return;
+      told.add(wallet);
+      step(`${shortAddress(wallet)} is slow to load, trying again`);
+    },
+    onBackup: (wallet) => {
+      if (told.has(`backup:${wallet}`)) return;
+      told.add(wallet).add(`backup:${wallet}`);
+      step(`Blockscout is slow with ${shortAddress(wallet)}, reading it from Etherscan instead`);
+    },
+  };
   const outOfTime = () => deps.deadline !== undefined && Date.now() >= deps.deadline;
   const progress = () => deps.onProgress?.({ nodes: [...nodes.values()], edges: [...edges] });
 
@@ -132,7 +155,8 @@ export async function trace(
       }
 
       const id = nodeId(job.chain, row.address);
-      if (job.depth + 1 >= depth || queued.has(id) || resolveLabel(lookup, job.chain, row.address).terminal) continue;
+      if (job.depth + 1 >= depth || queued.has(id) || isTokenContract(row.address)) continue;
+      if (resolveLabel(lookup, job.chain, row.address).terminal) continue;
       queued.add(id);
       next.push({
         chain: job.chain,
@@ -172,9 +196,17 @@ export async function trace(
           if (failed && !deadChains.has(job.chain)) failedWallets.push(job.address);
           loaded[index] = toFlows(rows);
           flowsByNode.set(nodeId(job.chain, job.address), loaded[index]);
+          done += 1;
+          const where = `${shortAddress(job.address)} on ${CHAIN_NAME[job.chain]}`;
+          const count = loaded[index].length;
+          if (deadChains.has(job.chain)) step(`${CHAIN_NAME[job.chain]} could not be read`, true);
+          else if (failed) step(`${where} could not be read, moving on`, true);
+          else step(`${where}: ${count === 0 ? "no transfers worth following" : `read ${count} transfer${count === 1 ? "" : "s"}`}`);
         }
-        // Wallets finish in any order, but go on the board in order, so a run is repeatable.
-        for (; loaded[applied]; applied += 1) apply(batch[applied], loaded[applied]!, next);
+        // The traced wallet goes on the board the moment a chain is read, so a slow chain holds nothing up.
+        if (job.seed) apply(job, loaded[index]!, next);
+        // Later wallets finish in any order, but go on the board in order, so a run is repeatable.
+        else for (; loaded[applied]; applied += 1) apply(batch[applied], loaded[applied]!, next);
         progress();
       }
     };

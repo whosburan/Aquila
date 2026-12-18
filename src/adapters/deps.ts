@@ -13,6 +13,12 @@ export interface AdapterDeps {
   deadChains?: Set<Chain>;
   /** Overrides the env key. Tests pass a fixture key so a real key never enters the URL. */
   apiKey?: string;
+  /** Called before a failed request is tried again, so a slow wallet doesn't look like a frozen app. */
+  onRetry?: (address: string) => void;
+  /** Called when a wallet is read from Etherscan because Blockscout is too slow or failing. */
+  onBackup?: (address: string) => void;
+  /** True once another source has answered, so no further pages are fetched. */
+  stopped?: () => boolean;
 }
 
 export function budgetLeft(deps?: AdapterDeps): boolean {

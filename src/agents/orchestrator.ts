@@ -64,6 +64,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
   const seenUrls = new Set<string>();
   let xUsed = 0;
   let searchDown: string | null = null;
+  let searching = 0;
   const shownNodes = new Map<string, string>();
   const shownEdges = new Set<string>();
 
@@ -90,14 +91,26 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
     for (const node of allNodes) if (shownNodes.has(node.id)) showNode(node);
   };
 
-  const log = (agent: AgentName, action: string, detail?: string) => {
+  /** One line in the activity feed. Written for the person watching, so say what is happening and what came of it. */
+  const log = (agent: AgentName, action: string, detail?: string, live: Pick<AgentEvent, "busy" | "progress"> = {}) => {
     const event: AgentEvent = {
       at: new Date().toISOString(),
       agent,
       action,
       ...(detail ? { detail } : {}),
+      ...live,
     };
     appendEvent(caseId, { event: "agent.event", data: { event } });
+  };
+
+  /** Say something if Grok is still thinking after a while, so a slow answer doesn't look like a crash. */
+  const patiently = async <T>(work: Promise<T>, agent: AgentName, text: string): Promise<T> => {
+    const timer = setTimeout(() => log(agent, "waiting", text, { busy: true }), 12_000);
+    try {
+      return await work;
+    } finally {
+      clearTimeout(timer);
+    }
   };
 
   const stop = (reason: string) => {
@@ -113,7 +126,8 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       (chain): chain is Chain => chain === "ethereum" || chain === "arbitrum" || chain === "base",
     );
     const depth = seed.depth === 1 ? 1 : Math.min(seed.depth, LIMITS.depth);
-    log("orchestrator", "start", `${seed.address} depth ${depth}`);
+    const chainNames = chains.map((chain) => chain[0].toUpperCase() + chain.slice(1)).join(" and ");
+    log("orchestrator", "start", `Tracing ${shortAddress(seed.address.toLowerCase())} on ${chainNames}, ${depth === 1 ? "one step" : "two steps"} out`);
     if (chains.length === 0) {
       log("orchestrator", "error", "no supported chain");
       setApiCalls(caseId, apiCalls);
@@ -132,6 +146,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
         return [];
       }
       if (searchDown) return [];
+      searching += 1;
       const dates = searchWindow(edges);
       const asked = await Promise.all(
         (["web", "x"] as const).map((tools) =>
@@ -153,7 +168,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
         if (answer.value === null) {
           failed = true;
           const search = index === 0 ? "web search" : "X search";
-          log("osint", "error", `${search}: ${answer.error}`);
+          log("osint", "error", `${search[0].toUpperCase()}${search.slice(1)} gave nothing back: ${answer.error}`, { busy: searching > 1 });
           if (/credit|key/.test(answer.error ?? "")) searchDown = answer.error ?? "unavailable";
           return;
         }
@@ -164,14 +179,23 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       });
       setApiCalls(caseId, apiCalls);
       const selected = selectFindings(prepared, seenUrls, xUsed);
-      if (selected.length > 0) log("osint", "findings", `${selected.length} to check`);
-      else if (!failed) log("osint", "empty", "searched web and X, nothing new found");
+      searching -= 1;
+      if (selected.length > 0) log("osint", "findings", `Grok suggests ${selected.length} source${selected.length === 1 ? "" : "s"}. Nothing goes on the board before it is opened and checked`, { busy: true });
+      else if (!failed) log("osint", "empty", "Searched the web and X, nothing new found", { busy: searching > 0 });
       return selected;
     };
 
     const acceptFindings = async (findings: PreparedFinding[]) => {
       // Open every source at once, then add the cards in order.
-      const checks = await Promise.all(findings.map(screenFinding));
+      const checks = await Promise.all(
+        findings.map(async (finding) => {
+          const check = await screenFinding(finding);
+          const host = sourceName(finding.url);
+          if (check.status === "ok") log("osint", "checked", `Opened ${host}, the quote is there`, { busy: true });
+          else if (check.status === "downgrade") log("osint", "unchecked", `${host} would not open for a check, so it counts as weak`, { busy: true });
+          return check;
+        }),
+      );
       findings.forEach((finding, index) => {
         const saved = materializeFinding(finding, checks[index]);
         if (!saved) return;
@@ -191,7 +215,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
 
     const materializeFinding = (finding: PreparedFinding, screened: SourceCheck): PreparedFinding | null => {
       if (screened.status === "drop") {
-        log("osint", "drop", `${finding.url}: ${screened.reason}`);
+        log("osint", "drop", `Dropped ${sourceName(finding.url)}: ${screened.reason}`, { busy: true });
         return null;
       }
       if (screened.status === "ok") {
@@ -215,7 +239,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       if (named.length > 0 && !named.includes(about?.address?.toLowerCase() ?? ""))
         about = nodes.find((node) => node.address && named.includes(node.address.toLowerCase())) ?? about;
       if (!about && finding.about.trim().toLowerCase() !== seed.address.toLowerCase()) {
-        log("osint", "drop", `${finding.url}: not about anything on the board`);
+        log("osint", "drop", `Dropped ${sourceName(finding.url)}: not about any wallet here`, { busy: true });
         return null;
       }
       const createdAt = new Date().toISOString();
@@ -270,7 +294,6 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       }
       nodes.push(node);
       edges.push(edge);
-      if (screened.status === "downgrade") log("fact-checker", "downgrade", `${edge.id} source unchecked`);
       return finding;
     };
 
@@ -286,7 +309,8 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
     };
 
     if (!hasModelKey()) log("osint", "skip", "XAI_API_KEY is unset");
-    else log("osint", "search", "web and X, for the traced address");
+    else log("osint", "search", "Asking Grok to search the web and X for this address", { busy: true });
+    log("tracer", "start", `Reading the transfers of ${shortAddress(seed.address.toLowerCase())}`, { busy: true, progress: { done: 0, total: chains.length } });
     const tracePromise = (async (): Promise<TraceResult> => {
       try {
         return await traceImpl(
@@ -297,8 +321,9 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
             onProgress: (graph) => {
               if (graph.edges.length === shownEdges.size) return;
               publish(graph.nodes, graph.edges);
-              log("tracer", "progress", `${graph.nodes.length} wallets, ${graph.edges.length} links so far`);
             },
+            onStep: ({ text, failed, done, total }) =>
+              log("tracer", failed ? "error" : "read", text, { busy: true, progress: { done, total } }),
           },
         );
       } catch (error) {
@@ -313,11 +338,8 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
     apiCalls += Number.isFinite(traced.apiCalls) ? traced.apiCalls : 0;
     setApiCalls(caseId, apiCalls);
     for (const warning of traced.warnings ?? []) log("tracer", "error", warning);
-    log(
-      "tracer",
-      "trace",
-      `${traced.nodes?.length ?? 0} nodes, ${traced.edges?.length ?? 0} edges, ${traced.apiCalls ?? 0} calls`,
-    );
+    const found = traced.edges?.length ?? 0;
+    log("tracer", "trace", found === 0 ? "Done. No transfers worth following" : `Done. ${traced.nodes.length} addresses, ${found} links between them`);
     if (apiCalls >= LIMITS.maxApiCalls) stop("api cap");
 
     takeTrace(traced, nodes, edges, log, stop);
@@ -327,6 +349,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       .sort((a, b) => (b.amount?.usd ?? 0) - (a.amount?.usd ?? 0))[0];
     const receiver = nodes.find((node) => node.id === swap?.to);
     if (swap && receiver?.address && !outOfTime()) {
+      log("bridge-hunter", "confirming", `Money was swapped to Bitcoin for ${shortAddress(receiver.address)}. Asking THORChain if it paid out`, { busy: true });
       const paid = await confirmSwap(swap, receiver.address);
       apiCalls += 1;
       if (paid !== null) {
@@ -334,35 +357,29 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
         receiver.meta = { ...receiver.meta, payout: note };
         if (shownEdges.has(swap.id)) replaceEdge(caseId, swap);
         log("bridge-hunter", "confirmed", note);
-      }
+      } else log("bridge-hunter", "unconfirmed", "No payout record found, so the Bitcoin step stays a guess");
     }
     publish(nodes, edges);
+    if (nodes.length > 0) log("labeler", "naming", `Looking up ${nodes.length} addresses in the public label lists`, { busy: true });
     const labeled = await labelNodes(nodes, budget);
     apiCalls = budget.apiCalls;
     nodes = labeled.nodes;
     setApiCalls(caseId, apiCalls);
     if (nodes.some((node) => node.address && node.chain)) {
-      if (labeled.labeled.length === 0) log("labeler", "label", "no labels matched");
-      else log("labeler", "label", `${labeled.labeled.length} of ${nodes.length} addresses named: ${tally(labeled.labeled)}`);
+      if (labeled.labeled.length === 0) log("labeler", "label", "None of these addresses is on a public list");
+      else log("labeler", "label", `Named ${labeled.labeled.length} of ${nodes.length}: ${tally(labeled.labeled)}`);
     }
     if (overApi()) stop("api cap");
 
     const known = knownFindings(nodes);
     if (known.length > 0) {
-      log("osint", "known", `checking ${known.length} public sources on this incident`);
+      log("osint", "known", `This is a known incident. Opening ${known.length} public sources on it`, { busy: true });
       await acceptFindings(known);
-      log("osint", "findings", `${seenUrls.size} sources confirmed`);
     }
     const bridges = nodes.filter((node) => node.label?.category === "bridge");
     if (bridges.length > 0) {
-      const inferences = edges.filter((edge) => edge.kind === "inference").length;
-      log(
-        "bridge-hunter",
-        inferences > 0 ? "keep" : "skip",
-        inferences > 0
-          ? `Kept ${inferences} inference edges from the tracer`
-          : `Bridge label on ${bridges.map((node) => node.title).join(", ")}. Destination search belongs to trace().`,
-      );
+      const guesses = edges.filter((edge) => edge.kind === "inference").length;
+      if (guesses === 0) log("bridge-hunter", "skip", `Money went into ${bridges[0].title}, but where it came out could not be matched`);
     }
 
     let entitySearch: Promise<PreparedFinding[]> = Promise.resolve([]);
@@ -377,16 +394,28 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       }
       if (names.length > 0 || hashes.length > 0) {
         const targets = [...new Set([seed.address, ...names, ...hashes.slice(0, 3)])];
+        log("osint", "search", "Asking Grok about the names and largest transactions found", { busy: true });
         entitySearch = searchOsint(targets);
       }
     }
     // A first summary straight away. Grok's version replaces it when it is ready.
     const draft = summarizeGraph(seed.address, nodes, edges);
-    if (draft && shownEdges.size > 0) setNotes(caseId, draft);
-    const found = (await Promise.all([addressSearch, entitySearch])).flat();
-    const unique = found.filter((finding, index) => found.findIndex((item) => item.url === finding.url) === index);
+    if (draft && shownEdges.size > 0) {
+      setNotes(caseId, draft);
+      log("analyst", "draft", "Wrote a first summary from the transfers. A fuller one follows");
+    }
+    const suggested = (
+      await patiently(
+        Promise.all([addressSearch, entitySearch]),
+        "osint",
+        "Still searching. Grok reads several pages before it answers",
+      )
+    ).flat();
+    const unique = suggested.filter((finding, index) => suggested.findIndex((item) => item.url === finding.url) === index);
     await acceptFindings(selectFindings(unique, seenUrls, xUsed));
+    if (hasModelKey() || seenUrls.size > 0) log("osint", "done", seenUrls.size === 0 ? "Done. No public source held up" : `Done. ${seenUrls.size} source${seenUrls.size === 1 ? "" : "s"} on the board`);
 
+    if (edges.length > 0) log("fact-checker", "reviewing", `Checking that all ${edges.length} links have a receipt`, { busy: true });
     const reviews = edges.map((edge) => {
       if (!caseEdgeSchema.safeParse(edge).success) {
         return { before: edge, after: { ...edge, status: "rejected" as const }, reason: "no evidence", kept: false };
@@ -408,7 +437,8 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
 
     // The second look at weak claims runs while the notes are written.
     const timeLeft = () => Math.max(1_000, deadline - Date.now());
-    const weak = weakEdges(published.edges);
+    // Cross-chain guesses were already checked against the chain in code.
+    const weak = weakEdges(published.edges).filter((edge) => edge.kind === "claim");
     const canAsk = hasModelKey() && !searchDown && !outOfTime() && !overApi();
     const recheck =
       canAsk && weak.length > 0
@@ -424,11 +454,12 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
 
     const onBoard = published.edges.filter((edge) => edge.status !== "rejected");
     let notes: CaseNotes | null = null;
-    if (published.nodes.length === 0) log("analyst", "skip", "nothing on the board");
+    if (published.nodes.length === 0) log("analyst", "skip", "Nothing on the board to write about");
     else {
       if (canAsk) {
+        log("analyst", "writing", "Asking Grok to write the case notes from the board", { busy: true });
         const aliases = new Aliases();
-        const asked = await askModel({
+        const writing = askModel({
           system: AGENT_SYSTEM,
           reasoning: "low",
           tools: false,
@@ -436,54 +467,52 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
           prompt: analystPrompt(published.nodes, published.edges, aliases),
           parse: (text) => parseNotes(text, text.includes('"tx"') ? undefined : aliases),
         });
+        const asked = await patiently(writing, "analyst", "Grok is still writing. The first summary is already at the top of the page");
         apiCalls += asked.calls;
         setApiCalls(caseId, apiCalls);
         notes = asked.value && groundNotes(asked.value, published.nodes, onBoard);
-        if (asked.error) log("analyst", "error", asked.error);
-        else if (!notes) log("analyst", "drop", "notes cited evidence that is not on the board");
-        else log("analyst", "notes", "written by Grok from the board");
+        if (asked.error) log("analyst", "error", `No notes from Grok: ${asked.error}`, { busy: true });
+        else if (!notes) log("analyst", "drop", "Grok's notes cited something that is not on the board, so they were thrown away", { busy: true });
+        else log("analyst", "notes", "Case notes ready, written by Grok");
       }
       if (!notes) {
         notes = summarizeGraph(seed.address, published.nodes, onBoard);
-        if (notes) log("analyst", "notes", "computed from the board, without a model");
+        if (notes) log("analyst", "notes", "Case notes ready, computed from the transfers");
       }
       if (notes) setNotes(caseId, notes);
     }
 
     let removed = 0;
-    let downgraded = 0;
     for (const review of reviews) {
       if (!review.reason || review.before.status === review.after.status) {
         if (!review.kept && review.reason) {
           removed += 1;
-          log("fact-checker", "remove", `${review.before.id}: ${review.reason}`);
+          log("fact-checker", "remove", `Removed a link: ${review.reason}`, { busy: true });
         }
         continue;
       }
       if (!review.kept) {
         removed += 1;
-        log("fact-checker", "remove", `${review.before.id}: ${review.reason}`);
+        log("fact-checker", "remove", `Removed a link: ${review.reason}`, { busy: true });
         continue;
       }
       replaceEdge(caseId, review.after);
       if (review.after.status === "rejected") {
         removed += 1;
-        log("fact-checker", "remove", `${review.after.id}: ${review.reason}`);
+        log("fact-checker", "remove", `Removed a link: ${review.reason}`, { busy: true });
       } else {
-        downgraded += 1;
-        log("fact-checker", "downgrade", `${review.after.id}: ${review.reason}`);
+        log("fact-checker", "downgrade", `Marked a source as weak: ${review.reason}`, { busy: true });
       }
     }
     const kept = published.edges.filter((edge) => edge.status !== "rejected" && edge.status !== "downgraded").length;
-    log("fact-checker", "verdict", `${removed} removed, ${downgraded} downgraded, ${kept} kept`);
+    log("fact-checker", "verdict", `${kept} links hold up, ${published.edges.filter((edge) => edge.status === "downgraded").length} marked weak, ${removed} removed`);
 
-    if (weak.length === 0) log("fact-checker", "skip", "no weak claim to re-check");
-    else if (!recheck) log("fact-checker", "skip", "model check not available, every source was still opened in code");
-    else {
+    if (weak.length > 0 && !recheck) log("fact-checker", "skip", "No second look by Grok this time. Every source was still opened in code");
+    if (recheck) {
         const asked = await recheck;
         apiCalls += asked.calls;
         setApiCalls(caseId, apiCalls);
-        if (asked.value === null) log("fact-checker", "error", asked.error);
+        if (asked.value === null) log("fact-checker", "error", `No second look at the weak ones: ${asked.error}`);
         else {
           const weakIds = new Set(weak.map((edge) => edge.id));
           for (const verdict of asked.value) {
@@ -493,12 +522,12 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
             const next = applyVerdict(current, verdict.verdict);
             const reason = safeReason(verdict.reason);
             if (next.status === current.status) {
-              log("fact-checker", "keep", `${current.id}: ${reason}`);
+              log("fact-checker", "keep", `Second look, kept: ${reason}`);
               continue;
             }
             replaceEdge(caseId, next);
             current.status = next.status;
-            log("fact-checker", next.status === "rejected" ? "remove" : "downgrade", `${current.id}: ${reason}`);
+            log("fact-checker", next.status === "rejected" ? "remove" : "downgrade", `Second look, ${next.status === "rejected" ? "removed" : "marked weak"}: ${reason}`);
           }
         }
     }
@@ -570,6 +599,13 @@ function prune(nodes: CaseNode[], edges: CaseEdge[]): { nodes: CaseNode[]; edges
     currentEdges = linked;
   }
   return { nodes: currentNodes, edges: currentEdges };
+}
+
+/** How the feed refers to a source: the site, or whose post it is. */
+function sourceName(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  const author = pathname.split("/")[1];
+  return isXUrl(url) && author && author !== "i" ? `@${author}'s post` : hostname.replace(/^www\./, "");
 }
 
 function tally(names: string[]): string {

@@ -41,7 +41,8 @@ function replayDemo() {
       sent = true;
       send(payload.event, payload.data);
       if (payload.event === "case.done" || payload.event === "case.error") return;
-      await sleep(120);
+      // Slow enough to read what the agents say, fast enough for a demo.
+      await sleep(payload.event === "agent.event" ? 260 : 45);
     }
     if (!sent) send("case.error", { message: "Demo replay file is empty" });
   });

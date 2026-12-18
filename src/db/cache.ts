@@ -107,6 +107,8 @@ export async function fetchCached(
     fetchImpl?: typeof fetch;
     now?: Date;
     allowNetwork?: () => boolean;
+    /** Says no to a body that is really a refusal, for services that answer those with status 200. */
+    keep?: (body: string) => boolean;
   },
 ): Promise<CachedHttpResult> {
   const now = options?.now ?? new Date();
@@ -124,7 +126,7 @@ export async function fetchCached(
   const fetchImpl = options?.fetchImpl ?? fetch;
   const response = await fetchImpl(url, init);
   const body = await response.text();
-  if (worthKeeping(response.status))
+  if (worthKeeping(response.status) && (options?.keep?.(body) ?? true))
     writeCache(key, JSON.stringify({ status: response.status, body } satisfies StoredResponse), now);
   return { status: response.status, body, network: true };
 }

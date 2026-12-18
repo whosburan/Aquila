@@ -21,7 +21,7 @@
         "source": "https://github.com/dawsbot/eth-labels"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x684d4b58dc32af786bf6d572a792ff7a883428b9",
@@ -35,7 +35,7 @@
         "source": "https://www.ic3.gov/PSA/2025/PSA250226"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x344ac306a6eabd1f5399fef627f1021519ff7735",
@@ -49,7 +49,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x3bdb4b4c632e57f49ab4fd4a56b19d451f9f5724",
@@ -63,7 +63,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x8b62111bd342c352daf453ccd0676833c0a31ca1",
@@ -77,7 +77,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x83a86d9a734e0397574af6585a4a8df00f1b2756",
@@ -91,7 +91,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xdfcc0749f2d4d4e76b69ddf2183c3de10db825dd",
@@ -105,7 +105,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xda05b12158721bf9f326153da69143ff84a66431",
@@ -119,7 +119,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x03fd8ed2570a544413f8a68a955614115a58f3db",
@@ -133,21 +133,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
-    },
-    {
-      "id": "ethereum:0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4",
-      "kind": "contract",
-      "chain": "ethereum",
-      "address": "0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4",
-      "title": "Bybit: Cold Wallet 1",
-      "label": {
-        "name": "Bybit: Cold Wallet 1",
-        "category": "exchange",
-        "source": "https://github.com/dawsbot/eth-labels"
-      },
-      "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x2fca8bb8d048e3f0074f4650b5b55a86e1d67734",
@@ -161,7 +147,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x4777447082b7c34115f6e593fee3c22e7d818d05",
@@ -175,7 +161,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xc1bc9a0d3487e09dfdb74ad1db0945359bb41dd9",
@@ -189,7 +175,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x7e0b6feb85e0835476ed19681fee8f116aa97d18",
@@ -203,7 +189,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146",
@@ -217,7 +203,7 @@
         "source": "https://eth.blockscout.com/address/0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xdae69153942de80471ce200aea7c0c40cbf361de",
@@ -231,7 +217,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xe4c260d4665524d9cb7031414ba8db32b23081a0",
@@ -245,7 +231,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x7ddc703e2b10148e4cb47ff0f709f573a3273918",
@@ -259,7 +245,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xe3985e6b61b814f7cdb188766562ba71b446b46d",
@@ -273,7 +259,7 @@
         "source": "https://eth.blockscout.com/address/0xe3985E6b61b814F7Cdb188766562ba71b446B46d"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x8f12d774acd36a2bb073dec875d20d86b8bfc8db",
@@ -287,7 +273,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x91bb57f81d80bb32ee5010523b7431a057cd770c",
@@ -301,7 +287,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xf0275148b9241c6e17023d7a88f805b2eadf0796",
@@ -315,7 +301,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x100d29af49fe9e22e47879851a08a3e8f921ba95",
@@ -329,7 +315,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xafe38b062698f6e06461518ddaff52b5792d746d",
@@ -343,7 +329,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x8572b71e49eb46d072c7153ead187e731b072442",
@@ -357,7 +343,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0x38bb947548ab787171f714d4912dc413121e3fc7",
@@ -371,7 +357,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xc45cd95bf64162ec604a9aa7bd0b29b9700f77c7",
@@ -385,7 +371,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "ethereum:0xbdcd54e33bd079d0fd91aedff63b0fc05188bf16",
@@ -399,7 +385,7 @@
         "source": "https://hackscan.hackbounty.io/public/hack-address.json"
       },
       "addedBy": "labeler",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "bitcoin:bc1qcpylyx6w4mqfks9ehun7mwqmq3ndgf8nd2mkpj",
@@ -413,10 +399,10 @@
       },
       "meta": {
         "network": "bitcoin",
-        "payout": "THORChain's record shows 6.45 BTC paid to bc1qcp...mkpj for the largest deposit"
+        "payout": "THORChain's record shows 6.45 BTC paid to bc1qcp…mkpj for the largest deposit"
       },
       "addedBy": "bridge-hunter",
-      "createdAt": "2026-12-18T14:37:26.069Z"
+      "createdAt": "2026-12-18T15:14:19.300Z"
     },
     {
       "id": "src-5519471b",
@@ -435,7 +421,7 @@
         "outlet": "ic3.gov"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.556Z"
+      "createdAt": "2026-12-18T15:15:06.068Z"
     },
     {
       "id": "src-2487a55",
@@ -454,7 +440,7 @@
         "outlet": "@Bybit_Official"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.557Z"
+      "createdAt": "2026-12-18T15:15:06.069Z"
     },
     {
       "id": "src-615d7a36",
@@ -473,7 +459,7 @@
         "outlet": "@arkham"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.558Z"
+      "createdAt": "2026-12-18T15:15:06.069Z"
     },
     {
       "id": "src-793aa0f5",
@@ -492,7 +478,7 @@
         "outlet": "@SlowMist_Team"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.558Z"
+      "createdAt": "2026-12-18T15:15:06.069Z"
     },
     {
       "id": "src-5726d4fd",
@@ -511,7 +497,7 @@
         "outlet": "elliptic.co"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.558Z"
+      "createdAt": "2026-12-18T15:15:06.069Z"
     },
     {
       "id": "src-88e2c838",
@@ -530,45 +516,7 @@
         "outlet": "trmlabs.com"
       },
       "addedBy": "osint",
-      "createdAt": "2026-12-18T14:37:27.558Z"
-    },
-    {
-      "id": "src-21c0de19",
-      "kind": "article",
-      "title": "The FBI listed this Ethereum address among wallets holding or having held Bybit theft assets and",
-      "meta": {
-        "evidence": [
-          {
-            "type": "url",
-            "ref": "https://www.fbi.gov/investigate/cyber/alerts/2025/north-korea-responsible-for-1-5-billion-bybit-hack",
-            "quote": "operated by or closely connected to North Korean TraderTraitor actors",
-            "date": "2025-02-26",
-            "sourceType": "official"
-          }
-        ],
-        "outlet": "fbi.gov"
-      },
-      "addedBy": "osint",
-      "createdAt": "2026-12-18T14:38:09.160Z"
-    },
-    {
-      "id": "src-42ee4b88",
-      "kind": "article",
-      "title": "Cointelegraph reported that after the February 21, 2025 Bybit hack, attackers used THORChain to swap stolen",
-      "meta": {
-        "evidence": [
-          {
-            "type": "url",
-            "ref": "https://cointelegraph.com/magazine/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack",
-            "quote": "attackers used THORChain to swap stolen ( ETH ) for native Bitcoin ( BTC )",
-            "date": "2026-12-02",
-            "sourceType": "news"
-          }
-        ],
-        "outlet": "cointelegraph.com"
-      },
-      "addedBy": "osint",
-      "createdAt": "2026-12-18T14:38:09.161Z"
+      "createdAt": "2026-12-18T15:15:06.069Z"
     }
   ],
   "edges": [
@@ -775,27 +723,6 @@
           "type": "tx",
           "ref": "0x726feeb934ba85461b66f6e6edc0c4ad73b87892850daa04e0c977f7946770d7",
           "date": "2025-03-01"
-        }
-      ],
-      "status": "proposed",
-      "addedBy": "tracer"
-    },
-    {
-      "id": "transfer:ethereum:0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4:ethereum:0x47666fab8bd0ac7003bce3f5c3585383f09486e2:ETH",
-      "from": "ethereum:0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4",
-      "to": "ethereum:0x47666fab8bd0ac7003bce3f5c3585383f09486e2",
-      "kind": "transfer",
-      "amount": {
-        "value": "401346.768858404671846374",
-        "token": "ETH",
-        "usd": 1131765780.44
-      },
-      "time": "2025-02-21T14:16:11.000Z",
-      "evidence": [
-        {
-          "type": "tx",
-          "ref": "0xb61413c495fdad6114a7aa863a00b2e3c28945979a10885b12b30316ea9f072c",
-          "date": "2025-02-21"
         }
       ],
       "status": "proposed",
@@ -1728,58 +1655,14 @@
       ],
       "status": "proposed",
       "addedBy": "osint"
-    },
-    {
-      "id": "claim-21c0de19",
-      "from": "ethereum:0x684d4b58dc32af786bf6d572a792ff7a883428b9",
-      "to": "src-21c0de19",
-      "kind": "claim",
-      "evidence": [
-        {
-          "type": "url",
-          "ref": "https://www.fbi.gov/investigate/cyber/alerts/2025/north-korea-responsible-for-1-5-billion-bybit-hack",
-          "quote": "operated by or closely connected to North Korean TraderTraitor actors",
-          "date": "2025-02-26",
-          "sourceType": "official"
-        }
-      ],
-      "status": "downgraded",
-      "addedBy": "osint"
-    },
-    {
-      "id": "claim-42ee4b88",
-      "from": "ethereum:0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146",
-      "to": "src-42ee4b88",
-      "kind": "claim",
-      "evidence": [
-        {
-          "type": "url",
-          "ref": "https://cointelegraph.com/magazine/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack",
-          "quote": "attackers used THORChain to swap stolen ( ETH ) for native Bitcoin ( BTC )",
-          "date": "2026-12-02",
-          "sourceType": "news"
-        }
-      ],
-      "status": "proposed",
-      "addedBy": "osint"
     }
   ],
   "notes": {
-    "summary": "On 21 February 2025, Bybit cold wallet 0x1db9…fcf4 sent 401,346.77 ETH, about $1.13 billion, to 0x4766…86e2 (fact). That day, 10,000 ETH, about $26.6 million, moved to 0x684d…28b9 (fact). On 1–2 March, 0x684d…28b9 split about 2,721 ETH across seven listed addresses (fact). 0x8b62…1ca1 sent 5,902.4 ETH to the THORChain Router (fact). THORChain’s record proves only 6.45 BTC to bc1qcp…mkpj for the largest deposit; linking the full amount there is an inference. Claims put the theft near $1.46–$1.5 billion and say much ether was swapped toward bitcoin. The trail is uncertain after the router and the other split wallets.",
+    "summary": "On 21 February 2025, 10,000 ETH, about $26.6 million, moved from 0x4766…86e2 to 0x684d…28b9 (fact). An FBI notice lists 0x684d…28b9 in the Bybit hack (claim). On 1–3 March that ether was split to Bybit-listed wallets. The largest amount, 5,902.4 ETH, went to the THORChain Router (fact). THORChain’s record proves 6.45 BTC to bc1qcp…mkpj for the largest deposit only. Treating the full 5,902.4 ETH as that bitcoin payout is an inference (0.99), not proof. Other branches end at listed wallets, and most of the 10,000 ETH is not shown leaving them.",
     "timeline": [
       {
         "time": "2025-02-21",
-        "event": "Bybit cold wallet 0x1db9…fcf4 sent 401,346.77 ETH, about $1.13 billion, to 0x4766…86e2 (fact).",
-        "evidence": [
-          {
-            "type": "tx",
-            "ref": "0xb61413c495fdad6114a7aa863a00b2e3c28945979a10885b12b30316ea9f072c"
-          }
-        ]
-      },
-      {
-        "time": "2025-02-21",
-        "event": "0x4766…86e2 sent 10,000 ETH, about $26.6 million, to 0x684d…28b9 (fact).",
+        "event": "10,000 ETH moved from 0x4766…86e2 to 0x684d…28b9 (fact).",
         "evidence": [
           {
             "type": "tx",
@@ -1789,7 +1672,7 @@
       },
       {
         "time": "2025-03-01",
-        "event": "0x684d…28b9 split ether to several Bybit-listed addresses, including 575.03 ETH to 0x344a…7735 (fact).",
+        "event": "0x684d…28b9 sent 575.03, 514.57, 391.83, 385.28, 335.39 and 262.1 ETH to Bybit-listed wallets (fact).",
         "evidence": [
           {
             "type": "tx",
@@ -1839,7 +1722,7 @@
       },
       {
         "time": "2025-03-01",
-        "event": "0x8b62…1ca1 sent 5,902.4 ETH, about $13.4 million, to the THORChain Router (fact).",
+        "event": "0x8b62…1ca1 sent 5,902.4 ETH to the THORChain Router (fact).",
         "evidence": [
           {
             "type": "tx",
@@ -1853,7 +1736,7 @@
       },
       {
         "time": "2025-03-01",
-        "event": "THORChain’s record shows 6.45 BTC paid to bc1qcp…mkpj for the largest deposit; the full link is an inference.",
+        "event": "An inference (0.99) links that deposit to bc1qcp…mkpj; the payout record proves 6.45 BTC only.",
         "evidence": [
           {
             "type": "tx",
@@ -1867,40 +1750,40 @@
       },
       {
         "time": "2025-03-02",
-        "event": "0x684d…28b9 sent 257.1 ETH to 0xda05…6431, which forwarded the same amount to 0xc45c…77c7 (fact).",
+        "event": "0x684d…28b9 sent 257.1 ETH to a Bybit-listed wallet (fact).",
         "evidence": [
           {
             "type": "tx",
             "ref": "0xfff8b10c88659de08545905b9ff16d4a90adf6b51b7ee6632bc6a17d58e73e63"
+          }
+        ]
+      },
+      {
+        "time": "2025-03-03",
+        "event": "0x8b62…1ca1 sent 100, 49.61, 25 and 5 ETH onward, including 5 ETH to the MAYAChain Router (fact).",
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xec7c96ba8d9459c384ba18b7571a0f61d8c7c6232a385cd6fa7d28f1546f13cf"
           },
           {
             "type": "tx",
-            "ref": "0x69e6537fef700057cf219d7ed20969d5b8a4e7482eef99d5bde4f3a8865bf072"
+            "ref": "0xa3bac210809bd11e53fbf004e1f18817601e81ee4f2e5fd54d0b55edc7fa4fda"
+          },
+          {
+            "type": "tx",
+            "ref": "0x1fb7651def55f19f4e536dfdf82d6b2a27e910b267869cd20d48d3b42b8b015c"
+          },
+          {
+            "type": "tx",
+            "ref": "0x0e8b42ff3af24ef3b4063d94297247aa915979818fcbd69da6d408c36db9732b"
           }
         ]
       }
     ],
     "patterns": [
       {
-        "name": "A slice of the cold-wallet outflow reached 0x684d…28b9 the same day.",
-        "nodes": [
-          "ethereum:0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4",
-          "ethereum:0x47666fab8bd0ac7003bce3f5c3585383f09486e2",
-          "ethereum:0x684d4b58dc32af786bf6d572a792ff7a883428b9"
-        ],
-        "evidence": [
-          {
-            "type": "tx",
-            "ref": "0xb61413c495fdad6114a7aa863a00b2e3c28945979a10885b12b30316ea9f072c"
-          },
-          {
-            "type": "tx",
-            "ref": "0xae66b68cecc9eb13b2fec77c4f3e7d8f0d2aa55680f0981719d39317b0b03af2"
-          }
-        ]
-      },
-      {
-        "name": "0x684d…28b9 split ether into listed addresses that often forwarded it onward.",
+        "name": "Ether from 0x684d…28b9 was split across Bybit-listed wallets.",
         "nodes": [
           "ethereum:0x684d4b58dc32af786bf6d572a792ff7a883428b9",
           "ethereum:0x344ac306a6eabd1f5399fef627f1021519ff7735",
@@ -1918,28 +1801,32 @@
           },
           {
             "type": "tx",
-            "ref": "0x621d29fdabb09d5f4f8867f2c805a9d78d3b37af5bb9b7e4fbe55ab4d030c7d4"
+            "ref": "0x3d78d5343af59d94508b30ff3bf48c783fe65f7044df2db5bb53a5bb48d9668c"
           },
           {
             "type": "tx",
-            "ref": "0xe4fe2b9a5829034c7793668ace3f68e4f925fdcbd1691f8100fab9dd2887a3b0"
+            "ref": "0x3a18a3b4ed42c04b04741ce83104ae4db21cfc60ba8ec6f5714c45905e8c7121"
           },
           {
             "type": "tx",
-            "ref": "0xed58f22de7c7b5adfca008362eba2b78df308260f90991773474c18b3334b953"
+            "ref": "0x1f8e67eae91fd6b3555a5422bc054a3653c87a7159df496c398cc40f4fff341d"
           },
           {
             "type": "tx",
-            "ref": "0x69e6537fef700057cf219d7ed20969d5b8a4e7482eef99d5bde4f3a8865bf072"
+            "ref": "0x3032438e9ebfd27cea02682e75aa928b51077baa577468240a3d9d12a2bafcee"
           },
           {
             "type": "tx",
-            "ref": "0xb5e884469627eaa511b460b002bc52e89ac917b5887a95022fefc786d2e123ce"
+            "ref": "0xfff8b10c88659de08545905b9ff16d4a90adf6b51b7ee6632bc6a17d58e73e63"
+          },
+          {
+            "type": "tx",
+            "ref": "0x726feeb934ba85461b66f6e6edc0c4ad73b87892850daa04e0c977f7946770d7"
           }
         ]
       },
       {
-        "name": "Only 6.45 BTC of the THORChain path is proven, for the largest deposit.",
+        "name": "The largest slice went to the THORChain Router, with only 6.45 BTC proven paid out.",
         "nodes": [
           "ethereum:0x8b62111bd342c352daf453ccd0676833c0a31ca1",
           "ethereum:0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146",
@@ -1955,123 +1842,369 @@
             "ref": "0x4abaeac523bf1fe508d3d50694bb303216eee005a1dc1ddd6f0598491b4a32a8"
           }
         ]
+      },
+      {
+        "name": "Intermediate Bybit-listed wallets fanned ether out again the same days.",
+        "nodes": [
+          "ethereum:0x344ac306a6eabd1f5399fef627f1021519ff7735",
+          "ethereum:0x3bdb4b4c632e57f49ab4fd4a56b19d451f9f5724",
+          "ethereum:0x83a86d9a734e0397574af6585a4a8df00f1b2756",
+          "ethereum:0xdfcc0749f2d4d4e76b69ddf2183c3de10db825dd"
+        ],
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0x70a7ffe5df7981165fb5d6906467f648c4273d6e69d583038dade1d85bc17177"
+          },
+          {
+            "type": "tx",
+            "ref": "0x621d29fdabb09d5f4f8867f2c805a9d78d3b37af5bb9b7e4fbe55ab4d030c7d4"
+          },
+          {
+            "type": "tx",
+            "ref": "0xf6a92187cfd03e5dcecf0ce4c485679d389c9bf196569b538f098bbb3a6243ee"
+          },
+          {
+            "type": "tx",
+            "ref": "0xed58f22de7c7b5adfca008362eba2b78df308260f90991773474c18b3334b953"
+          }
+        ]
       }
     ],
     "openQuestions": [
-      "Did the rest of the 5,902.4 ETH sent to the THORChain Router pay out, and to which addresses?",
-      "Where did the proven 6.45 BTC at bc1qcp…mkpj go after that deposit?",
-      "The trail is unfollowed after the other March split wallets and the 5 ETH sent to the MAYAChain Router."
+      "Where did the rest of the 10,000 ETH go beyond the splits shown?",
+      "Was any of the 5,902.4 ETH paid out beyond the recorded 6.45 BTC?",
+      "Do the later Bybit-listed wallets move funds onward, or does the trail stop there?"
     ]
   },
   "log": [
     {
-      "at": "2026-12-18T14:37:26.068Z",
+      "at": "2026-12-18T15:14:19.299Z",
       "agent": "orchestrator",
       "action": "start",
-      "detail": "0x684d4b58Dc32af786BF6D572A792fF7A883428B9 depth 2"
+      "detail": "Tracing 0x684d…28b9 on Ethereum and Arbitrum, two steps out"
     },
     {
-      "at": "2026-12-18T14:37:26.068Z",
+      "at": "2026-12-18T15:14:19.300Z",
       "agent": "osint",
       "action": "search",
-      "detail": "web and X, for the traced address"
+      "detail": "Asking Grok to search the web and X for this address",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:37:26.090Z",
+      "at": "2026-12-18T15:14:19.300Z",
       "agent": "tracer",
-      "action": "progress",
-      "detail": "10 wallets, 8 links so far"
+      "action": "start",
+      "detail": "Reading the transfers of 0x684d…28b9",
+      "busy": true,
+      "progress": {
+        "done": 0,
+        "total": 2
+      }
     },
     {
-      "at": "2026-12-18T14:37:26.107Z",
+      "at": "2026-12-18T15:14:19.338Z",
       "agent": "tracer",
-      "action": "progress",
-      "detail": "23 wallets, 21 links so far"
+      "action": "read",
+      "detail": "0x684d…28b9 on Arbitrum: no transfers worth following",
+      "busy": true,
+      "progress": {
+        "done": 1,
+        "total": 2
+      }
     },
     {
-      "at": "2026-12-18T14:37:26.111Z",
+      "at": "2026-12-18T15:14:27.809Z",
+      "agent": "osint",
+      "action": "empty",
+      "detail": "Searched the web and X, nothing new found",
+      "busy": false
+    },
+    {
+      "at": "2026-12-18T15:14:31.320Z",
       "agent": "tracer",
-      "action": "progress",
-      "detail": "29 wallets, 27 links so far"
+      "action": "read",
+      "detail": "0x684d…28b9 is slow to load, trying again",
+      "busy": true,
+      "progress": {
+        "done": 1,
+        "total": 2
+      }
     },
     {
-      "at": "2026-12-18T14:37:26.115Z",
+      "at": "2026-12-18T15:14:58.028Z",
       "agent": "tracer",
-      "action": "progress",
-      "detail": "30 wallets, 29 links so far"
+      "action": "read",
+      "detail": "0x684d…28b9 on Ethereum: read 139 transfers",
+      "busy": true,
+      "progress": {
+        "done": 2,
+        "total": 2
+      }
     },
     {
-      "at": "2026-12-18T14:37:26.116Z",
+      "at": "2026-12-18T15:14:58.065Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x3bdb…5724 on Ethereum: read 20 transfers",
+      "busy": true,
+      "progress": {
+        "done": 3,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:58.066Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x83a8…2756 on Ethereum: read 7 transfers",
+      "busy": true,
+      "progress": {
+        "done": 4,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:58.067Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x344a…7735 on Ethereum: read 53 transfers",
+      "busy": true,
+      "progress": {
+        "done": 5,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:58.070Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0xda05…6431 on Ethereum: read 3 transfers",
+      "busy": true,
+      "progress": {
+        "done": 6,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:58.070Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x03fd…f3db on Ethereum: read 3 transfers",
+      "busy": true,
+      "progress": {
+        "done": 7,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:59.690Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x8b62…1ca1 is slow to load, trying again",
+      "busy": true,
+      "progress": {
+        "done": 7,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:14:59.890Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x4766…86e2 is slow to load, trying again",
+      "busy": true,
+      "progress": {
+        "done": 7,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:15:02.598Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0xdfcc…25dd on Ethereum: read 129 transfers",
+      "busy": true,
+      "progress": {
+        "done": 8,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:15:03.753Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x8b62…1ca1 on Ethereum: read 92 transfers",
+      "busy": true,
+      "progress": {
+        "done": 9,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:15:05.123Z",
+      "agent": "tracer",
+      "action": "read",
+      "detail": "0x4766…86e2 on Ethereum: read 150 transfers",
+      "busy": true,
+      "progress": {
+        "done": 10,
+        "total": 10
+      }
+    },
+    {
+      "at": "2026-12-18T15:15:05.146Z",
+      "agent": "tracer",
+      "action": "error",
+      "detail": "time limit reached, smaller flows were not followed"
+    },
+    {
+      "at": "2026-12-18T15:15:05.146Z",
       "agent": "tracer",
       "action": "trace",
-      "detail": "30 nodes, 29 edges, 0 calls"
+      "detail": "Done. 29 addresses, 28 links between them"
     },
     {
-      "at": "2026-12-18T14:37:26.408Z",
+      "at": "2026-12-18T15:15:05.147Z",
+      "agent": "bridge-hunter",
+      "action": "confirming",
+      "detail": "Money was swapped to Bitcoin for bc1qcp…mkpj. Asking THORChain if it paid out",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:05.386Z",
       "agent": "bridge-hunter",
       "action": "confirmed",
-      "detail": "THORChain's record shows 6.45 BTC paid to bc1qcp...mkpj for the largest deposit"
+      "detail": "THORChain's record shows 6.45 BTC paid to bc1qcp…mkpj for the largest deposit"
     },
     {
-      "at": "2026-12-18T14:37:26.410Z",
+      "at": "2026-12-18T15:15:05.386Z",
+      "agent": "labeler",
+      "action": "naming",
+      "detail": "Looking up 29 addresses in the public label lists",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:05.388Z",
       "agent": "labeler",
       "action": "label",
-      "detail": "29 of 30 addresses named: Bybit hack address (Bybit list) x23, TraderTraitor (FBI list) x2, Bybit Exploiter 1, Bybit: Cold Wallet 1"
+      "detail": "Named 28 of 29: Bybit hack address (Bybit list) x23, TraderTraitor (FBI list) x2, Bybit Exploiter 1, THORChain Router"
     },
     {
-      "at": "2026-12-18T14:37:26.410Z",
+      "at": "2026-12-18T15:15:05.388Z",
       "agent": "osint",
       "action": "known",
-      "detail": "checking 6 public sources on this incident"
+      "detail": "This is a known incident. Opening 6 public sources on it",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:37:27.568Z",
+      "at": "2026-12-18T15:15:05.733Z",
       "agent": "osint",
-      "action": "findings",
-      "detail": "6 sources confirmed"
+      "action": "checked",
+      "detail": "Opened trmlabs.com, the quote is there",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:37:27.568Z",
-      "agent": "bridge-hunter",
-      "action": "keep",
-      "detail": "Kept 1 inference edges from the tracer"
-    },
-    {
-      "at": "2026-12-18T14:37:43.680Z",
+      "at": "2026-12-18T15:15:05.928Z",
       "agent": "osint",
-      "action": "findings",
-      "detail": "2 to check"
+      "action": "checked",
+      "detail": "Opened elliptic.co, the quote is there",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:38:08.242Z",
+      "at": "2026-12-18T15:15:05.955Z",
       "agent": "osint",
-      "action": "findings",
-      "detail": "2 to check"
+      "action": "checked",
+      "detail": "Opened @arkham's post, the quote is there",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:38:09.160Z",
+      "at": "2026-12-18T15:15:05.956Z",
+      "agent": "osint",
+      "action": "checked",
+      "detail": "Opened @Bybit_Official's post, the quote is there",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:06.033Z",
+      "agent": "osint",
+      "action": "checked",
+      "detail": "Opened @SlowMist_Team's post, the quote is there",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:06.068Z",
+      "agent": "osint",
+      "action": "checked",
+      "detail": "Opened ic3.gov, the quote is there",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:06.074Z",
+      "agent": "osint",
+      "action": "search",
+      "detail": "Asking Grok about the names and largest transactions found",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:06.096Z",
+      "agent": "analyst",
+      "action": "draft",
+      "detail": "Wrote a first summary from the transfers. A fuller one follows"
+    },
+    {
+      "at": "2026-12-18T15:15:09.301Z",
+      "agent": "osint",
+      "action": "error",
+      "detail": "Web search gave nothing back: xAI took too long to answer",
+      "busy": false
+    },
+    {
+      "at": "2026-12-18T15:15:09.302Z",
+      "agent": "osint",
+      "action": "error",
+      "detail": "X search gave nothing back: xAI took too long to answer",
+      "busy": false
+    },
+    {
+      "at": "2026-12-18T15:15:09.302Z",
+      "agent": "osint",
+      "action": "done",
+      "detail": "Done. 6 sources on the board"
+    },
+    {
+      "at": "2026-12-18T15:15:09.302Z",
       "agent": "fact-checker",
-      "action": "downgrade",
-      "detail": "claim-21c0de19 source unchecked"
+      "action": "reviewing",
+      "detail": "Checking that all 33 links have a receipt",
+      "busy": true
     },
     {
-      "at": "2026-12-18T14:38:43.032Z",
+      "at": "2026-12-18T15:15:09.307Z",
+      "agent": "analyst",
+      "action": "writing",
+      "detail": "Asking Grok to write the case notes from the board",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:21.309Z",
+      "agent": "analyst",
+      "action": "waiting",
+      "detail": "Grok is still writing. The first summary is already at the top of the page",
+      "busy": true
+    },
+    {
+      "at": "2026-12-18T15:15:37.766Z",
       "agent": "analyst",
       "action": "notes",
-      "detail": "written by Grok from the board"
+      "detail": "Case notes ready, written by Grok"
     },
     {
-      "at": "2026-12-18T14:38:43.034Z",
+      "at": "2026-12-18T15:15:37.767Z",
       "agent": "fact-checker",
       "action": "verdict",
-      "detail": "0 removed, 0 downgraded, 35 kept"
-    },
-    {
-      "at": "2026-12-18T14:38:43.034Z",
-      "agent": "fact-checker",
-      "action": "keep",
-      "detail": "swap:ethereum:0x8b62111bd342c352daf453ccd0676833c0a31ca1:bc1qcpylyx6w4mqfks9ehun7mwqmq3ndgf8nd2mkpj: Midgard action for tx E4FE2B9A… shows memo =:b:bc1qcpylyx6w4mqfks9ehun7mwqmq3ndgf8nd2mkpj and BTC out to that address from 0x8b62111bd342c352daf453ccd0676833c0a31ca1."
+      "detail": "33 links hold up, 0 marked weak, 0 removed"
     }
   ],
-  "apiCalls": 14
+  "apiCalls": 20
 }

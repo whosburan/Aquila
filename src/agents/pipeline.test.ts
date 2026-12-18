@@ -181,7 +181,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
       assert.equal(events.some((payload) => payload.event === "case.error"), false);
       assert.ok(current.log.some((entry) => entry.agent === "tracer" && entry.action === "error"));
       assert.ok(current.log.some((entry) => entry.agent === "osint" && entry.detail?.includes("XAI_API_KEY")));
-      assert.ok(current.log.some((entry) => entry.agent === "analyst" && entry.detail === "nothing on the board"));
+      assert.ok(current.log.some((entry) => entry.agent === "analyst" && entry.action === "skip"));
       assert.ok(current.log.some((entry) => entry.agent === "fact-checker" && entry.action === "verdict"));
     } finally {
       if (prior === undefined) delete process.env.XAI_API_KEY;
@@ -325,7 +325,10 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     const demoEvents = await getEvents(new Request("http://localhost/api/cases/demo/events"), {
       params: Promise.resolve({ id: "demo" }),
     });
-    const demoBody = await demoEvents.text();
+    // The recording plays at viewing speed, so only look at how it starts.
+    const reader = demoEvents.body!.getReader();
+    const demoBody = new TextDecoder().decode((await reader.read()).value);
+    await reader.cancel();
     if (demoBody.includes("event: case.error")) {
       assert.match(demoBody, /Demo replay file is missing|Demo replay file is invalid/);
     }
