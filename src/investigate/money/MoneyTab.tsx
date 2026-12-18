@@ -16,6 +16,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import type { Chain, Flow, Investigation, Wallet } from "@/investigate/types";
 import { useSelection } from "@/investigate/selection";
+import { fixedCard } from "@/investigate/stable";
 import { EmptyState } from "@/investigate/ui";
 import { FlowEdge, describeFlow, type FlowEdgeData } from "./FlowEdge";
 import { WalletNode, type WalletNodeData } from "./WalletNode";
@@ -277,6 +278,10 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
         focusable: false,
         deletable: false,
         style: { width: NODE_WIDTH, height: NODE_HEIGHT },
+        ...fixedCard(NODE_WIDTH, NODE_HEIGHT, [
+          { id: (side) => `in-${side}`, type: "target" },
+          { id: (side) => `out-${side}`, type: "source" },
+        ]),
         ariaLabel: wallet.label.trim() || "Wallet",
       };
       return [node];
@@ -294,6 +299,7 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
           focusable: false,
           connectable: false,
           style: { width: 1, height: 1, pointerEvents: "none", opacity: 0 },
+          ...fixedCard(1, 1, []),
         },
         {
           id: "__bounds_end",
@@ -305,6 +311,7 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
           focusable: false,
           connectable: false,
           style: { width: 1, height: 1, pointerEvents: "none", opacity: 0 },
+          ...fixedCard(1, 1, []),
         },
       );
     }

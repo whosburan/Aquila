@@ -6,6 +6,7 @@ import "@xyflow/react/dist/style.css";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag, SourceLink } from "@/investigate/ui";
 import { useSelection, type Sel } from "@/investigate/selection";
+import { useStable } from "@/investigate/stable";
 import { buildMap, describeFocus, NODE_SIZE, type MindEdge, type MindNode } from "./layout";
 import { MindContext, nodeTypes } from "./nodes";
 import "./mindmap.css";
@@ -193,7 +194,7 @@ export default function MindMap({ inv }: { inv: Investigation }) {
   const followed = !pinnedId && sel && closedKey !== selKey ? focusFromSel(inv, sel) : null;
   const focusId = pinnedId ?? followed;
 
-  const graph = useMemo(() => buildMap(inv), [inv]);
+  const graph = useStable(useMemo(() => buildMap(inv), [inv]));
   const detail = useMemo(() => describeFocus(inv, focusId), [inv, focusId]);
 
   const edges = useMemo(() => {

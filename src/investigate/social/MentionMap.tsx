@@ -12,6 +12,7 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
+import { fixedCard } from "@/investigate/stable";
 import "@xyflow/react/dist/style.css";
 
 import type { Investigation, Post, Risk } from "../types";
@@ -162,6 +163,7 @@ function flowNodes(layout: MentionLayout): Node[] {
       subject: wallet.subject,
     },
     style: { width: NODE_SIZE.wallet.w, height: NODE_SIZE.wallet.h, transition: "none" },
+    ...fixedCard(NODE_SIZE.wallet.w, NODE_SIZE.wallet.h, [{ id: (side) => side, type: "target" }]),
     draggable: false,
     selectable: false,
     focusable: false,
@@ -179,6 +181,7 @@ function flowNodes(layout: MentionLayout): Node[] {
       stance: account.stance,
     },
     style: { width: NODE_SIZE.account.w, height: NODE_SIZE.account.h, transition: "none" },
+    ...fixedCard(NODE_SIZE.account.w, NODE_SIZE.account.h, [{ id: (side) => side, type: "source" }]),
     draggable: false,
     selectable: false,
     focusable: false,

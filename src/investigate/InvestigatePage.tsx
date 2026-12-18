@@ -8,6 +8,7 @@ import { AgentFeed } from "@/investigate/AgentFeed";
 import { InvestigateShell } from "@/investigate/InvestigateShell";
 import NotesTab from "@/investigate/NotesTab";
 import { ProgressCard, useProgress } from "@/investigate/ProgressCard";
+import { useStable } from "@/investigate/stable";
 import { ReviewProvider, type Decision } from "@/investigate/review";
 import { SelectionProvider } from "@/investigate/selection";
 import type { Investigation } from "@/investigate/types";
@@ -378,7 +379,7 @@ export default function InvestigatePage({ id }: { id: string }) {
     }),
     [stored, decisions],
   );
-  const inv = useMemo(() => caseToInvestigation(view), [view]);
+  const inv = useStable(useMemo(() => caseToInvestigation(view), [view]));
   const progress = useProgress(view, recorded);
 
   const review = useCallback(

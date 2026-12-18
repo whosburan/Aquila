@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { MarkerType, type Edge, type Node } from "@xyflow/react";
+import { fixedCard } from "@/investigate/stable";
 import type {
   Flow,
   Investigation,
@@ -346,6 +347,16 @@ function makeNode(spot: Spot): MindNode {
     height: size.height,
     initialWidth: size.width,
     initialHeight: size.height,
+    ...fixedCard(
+      size.width,
+      size.height,
+      [
+        { id: (side) => `s-${side}`, type: "source" },
+        { id: (side) => `t-${side}`, type: "target" },
+      ],
+      ["left", "right"],
+      1,
+    ),
     data: spot.data,
     draggable: false,
     selectable: false,
