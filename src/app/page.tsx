@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/board/Logo";
 import { AsciiSeal } from "@/board/AsciiSeal";
 import { Reveal } from "@/board/Reveal";
-import { TraceBox } from "@/board/startTrace";
+import { ThemeToggle } from "@/board/ThemeToggle";
 import "./landing.css";
 import demo from "../../data/demo/case.json";
 
@@ -137,6 +137,7 @@ export default function Home() {
             <a href="https://github.com/whosburan/Aquila">Source</a>
           </nav>
           <div className="lp-nav-end">
+            <ThemeToggle />
             <Link href="/app/case/demo" className="lp-btn lp-btn-ghost">
               Demo case
             </Link>
@@ -177,9 +178,12 @@ export default function Home() {
           <p className="lp-sub lp-in" style={{ animationDelay: "160ms" }}>
             Wallet tracing for investigators. Every line has a source.
           </p>
-          <div className="lp-cta lp-in" style={{ animationDelay: "240ms" }}>
-            <TraceBox variant="page" inputId="trace-query" />
-          </div>
+          <Link href="/app/investigate" className="lp-open lp-in" style={{ animationDelay: "240ms" }}>
+            Open app
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
           <Link
             href="/app/case/demo"
             className="lp-textlink lp-in"

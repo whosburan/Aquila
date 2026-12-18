@@ -1,0 +1,63 @@
+/* The light/dark switch, on the landing nav and in the app. */
+.aq-theme {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: transparent;
+  color: #4d4d4d;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+.aq-theme:hover {
+  color: #0a0a0a;
+  border-color: #a1a1a1;
+}
+.aq-theme:focus-visible {
+  outline: 2px solid #8a8f98;
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] .aq-theme {
+  border-color: #2e2e2e;
+  color: #a1a1a1;
+}
+:root[data-theme="dark"] .aq-theme:hover {
+  color: #ededed;
+  border-color: #4a4a4a;
+}
+.aq-theme .aq-moon {
+  display: block;
+}
+.aq-theme .aq-sun {
+  display: none;
+}
+:root[data-theme="dark"] .aq-theme .aq-moon {
+  display: none;
+}
+:root[data-theme="dark"] .aq-theme .aq-sun {
+  display: block;
+}
+/* In the app the switch sits at the bottom of the sidebar. */
+.aq-theme-app {
+  position: fixed;
+  z-index: 40;
+  left: 12px;
+  bottom: 16px;
+  background: #fff;
+}
+:root[data-theme="dark"] .aq-theme-app {
+  background: #000;
+}
+@media (min-width: 900px) {
+  .aq-theme-app {
+    left: 176px;
+  }
+}
+@media print {
+  .aq-theme {
+    display: none;
+  }
+}
