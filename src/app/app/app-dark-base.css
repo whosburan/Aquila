@@ -1,0 +1,302 @@
+/* Hand-written part of the app's dark theme. scripts/app-dark.mjs appends it to app-dark.css. */
+
+/* The app's shared colour tokens, dark, matching the landing page. */
+:root .inv-shell {
+  color-scheme: dark;
+  --bg: #232428;
+  --surface: #1c1d21;
+  --line: #33353b;
+  --line-strong: #41434a;
+  --ink: #ededed;
+  --text-2: #b8bac0;
+  --muted: #a1a1a1;
+  --accent: #a1a6ae;
+  --silver: #8a8f98;
+  --risk: #b3261e;
+  --risk-bg: rgba(179, 38, 30, 0.16);
+  --dot: #2f3137;
+  --board-grid: radial-gradient(#2f3137 1px, transparent 1px);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --xy-background-color: #1e1f23;
+  --xy-background-pattern-dots-color: #2f3137;
+  --xy-edge-label-background-color: #26272c;
+  --xy-edge-label-color: #ededed;
+  --xy-controls-button-background-color: #26272c;
+  --xy-controls-button-background-color-hover: #2c2d33;
+  --xy-controls-button-color: #ededed;
+  --xy-controls-button-border-color: #36383e;
+  --xy-minimap-background-color: #26272c;
+  --xy-node-background-color: #26272c;
+  --xy-node-border: 1px solid #36383e;
+  --xy-node-color: #ededed;
+  background: #18191c;
+  color: #ededed;
+  -webkit-font-smoothing: antialiased;
+}
+/* Page, top bar and sidebar in graphite; panels a shade darker than cards. */
+:root .inv-shell .inv-col,
+:root .inv-shell .inv-top,
+:root .inv-shell .inv-scroll {
+  background: #18191c;
+}
+:root .inv-shell .inv-side {
+  background: #141518;
+  border-right-color: #2a2b30;
+}
+:root .inv-shell .inv-top {
+  border-bottom-color: #2a2b30;
+}
+:root .inv-shell .inv-nav a:hover,
+:root .inv-shell .inv-nav button:hover {
+  background: #1f2024;
+}
+:root .inv-shell .inv-nav a[aria-current="page"] {
+  background: #232428;
+  border-color: #33353b;
+}
+:root .inv-shell ::selection {
+  background: #3a3d42;
+  color: #fff;
+}
+
+/* Same seal as the landing nav, in place of the line eagle. */
+:root .inv-shell .inv-lockup svg {
+  display: none;
+}
+:root .inv-shell .inv-lockup::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: url("/aquila-logo-512.png") center / contain no-repeat;
+}
+:root .inv-shell .inv-word {
+  font-size: 17px;
+}
+
+/* Buttons like the landing: light filled primary, dark bordered secondary. */
+:root .inv-shell .inv-export {
+  background: #ededed;
+  color: #0a0a0a;
+}
+:root .inv-shell .inv-export:hover {
+  background: #fff;
+}
+:root .inv-shell .inv-second {
+  background: transparent;
+  border-color: #3a3c42;
+  color: #ededed;
+}
+:root .inv-shell .inv-second:hover {
+  border-color: #55585f;
+  background: #232428;
+}
+
+/* The trace field: one dark control with the button inside, as on the landing hero. */
+:root .inv-shell .tb-form {
+  gap: 0;
+  padding: 3px;
+  border: 1px solid #3a3c42;
+  border-radius: 8px;
+  background: #202125;
+}
+:root .inv-shell .tb-form:focus-within {
+  border-color: #8a8f98;
+  box-shadow: 0 0 0 3px rgba(138, 143, 152, 0.2);
+}
+:root .inv-shell .tb-form input {
+  border: 0;
+  background: transparent;
+  color: #f2f3f5;
+}
+:root .inv-shell .tb-form input::placeholder {
+  color: #7d838c;
+}
+:root .inv-shell .tb-form input:focus-visible {
+  box-shadow: none;
+}
+:root .inv-shell .tb-form button {
+  border: 0;
+  background: #f2f3f5;
+  color: #0a0a0a;
+}
+:root .inv-shell .tb-form button:hover {
+  background: #fff;
+}
+:root .inv-shell .tb-bar .tb-form input,
+:root .inv-shell .tb-bar .tb-form button {
+  height: 28px;
+}
+:root .inv-shell .tb-page .tb-form input,
+:root .inv-shell .tb-page .tb-form button {
+  height: 40px;
+}
+:root .inv-shell .tb-message {
+  color: #f2b8b5;
+}
+:root .inv-shell .tb-bar .tb-message {
+  background: #232428;
+  border-color: #36383e;
+}
+
+/* Board: dark dotted canvas, dark controls, silver edges. */
+:root .inv-shell .react-flow__controls {
+  box-shadow: none;
+  border: 1px solid #36383e;
+  border-radius: 6px;
+  overflow: hidden;
+}
+:root .inv-shell .react-flow__controls-button {
+  border-bottom-color: #36383e;
+}
+:root .inv-shell .react-flow__controls-button svg {
+  fill: #ededed;
+}
+:root .inv-shell .react-flow__minimap {
+  background: #26272c;
+}
+:root .inv-shell .react-flow__attribution {
+  background: transparent;
+}
+:root .inv-shell .react-flow__attribution a {
+  color: #555;
+}
+:root .inv-shell .react-flow__edge-text {
+  fill: #ededed !important;
+}
+:root .inv-shell .react-flow__edge-textbg {
+  fill: #26272c !important;
+  stroke: #36383e !important;
+}
+
+/* Scrollbars that don't glow white on a dark page. */
+:root .inv-shell * {
+  scrollbar-color: #3a3c42 transparent;
+}
+
+/* Node cards on the overview: dark faces, hairline edges; the traced wallet gets a silver frame. */
+:root .inv-shell .aqm-node[data-kind="subject"] {
+  --edge: #8a8f98;
+  --face: #2c2d33;
+  --chip: #3a3c42;
+  --chip-ink: #ededed;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(200, 205, 212, 0.06);
+}
+:root .inv-shell .aqm-node[data-kind="subject"] .aqm-kicker,
+:root .inv-shell .aqm-node[data-kind="subject"] .aqm-meta,
+:root .inv-shell .aqm-node[data-kind="subject"] .aqm-go {
+  color: #a1a1a1;
+}
+:root .inv-shell .aqm-node[data-kind="subject"] .aqm-addr {
+  color: #fff;
+}
+:root .inv-shell .aqm-node:hover,
+:root .inv-shell .aqm-node[data-pressed="true"] {
+  border-color: #8a8f98;
+}
+/* Posts, clusters, sanctions: neutral dark faces with a quiet accent edge instead of pastel cards. */
+:root .inv-shell .aqm-node[data-kind="post"],
+:root .inv-shell .aqm-node[data-id="branch:social"] {
+  --edge: #3f5a73;
+  --face: #26272c;
+  --chip: #2a3440;
+  --chip-ink: #a9c6e0;
+}
+:root .inv-shell .aqm-node[data-kind="cluster"] {
+  --edge: #4a4d55;
+  --face: #26272c;
+  --chip: #33353b;
+  --chip-ink: #c9ccd1;
+}
+:root .inv-shell .aqm-node[data-tone="sanctions"] {
+  --edge: #4a4d55;
+  --face: #26272c;
+  --chip: #33353b;
+  --chip-ink: #c9ccd1;
+}
+:root .inv-shell .aqm-node[data-kind="wallet"][data-icon="bridge"] {
+  --edge: #4a4d55;
+  --chip: #33353b;
+  --chip-ink: #c9ccd1;
+}
+:root .inv-shell .aqm-node[data-tone="high"] {
+  --edge: #b3261e;
+  --chip: rgba(179, 38, 30, 0.18);
+  --chip-ink: #e0786f;
+}
+
+/* Colours set inline by components (risk tags, light chips, canvas grids). */
+:root .inv-shell [style*="background: rgb(255, 255, 255)"],
+:root .inv-shell [style*="background-color: rgb(255, 255, 255)"],
+:root .inv-shell .bg-white {
+  background: #232428 !important;
+}
+:root .inv-shell [style*="background: rgb(242, 243, 244)"],
+:root .inv-shell .bg-\[\#F2F3F4\],
+:root .inv-shell .bg-\[\#F4F5F6\] {
+  background: #2c2d33 !important;
+}
+:root .inv-shell [style*="background-color: rgb(250, 250, 250)"],
+:root .inv-shell .react-flow__background {
+  background-color: #1e1f23 !important;
+}
+:root .inv-shell [style*="radial-gradient(rgb(225, 225, 225)"] {
+  background-image: radial-gradient(#2f3137 1px, transparent 1px) !important;
+}
+:root .inv-shell .react-flow__background circle,
+:root .inv-shell .react-flow__background path {
+  fill: #2f3137;
+}
+:root .inv-shell line[stroke="#EAEAEA"] {
+  stroke: #33353b;
+}
+/* Selected chips use bg-[var(--ink)], which is light now: their text goes dark. */
+:root .inv-shell .text-white {
+  color: #0a0a0a;
+}
+
+/* No white page showing past the app frame. */
+html:has(.inv-shell),
+html:has(.inv-shell) body {
+  background: #18191c;
+}
+
+/* Overview canvas and node cards: graphite canvas, lighter cards with a hairline border. */
+:root .inv-shell .aqm,
+:root .inv-shell .aqm .react-flow,
+:root .inv-shell .aqm .react-flow__renderer,
+:root .inv-shell .aqm .react-flow__pane {
+  background-color: #1e1f23;
+}
+:root .inv-shell .aqm-node {
+  --face: #26272c;
+}
+:root .inv-shell .aqm-node[data-kind="branch"] {
+  --face: transparent;
+  --edge: transparent;
+}
+:root .inv-shell .aqm-node[data-kind="branch"]:hover {
+  --face: #26272c;
+  border-color: #36383e;
+}
+:root .inv-shell .aqm-node:hover {
+  --face: #2c2d33;
+}
+
+/* Narrow screens: the breadcrumb and the buttons each get their own row instead of overlapping. */
+@media (max-width: 899px) {
+  :root .inv-shell .inv-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .inv-shell .inv-top-end {
+    grid-row: 2;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root .inv-shell .inv-search {
+    grid-row: 3;
+  }
+}
