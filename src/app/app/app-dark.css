@@ -3,132 +3,132 @@
 
 /*  from src/app/globals.css  */
 :root .inv-shell :focus-visible {
-    outline: 2px solid #8c8d90
+    outline: 2px solid #5c5c5c
 }
 :root .inv-shell .tb-form input,
 :root .inv-shell .tb-dialog input {
-    border: 1px solid #41434a;
-    background: #232428;
+    border: 1px solid #2b2b2b;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .tb-form input::placeholder {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .tb-form input:focus-visible,
 :root .inv-shell .tb-dialog input:focus-visible {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .tb-form button,
 :root .inv-shell .tb-dialog button {
-    border: 1px solid #41434a;
-    background: #232428;
+    border: 1px solid #2b2b2b;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .tb-form button:hover,
 :root .inv-shell .tb-dialog button:hover {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .tb-message {
     color: #e0786f
 }
 :root .inv-shell .tb-bar .tb-message {
-    border: 1px solid #33353b;
-    background: #232428
+    border: 1px solid #1f1f1f;
+    background: #000000
 }
 :root .inv-shell .tb-hero .tb-message {
-    color: #edeef1
+    color: #ededed
 }
 :root .inv-shell .tb-page-body > p {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .tb-page .tb-form button {
-    border-color: #8c8d90;
-    background: #edeef1;
+    border-color: #5c5c5c;
+    background: #d4d4d4;
     color: #0a0a0a
 }
 :root .inv-shell .tb-dialog {
-    border: 1px solid #33353b;
+    border: 1px solid #1f1f1f;
     color: #ededed
 }
 :root .inv-shell .tb-dialog p {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .tb-dialog .tb-refused {
     color: #e0786f
 }
 :root .inv-shell .tb-dialog .tb-primary {
-    border-color: #8c8d90;
-    background: #edeef1;
+    border-color: #5c5c5c;
+    background: #d4d4d4;
     color: #0a0a0a
 }
 /*  from src/investigate/InvestigateShell.tsx  */
 :root .inv-shell {
-    background: #232428;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .inv-side {
-    background: #1c1d21;
-    border-right: 1px solid #33353b
+    background: #0a0a0a;
+    border-right: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-lockup {
     color: #ededed
 }
 :root .inv-shell .inv-nav a,
 :root .inv-shell .inv-nav button {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-nav a:hover,
 :root .inv-shell .inv-nav button:hover {
     color: #ededed;
-    background: #2c2d33
+    background: #0d0d0d
 }
 :root .inv-shell .inv-nav a[aria-current="page"] {
     color: #ededed;
-    background: #232428;
-    border-color: #33353b
+    background: #000000;
+    border-color: #1f1f1f
 }
 :root .inv-shell .inv-nav a[aria-current="page"]:hover {
     color: #ededed;
-    background: #232428;
-    border-color: #33353b
+    background: #000000;
+    border-color: #1f1f1f
 }
 :root .inv-shell .inv-col {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .inv-top {
-    background: #232428;
-    border-bottom: 1px solid #33353b
+    background: #000000;
+    border-bottom: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-crumb a {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-crumb a:hover {
     color: #ededed
 }
 :root .inv-shell .inv-sep {
-    color: #999a9d
+    color: #8c8c8c
 }
 :root .inv-shell .inv-crumb [aria-current="page"] {
     color: #ededed
 }
 :root .inv-shell .inv-demo {
-    border: 1px solid #33353b;
-    color: #999a9d
+    border: 1px solid #1f1f1f;
+    color: #999999
 }
 :root .inv-shell .inv-second {
-    border: 1px solid #41434a;
-    background: #232428;
+    border: 1px solid #2b2b2b;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .inv-second:hover {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .inv-export {
-    background: #edeef1;
+    background: #d4d4d4;
     color: #0a0a0a
 }
 :root .inv-shell .inv-export:hover {
-    background: #edeef1
+    background: #bcbcbc
 }
 /*  from src/investigate/InvestigatePage.tsx  */
 :root .inv-shell .inv-title {
@@ -138,156 +138,156 @@
     color: #ededed
 }
 :root .inv-shell .inv-kind {
-    border: 1px solid #33353b;
-    background: #232428;
-    color: #b2b3b6
+    border: 1px solid #1f1f1f;
+    background: #000000;
+    color: #b2b2b2
 }
 :root .inv-shell .inv-summary {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .inv-stats {
-    border: 1px solid #33353b
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-stats > div + div {
-    border-left: 1px solid #33353b
+    border-left: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-stats dt {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-stats dd {
     color: #ededed
 }
 :root .inv-shell .inv-tablist {
-    border-bottom: 1px solid #33353b
+    border-bottom: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-tab {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-tab:hover {
     color: #ededed
 }
 :root .inv-shell .inv-tab[aria-selected="true"] {
     color: #ededed;
-    border-bottom-color: #8c8d90
+    border-bottom-color: #5c5c5c
 }
 :root .inv-shell .inv-loading {
-    color: #999a9d
+    color: #999999
 }
 @media (max-width: 899px) {
     :root .inv-shell .inv-stats > div:nth-child(3n + 2),
 :root .inv-shell .inv-stats > div:nth-child(3n + 3) {
-        border-left: 1px solid #33353b
+        border-left: 1px solid #1f1f1f
     }
 }
 @media (max-width: 899px) {
     :root .inv-shell .inv-stats > div:nth-child(n + 4) {
-        border-top: 1px solid #33353b
+        border-top: 1px solid #1f1f1f
     }
 }
 :root .inv-shell .inv-live {
-    border: 1px solid #33353b
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .inv-live.is-error {
-    background: #2c2d33;
+    background: #0e0e0e;
     color: #e0786f
 }
 :root .inv-shell .inv-listed {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-listed a {
     color: #ededed
 }
 :root .inv-shell .inv-empty {
-    border: 1px dashed #41434a
+    border: 1px dashed #2b2b2b
 }
 :root .inv-shell .inv-empty p {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .inv-foot {
-    border-top: 1px solid #33353b;
-    color: #999a9d
+    border-top: 1px solid #1f1f1f;
+    color: #999999
 }
 :root .inv-shell .rv {
-    border-top: 1px solid #33353b
+    border-top: 1px solid #1f1f1f
 }
 :root .inv-shell .rv-status {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .rv-row button {
-    border: 1px solid #41434a;
-    background: #232428;
+    border: 1px solid #2b2b2b;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .rv-row button:hover:not(:disabled) {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .rv-message {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .rc a {
-    color: #9fa0a3
+    color: #9f9f9f
 }
 :root .inv-shell .rc time {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .rc-quote {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .nt-timeline li {
-    border-top: 1px solid #33353b
+    border-top: 1px solid #1f1f1f
 }
 :root .inv-shell .nt-timeline time {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .nt-list li {
-    border-top: 1px solid #33353b
+    border-top: 1px solid #1f1f1f
 }
 :root .inv-shell .nt-receipts a {
-    color: #9fa0a3
+    color: #9f9f9f
 }
 :root .inv-shell .nt-empty {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .nt-log {
-    border: 1px solid #33353b;
-    background: #1c1d21
+    border: 1px solid #1f1f1f;
+    background: #0a0a0a
 }
 :root .inv-shell .nt-log time {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .nt-log p {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .nt-log .is-error p {
     color: #e0786f
 }
 @media (max-width: 599px) {
     :root .inv-shell .inv-stats > div:nth-child(even) {
-        border-left: 1px solid #33353b
+        border-left: 1px solid #1f1f1f
     }
 }
 @media (max-width: 599px) {
     :root .inv-shell .inv-stats > div:nth-child(n + 3) {
-        border-top: 1px solid #33353b
+        border-top: 1px solid #1f1f1f
     }
 }
 /*  from src/investigate/money/MoneyTab.tsx  */
 :root .inv-shell .aq-money .react-flow__attribution a {
-    color: #999a9d
+    color: #999999
 }
 /*  from src/investigate/live.css  */
 :root .inv-shell .inv-topline {
-    background: #2c2d33
+    background: #151515
 }
 :root .inv-shell .inv-topline span {
-    background: #edeef1
+    background: #d4d4d4
 }
 :root .inv-shell .pg {
-    border: 1px solid #41434a;
-    background: #232428
+    border: 1px solid #2b2b2b;
+    background: #000000
 }
 :root .inv-shell .pg-head p {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .pg-head strong {
     color: #ededed
@@ -296,90 +296,90 @@
     color: #ededed
 }
 :root .inv-shell .pg-head button {
-    border: 1px solid #41434a;
-    background: #232428;
+    border: 1px solid #2b2b2b;
+    background: #000000;
     color: #ededed
 }
 :root .inv-shell .pg-head button:hover {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .pg-bar {
-    background: #2c2d33
+    background: #131313
 }
 :root .inv-shell .pg-bar span {
-    background: #edeef1
+    background: #d4d4d4
 }
 :root .inv-shell .pg-bar span::after {
-    background: linear-gradient(90deg, transparent, rgba(35, 36, 40, 0.5), transparent)
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5), transparent)
 }
 :root .inv-shell .pg-stages li {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .pg-stages .is-active {
     color: #ededed
 }
 :root .inv-shell .pg-stages .is-done {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .pg-mark {
-    stroke: #41434a
+    stroke: #3b3b3b
 }
 :root .inv-shell .pg-mark.is-done {
-    stroke: #33353b
+    stroke: #1f1f1f
 }
 :root .inv-shell .pg-mark.is-done circle {
-    fill: #b7b8bb;
-    stroke: #8c8d90
+    fill: #8e8e8e;
+    stroke: #5c5c5c
 }
 :root .inv-shell .pg-mark.is-active circle {
-    stroke: #8c8d90
+    stroke: #5c5c5c
 }
 :root .inv-shell .pg-finished {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .ov-wait {
-    border: 1px solid #33353b;
-    background: #1c1d21 radial-gradient(#36383e 1px, transparent 1px) 0 0 / 20px 20px
+    border: 1px solid #1f1f1f;
+    background: #0a0a0a radial-gradient(#1d1d1d 1px, transparent 1px) 0 0 / 20px 20px
 }
 :root .inv-shell .ov-wait p {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .ov-dots i {
-    border: 1.5px solid #717275;
-    background: #232428
+    border: 1.5px solid #5c5c5c;
+    background: #000000
 }
 :root .inv-shell .ov-dots i:nth-child(1) {
-    border-color: #8c8d90;
-    background: #edeef1
+    border-color: #5c5c5c;
+    background: #d4d4d4
 }
 :root .inv-shell .ov-dots::before {
-    background: repeating-linear-gradient(90deg, #858689 0 6px, transparent 6px 12px)
+    background: repeating-linear-gradient(90deg, #636363 0 6px, transparent 6px 12px)
 }
 :root .inv-shell .fd {
-    border: 1px solid #33353b;
-    background: #232428
+    border: 1px solid #1f1f1f;
+    background: #000000
 }
 :root .inv-shell .fd-head {
-    border-bottom: 1px solid #33353b
+    border-bottom: 1px solid #1f1f1f
 }
 :root .inv-shell .fd-state {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .fd-state.is-live {
     color: #ededed
 }
 :root .inv-shell .fd-state.is-live::before {
-    background: #b7b8bb
+    background: #8e8e8e
 }
 :root .inv-shell .fd-list:focus-visible {
-    outline: 2px solid #8c8d90
+    outline: 2px solid #5c5c5c
 }
 :root .inv-shell .fd-mark {
-    background: var(--agent, #b4b5b8);
+    background: var(--agent, #8b8b8b);
     color: #0a0a0a
 }
 :root .inv-shell [data-agent="orchestrator"] {
-    --agent: #9fa0a3
+    --agent: #9f9f9f
 }
 :root .inv-shell [data-agent="tracer"] {
     --agent: #ededed
@@ -397,86 +397,86 @@
     --agent: #a495c1
 }
 :root .inv-shell [data-agent="fact-checker"] {
-    --agent: #a3a4a7
+    --agent: #a3a3a3
 }
 :root .inv-shell .fd-who time {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .fd-text {
-    background: #2c2d33;
-    color: #d9dadd
+    background: #0b0b0b;
+    color: #d9d9d9
 }
 :root .inv-shell .fd-text.is-error {
-    background: #2c2d33;
+    background: #0e0e0e;
     color: #e0786f
 }
 :root .inv-shell .fd-addr {
-    text-decoration-color: #999a9d
+    text-decoration-color: #8c8c8c
 }
 :root .inv-shell .fd-typing {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .fd-typing b {
-    background: var(--agent, #b4b5b8)
+    background: var(--agent, #8b8b8b)
 }
 /*  from src/investigate/overview/mindmap.css  */
 :root .inv-shell .aqm {
-    background-color: #1c1d21;
-    background-image: radial-gradient(#36383e 1px, transparent 1px);
-    border: 1px solid #33353b
+    background-color: #0a0a0a;
+    background-image: radial-gradient(#1d1d1d 1px, transparent 1px);
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm .react-flow__controls {
-    border: 1px solid #33353b
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm .react-flow__controls-button {
-    border-bottom: 1px solid #33353b;
-    background: #232428;
-    fill: #c6c7ca
+    border-bottom: 1px solid #1f1f1f;
+    background: #000000;
+    fill: #9b9b9b
 }
 :root .inv-shell .aqm .react-flow__controls-button:hover {
-    background: #1c1d21;
-    fill: #edeef1
+    background: #0a0a0a;
+    fill: #d4d4d4
 }
 :root .inv-shell .aqm-node {
-    --edge: #717275;
-    --face: #232428;
-    --chip: #2c2d33;
-    --chip-ink: #d9dadd;
+    --edge: #5c5c5c;
+    --face: #000000;
+    --chip: #0f0f0f;
+    --chip-ink: #d9d9d9;
     color: #ededed
 }
 :root .inv-shell .aqm-node:hover {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .aqm-node:focus-visible {
-    outline: 2px solid #8c8d90
+    outline: 2px solid #5c5c5c
 }
 :root .inv-shell .aqm-node[data-pressed="true"] {
-    border-color: #8c8d90
+    border-color: #5c5c5c
 }
 :root .inv-shell .aqm-node[data-kind="subject"] {
-    --edge: #8c8d90;
-    --face: #edeef1;
-    --chip: #e7e8eb;
+    --edge: #5c5c5c;
+    --face: #d4d4d4;
+    --chip: #b6b6b6;
     --chip-ink: #0a0a0a;
     color: #0a0a0a
 }
 :root .inv-shell .aqm-node[data-kind="subject"] .aqm-kicker,
 :root .inv-shell .aqm-node[data-kind="subject"] .aqm-meta,
 :root .inv-shell .aqm-node[data-kind="subject"] .aqm-go {
-    color: #999a9d
+    color: #8c8c8c
 }
 :root .inv-shell .aqm-node[data-kind="subject"] .aqm-addr {
     color: #0a0a0a
 }
 :root .inv-shell .aqm-node[data-kind="branch"]:hover {
-    --face: #232428;
-    border-color: #41434a
+    --face: #000000;
+    border-color: #2b2b2b
 }
 :root .inv-shell .aqm-node[data-kind="branch"] .aqm-kicker {
     color: #ededed
 }
 :root .inv-shell .aqm-node[data-tone="high"] {
-    --chip: #2c2d33;
+    --chip: #0e0e0e;
     --chip-ink: #e0786f
 }
 :root .inv-shell .aqm-node[data-tone="high"] .aqm-kicker {
@@ -488,55 +488,55 @@
 }
 :root .inv-shell .aqm-node[data-kind="post"],
 :root .inv-shell .aqm-node[data-id="branch:social"] {
-    --face: #2c2d33;
-    --chip: #edeef1;
+    --face: #090909;
+    --chip: #d4d4d4;
     --chip-ink: #0a0a0a
 }
 :root .inv-shell .aqm-node[data-kind="cluster"] {
-    --edge: #4d4e51;
-    --face: #2c2d33;
-    --chip: #b7b8bb;
+    --edge: #434343;
+    --face: #090909;
+    --chip: #8e8e8e;
     --chip-ink: #0a0a0a
 }
 :root .inv-shell .aqm-node[data-tone="sanctions"] {
     --edge: #2a2a2a;
-    --face: #1c1d21;
+    --face: #0a0a0a;
     --chip-ink: #0a0a0a
 }
 :root .inv-shell .aqm-go {
-    color: #999a9d
+    color: #8c8c8c
 }
 :root .inv-shell .aqm-kicker {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .aqm-kicker em {
-    border: 1px solid #41434a;
-    background: #232428;
-    color: #b2b3b6
+    border: 1px solid #3b3b3b;
+    background: #000000;
+    color: #b2b2b2
 }
 :root .inv-shell .aqm-addr {
     color: #ededed
 }
 :root .inv-shell .aqm-meta {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .aqm-count {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .aqm-says {
     color: #ededed
 }
 :root .inv-shell .aqm-legend {
-    color: #b2b3b6;
-    background: #232428;
-    border: 1px solid #33353b
+    color: #b2b2b2;
+    background: #000000;
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm-detail .aqm-kicker {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .aqm-detail {
-    background: #232428;
-    border: 1px solid #33353b
+    background: #000000;
+    border: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm-heading {
     color: #ededed
@@ -545,34 +545,34 @@
     color: #ededed
 }
 :root .inv-shell .aqm-dl {
-    border-top: 1px solid #33353b
+    border-top: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm-dl dt {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .aqm-dl dd {
     color: #ededed
 }
 :root .inv-shell .aqm-note {
-    color: #b2b3b6
+    color: #b2b2b2
 }
 :root .inv-shell .aqm-sources {
-    border-top: 1px solid #33353b
+    border-top: 1px solid #1f1f1f
 }
 :root .inv-shell .aqm-close {
-    color: #999a9d
+    color: #999999
 }
 :root .inv-shell .aqm-close:hover {
     color: #ededed
 }
 :root .inv-shell .aqm-action {
     color: #ededed;
-    background: #232428;
-    border: 1px solid #41434a
+    background: #000000;
+    border: 1px solid #2b2b2b
 }
 :root .inv-shell .aqm-action:hover {
-    background: #1c1d21;
-    border-color: #8c8d90
+    background: #0a0a0a;
+    border-color: #5c5c5c
 }
 /*  from src/investigate/social/social.css  */
 :root .inv-shell .soc {
@@ -584,164 +584,164 @@
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-count {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-demo {
-    border: 1px solid var(--line, #33353b);
-    color: var(--muted, #999a9d)
+    border: 1px solid var(--line, #1f1f1f);
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-chip,
 :root .inv-shell .soc-clear,
 :root .inv-shell .soc-search-clear {
-    border: 1px solid var(--line-strong, #41434a);
-    background: var(--bg, #232428);
-    color: var(--muted, #999a9d)
+    border: 1px solid var(--line-strong, #2b2b2b);
+    background: var(--bg, #000000);
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-chip:hover,
 :root .inv-shell .soc-clear:hover,
 :root .inv-shell .soc-search-clear:hover {
-    border-color: var(--accent, #8c8d90);
+    border-color: var(--accent, #5c5c5c);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-chip[aria-pressed="true"] {
-    border-color: var(--ink, #8c8d90);
-    background: var(--surface, #1c1d21);
+    border-color: var(--ink, #5c5c5c);
+    background: var(--surface, #0a0a0a);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-search {
-    border: 1px solid var(--line-strong, #41434a);
-    background: var(--bg, #232428)
+    border: 1px solid var(--line-strong, #2b2b2b);
+    background: var(--bg, #000000)
 }
 :root .inv-shell .soc-search:focus-within {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-search input {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-search input::placeholder {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-search-clear {
-    border-color: var(--line, #33353b)
+    border-color: var(--line, #1f1f1f)
 }
 :root .inv-shell .soc-post {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000)
 }
 :root .inv-shell .soc-post:hover {
-    border-color: var(--line-strong, #41434a)
+    border-color: var(--line-strong, #2b2b2b)
 }
 :root .inv-shell .soc-post.is-selected {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-badge {
-    border: 1px solid var(--line, #33353b);
-    background: var(--surface, #1c1d21);
-    color: var(--muted, #999a9d)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--surface, #0a0a0a);
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-handle {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-handle:hover {
-    color: var(--accent, #9fa0a3)
+    color: var(--accent, #9f9f9f)
 }
 :root .inv-shell .soc-handle[aria-pressed="true"] {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-post-date {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-post-text {
-    color: var(--text-2, #b2b3b6)
+    color: var(--text-2, #b2b2b2)
 }
 :root .inv-shell .soc-extra-label {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-addr {
-    border: 1px solid var(--line, #33353b);
-    background: var(--surface, #1c1d21)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--surface, #0a0a0a)
 }
 :root .inv-shell .soc-addr:hover {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-addr.is-on {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-addr-hit:focus-visible {
-    outline: 2px solid var(--accent, #8c8d90)
+    outline: 2px solid var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-inline-addr {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-stance {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428);
-    color: var(--text-2, #b2b3b6)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000);
+    color: var(--text-2, #b2b2b2)
 }
 :root .inv-shell .soc-stance.is-flagging {
-    background: var(--bg, #232428);
+    background: var(--bg, #000000);
     color: var(--risk, #e0786f)
 }
 :root .inv-shell .soc-stance.is-promoting {
-    border-color: var(--line-strong, #41434a);
+    border-color: var(--line-strong, #2b2b2b);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-reach {
-    color: var(--text-2, #b2b3b6)
+    color: var(--text-2, #b2b2b2)
 }
 :root .inv-shell .soc-reach-num {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-source a,
 :root .inv-shell .soc-source button {
-    color: var(--accent, #9fa0a3)
+    color: var(--accent, #9f9f9f)
 }
 :root .inv-shell .soc-clear {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-clear:hover {
-    background: var(--surface, #1c1d21)
+    background: var(--surface, #0a0a0a)
 }
 :root .inv-shell .soc-frame {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000)
 }
 :root .inv-shell .soc-frame-head {
-    border-bottom: 1px solid var(--line, #33353b)
+    border-bottom: 1px solid var(--line, #1f1f1f)
 }
 :root .inv-shell .soc-map-canvas {
-    background-color: var(--surface, #1c1d21);
-    background-image: var(--board-grid, radial-gradient(#36383e 1px, transparent 1px))
+    background-color: var(--surface, #0a0a0a);
+    background-image: var(--board-grid, radial-gradient(#1d1d1d 1px, transparent 1px))
 }
 :root .inv-shell .soc-flow .react-flow__attribution a {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-node-hit:focus-visible {
-    outline: 2px solid var(--accent, #8c8d90)
+    outline: 2px solid var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-node-shell:hover .soc-wallet:not(.is-subject):not(.is-high) {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-node {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428);
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-wallet:hover,
 :root .inv-shell .soc-account:hover {
-    border-color: var(--accent, #8c8d90)
+    border-color: var(--accent, #5c5c5c)
 }
 :root .inv-shell .soc-wallet.is-subject {
-    border-color: var(--ink, #8c8d90)
+    border-color: var(--ink, #5c5c5c)
 }
 :root .inv-shell .soc-wallet.is-subject:hover {
-    border-color: var(--ink, #8c8d90)
+    border-color: var(--ink, #5c5c5c)
 }
 :root .inv-shell .soc-account.is-on {
-    border-color: var(--ink, #8c8d90)
+    border-color: var(--ink, #5c5c5c)
 }
 :root .inv-shell .soc-map-kicker {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-wallet.is-subject .soc-map-kicker,
 :root .inv-shell .soc-account.is-on .soc-map-kicker {
@@ -755,105 +755,105 @@
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-map-reach {
-    color: var(--text-2, #b2b3b6)
+    color: var(--text-2, #b2b2b2)
 }
 :root .inv-shell .soc-map-stance {
-    color: var(--muted, #999a9d)
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-map-stance.is-flagging {
     color: var(--risk, #e0786f)
 }
 :root .inv-shell .soc-zoom button {
-    border: 1px solid var(--line-strong, #41434a);
-    background: var(--bg, #232428);
+    border: 1px solid var(--line-strong, #2b2b2b);
+    background: var(--bg, #000000);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-zoom button:hover {
-    border-color: var(--accent, #8c8d90);
-    background: var(--surface, #1c1d21)
+    border-color: var(--accent, #5c5c5c);
+    background: var(--surface, #0a0a0a)
 }
 :root .inv-shell .soc-legend {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428);
-    color: var(--text-2, #b2b3b6)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000);
+    color: var(--text-2, #b2b2b2)
 }
 :root .inv-shell .soc-swatch {
-    background: var(--silver, #858689)
+    background: var(--silver, #636363)
 }
 :root .inv-shell .soc-table-frame {
-    border: 1px solid var(--line, #33353b);
-    background: var(--bg, #232428)
+    border: 1px solid var(--line, #1f1f1f);
+    background: var(--bg, #000000)
 }
 :root .inv-shell .soc-table caption {
-    border-bottom: 1px solid var(--line, #33353b)
+    border-bottom: 1px solid var(--line, #1f1f1f)
 }
 :root .inv-shell .soc-table th {
-    border-bottom: 1px solid var(--line, #33353b);
-    background: var(--surface, #1c1d21);
-    color: var(--muted, #999a9d)
+    border-bottom: 1px solid var(--line, #1f1f1f);
+    background: var(--surface, #0a0a0a);
+    color: var(--muted, #999999)
 }
 :root .inv-shell .soc-table td {
-    border-top: 1px solid var(--line, #33353b);
+    border-top: 1px solid var(--line, #1f1f1f);
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-table tbody tr:hover td {
-    background: var(--surface, #1c1d21)
+    background: var(--surface, #0a0a0a)
 }
 :root .inv-shell .soc-table tbody tr.is-on td,
 :root .inv-shell .soc-table tbody tr:focus-within td {
-    background: #2c2d33
+    background: #0a0a0a
 }
 :root .inv-shell .soc-account-btn {
     color: var(--ink, #ededed)
 }
 :root .inv-shell .soc-account-btn:hover {
-    color: var(--accent, #9fa0a3)
+    color: var(--accent, #9f9f9f)
 }
 /*  from src/investigate/network/network.css  */
 :root .inv-shell .aq-kind {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-search {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-tip-bubble {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-filters {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-chip:hover {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-chip.is-on {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-node {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-zoom button {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-legend {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-legend-swatch {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-net-detail {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-relate {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-relate.is-on {
-    background: #2c2d33
+    background: #0a0a0a
 }
 :root .inv-shell .aq-hit-row {
-    background: #232428
+    background: #000000
 }
 :root .inv-shell .aq-hit-row.is-on {
-    background: #2c2d33
+    background: #0a0a0a
 }
 
 /* Hand-written part of the app's dark theme. scripts/app-dark.mjs appends it to app-dark.css. */
@@ -861,20 +861,20 @@
 /* The app's shared colour tokens, dark, matching the landing page. */
 :root .inv-shell {
   color-scheme: dark;
-  --bg: #232428;
-  --surface: #1c1d21;
-  --line: #33353b;
-  --line-strong: #41434a;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --line: #1f1f1f;
+  --line-strong: #2e2e2e;
   --ink: #ededed;
-  --text-2: #b8bac0;
+  --text-2: #b4b4b4;
   --muted: #a1a1a1;
   --accent: #a1a6ae;
   --silver: #8a8f98;
   --risk: #b3261e;
-  --risk-bg: rgba(179, 38, 30, 0.16);
+  --risk-bg: rgba(179, 38, 30, 0.14);
   --dot: #2f3137;
   --board-grid: radial-gradient(#2f3137 1px, transparent 1px);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   --xy-background-color: #1e1f23;
   --xy-background-pattern-dots-color: #2f3137;
   --xy-edge-label-background-color: #26272c;
@@ -887,30 +887,9 @@
   --xy-node-background-color: #26272c;
   --xy-node-border: 1px solid #36383e;
   --xy-node-color: #ededed;
-  background: #18191c;
+  background: #000;
   color: #ededed;
   -webkit-font-smoothing: antialiased;
-}
-/* Page, top bar and sidebar in graphite; panels a shade darker than cards. */
-:root .inv-shell .inv-col,
-:root .inv-shell .inv-top,
-:root .inv-shell .inv-scroll {
-  background: #18191c;
-}
-:root .inv-shell .inv-side {
-  background: #141518;
-  border-right-color: #2a2b30;
-}
-:root .inv-shell .inv-top {
-  border-bottom-color: #2a2b30;
-}
-:root .inv-shell .inv-nav a:hover,
-:root .inv-shell .inv-nav button:hover {
-  background: #1f2024;
-}
-:root .inv-shell .inv-nav a[aria-current="page"] {
-  background: #232428;
-  border-color: #33353b;
 }
 :root .inv-shell ::selection {
   background: #3a3d42;
@@ -943,21 +922,21 @@
 }
 :root .inv-shell .inv-second {
   background: transparent;
-  border-color: #3a3c42;
+  border-color: #2e2e2e;
   color: #ededed;
 }
 :root .inv-shell .inv-second:hover {
-  border-color: #55585f;
-  background: #232428;
+  border-color: #4a4a4a;
+  background: #111;
 }
 
 /* The trace field: one dark control with the button inside, as on the landing hero. */
 :root .inv-shell .tb-form {
   gap: 0;
   padding: 3px;
-  border: 1px solid #3a3c42;
+  border: 1px solid #2e3136;
   border-radius: 8px;
-  background: #202125;
+  background: #111214;
 }
 :root .inv-shell .tb-form:focus-within {
   border-color: #8a8f98;
@@ -994,8 +973,8 @@
   color: #f2b8b5;
 }
 :root .inv-shell .tb-bar .tb-message {
-  background: #232428;
-  border-color: #36383e;
+  background: #0a0a0a;
+  border-color: #2e2e2e;
 }
 
 /* Board: dark dotted canvas, dark controls, silver edges. */
@@ -1030,7 +1009,7 @@
 
 /* Scrollbars that don't glow white on a dark page. */
 :root .inv-shell * {
-  scrollbar-color: #3a3c42 transparent;
+  scrollbar-color: #2e2e2e transparent;
 }
 
 /* Node cards on the overview: dark faces, hairline edges; the traced wallet gets a silver frame. */
@@ -1089,12 +1068,12 @@
 :root .inv-shell [style*="background: rgb(255, 255, 255)"],
 :root .inv-shell [style*="background-color: rgb(255, 255, 255)"],
 :root .inv-shell .bg-white {
-  background: #232428 !important;
+  background: #0a0a0a !important;
 }
 :root .inv-shell [style*="background: rgb(242, 243, 244)"],
 :root .inv-shell .bg-\[\#F2F3F4\],
 :root .inv-shell .bg-\[\#F4F5F6\] {
-  background: #2c2d33 !important;
+  background: #161616 !important;
 }
 :root .inv-shell [style*="background-color: rgb(250, 250, 250)"],
 :root .inv-shell .react-flow__background {
@@ -1118,7 +1097,7 @@
 /* No white page showing past the app frame. */
 html:has(.inv-shell),
 html:has(.inv-shell) body {
-  background: #18191c;
+  background: #000;
 }
 
 /* Overview canvas and node cards: graphite canvas, lighter cards with a hairline border. */
@@ -1157,4 +1136,31 @@ html:has(.inv-shell) body {
   :root .inv-shell .inv-search {
     grid-row: 3;
   }
+}
+
+/* The board canvases (overview, money flow, mention map, web sources) are graphite, so the cards on them stand out.
+   Inside a canvas the colour tokens switch to the gray set; the rest of the page stays black. */
+:root .inv-shell .react-flow {
+  --bg: #26272c;
+  --surface: #1e1f23;
+  --line: #36383e;
+  --line-strong: #41434a;
+  --text-2: #c0c2c7;
+  background-color: #1e1f23;
+}
+:root .inv-shell .aqm,
+:root .inv-shell .aqm .react-flow__renderer,
+:root .inv-shell .aqm .react-flow__pane,
+:root .inv-shell [style*="radial-gradient(rgb(225, 225, 225)"],
+:root .inv-shell .aq-net-canvas {
+  background-color: #1e1f23 !important;
+}
+:root .inv-shell .react-flow .bg-white,
+:root .inv-shell .react-flow [style*="background: rgb(255, 255, 255)"] {
+  background: #26272c !important;
+}
+:root .inv-shell .react-flow .bg-\[\#F2F3F4\],
+:root .inv-shell .react-flow .bg-\[\#F4F5F6\],
+:root .inv-shell .react-flow [style*="background: rgb(242, 243, 244)"] {
+  background: #2c2d33 !important;
 }

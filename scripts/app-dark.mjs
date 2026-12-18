@@ -33,7 +33,7 @@ const SOURCES = [
 // ---- colour mapping -------------------------------------------------------
 
 const hex = (r, g, b) => "#" + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
-const grayHex = (l) => hex(l * 255, l * 255 + 1, l * 255 + 4); // a touch cool, like graphite
+const grayHex = (l) => hex(l * 255, l * 255, l * 255);
 
 function parse(c) {
   let m = c.match(/^#([0-9a-f]{3,8})$/i);
@@ -104,22 +104,15 @@ function mapColor(c, kind) {
   // Neutrals: translucent dark overlays stay dark; white text sat on a dark fill, which turns light.
   if (kind === "fill" && a < 1 && l < 0.2) return c;
   if (kind === "text" && l > 0.95) return out("#0a0a0a");
-  // Graphite, not black: light surfaces become cool dark grays, so cards stand out from the page.
-  if (kind === "fill") {
-    if (l >= 0.999) return out("#232428"); // white cards and panels
-    if (l >= 0.97) return out("#1c1d21"); // faint surfaces, canvases
-    if (l >= 0.9) return out("#2c2d33"); // hover and chip fills
-    if (l >= 0.75) return out("#36383e");
-    return out(grayHex(Math.min(0.93, 1 - l + 0.08))); // dark fills (primary buttons) turn light
-  }
-  if (kind === "line") {
-    if (l >= 0.9) return out("#33353b");
-    if (l >= 0.75) return out("#41434a");
-    return out(grayHex(Math.max(0.3, Math.min(1 - l, 0.55))));
-  }
-  // Text: flip, but never below readable gray; ink becomes near white.
-  if (l < 0.1) return out("#ededed");
-  return out(grayHex(Math.max(1 - l, 0.6)));
+  // Flip lightness, like the landing page: near-black surfaces, hairline lines, readable text.
+  // (The board canvases are graphite instead; that is set by hand in app-dark-base.css.)
+  let nl = 1 - l;
+  if (kind === "fill") nl = Math.min(nl, 0.09) + Math.max(0, nl - 0.09) * 0.85;
+  if (kind === "fill" && l > 0.97) nl = l >= 0.999 ? 0 : 0.04; // #fff → #000, #fafafa → near black
+  if (kind === "line") nl = Math.max(0.12, Math.min(nl, 0.36));
+  if (kind === "text") nl = Math.max(nl, 0.55);
+  if (kind === "text" && l < 0.1) nl = 0.93; // ink
+  return out(grayHex(nl));
 }
 
 const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
