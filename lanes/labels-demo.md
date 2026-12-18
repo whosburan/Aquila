@@ -3,9 +3,10 @@
 Owner: Claude Code, in `../aquila-labels`
 
 ## Now
-- 14:18 Deploying to hackathon.0xsandro.net. Labels, source checks and deploy files are on `labels-demo`, waiting to be merged.
+- 14:26 Live at https://hackathon.0xsandro.net with everything on `main`. Each push builds a new image. Going live still takes one command, so tell Sandro or Claude Code when `main` is worth deploying.
+- 14:26 `POST /api/cases` asks for a login there, because it spends API credit. The address form must handle a 401.
 
-## Ready to use after the merge
+## Ready to use, on `main`
 - 14:14 About 56,000 labels, now with Bybit's hack list. The biggest hop 1 and hop 2 wallets of the demo seed are covered.
 - 14:14 For **agents**, to check sources in code:
   - `X_SEARCH_HANDLES` from `@/labels/x-accounts`, for `xSearch({ allowedXHandles })`.

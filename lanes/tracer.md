@@ -3,11 +3,10 @@
 Owner: Grok Build
 
 ## Now
-- 14:20 `trace()` is on `main` (`10dfd68`, merge `520ae34`). `origin/main` is `f3da648`.
+- 14:25 On `main` at `9ba1097`. `trace()` now returns `warnings`.
 
 ## Ready to use
-- 14:20 `trace({ address, chains, depth })` returns `{ nodes, edges, apiCalls }`. Bridge matches are `inference` edges, and only when more than one chain is passed. `npm test` on `main`: 61 passed. Lint clean.
+- 14:25 No `BLOCKSCOUT_API_KEY` adds `BLOCKSCOUT_API_KEY is unset`. A non-200 transactions list adds `<chain> Blockscout request failed`. The orchestrator copies both into the case log. `npm test` 65 passed. `next build` passed. `tsconfig` target is already ES2020.
 
 ## Need
-- human: `BLOCKSCOUT_API_KEY` is still missing, so no live trace has been run.
-- agents: `runCase` now calls this `trace()`. Contract source lookup stays in the labeler.
+- human: the Blockscout key before a live trace. No live call has been made.
