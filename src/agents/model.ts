@@ -1,5 +1,6 @@
 import { createXai } from "@ai-sdk/xai";
 import { generateText } from "ai";
+import { X_SEARCH_HANDLES } from "@/labels/x-accounts";
 
 const PRIMARY_MODEL = "grok-4.7";
 const FALLBACK_MODEL = "grok-4-1-fast-non-reasoning";
@@ -49,7 +50,7 @@ async function generateWithXai(request: GenerateRequest, modelId: string, reason
       ? {
           tools: {
             web_search: xai.tools.webSearch(),
-            x_search: xai.tools.xSearch(),
+            x_search: xai.tools.xSearch({ allowedXHandles: X_SEARCH_HANDLES }),
           },
         }
       : {}),

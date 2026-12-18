@@ -289,6 +289,21 @@ test("a second trace of the same URLs makes no new calls", async () => {
   assert.equal(calls, after);
 });
 
+test("a missing Blockscout key is reported before the empty trace", async () => {
+  const prior = process.env.BLOCKSCOUT_API_KEY;
+  delete process.env.BLOCKSCOUT_API_KEY;
+  try {
+    const fetchImpl: typeof fetch = async () => new Response("no", { status: 401 });
+    const result = await trace({ address: randomAddress(), chains: ["ethereum"], depth: 1 }, { fetchImpl });
+    assert.equal(result.edges.length, 0);
+    assert.ok(result.warnings.includes("BLOCKSCOUT_API_KEY is unset"));
+    assert.ok(result.warnings.includes("ethereum Blockscout request failed"));
+  } finally {
+    if (prior === undefined) delete process.env.BLOCKSCOUT_API_KEY;
+    else process.env.BLOCKSCOUT_API_KEY = prior;
+  }
+});
+
 test("a non-200 chain is skipped and the other chain still traces", async () => {
   const seed = randomAddress();
   const other = randomAddress();
@@ -307,6 +322,7 @@ test("a non-200 chain is skipped and the other chain still traces", async () => 
   );
   assertGraph(result);
   assert.equal(result.edges.length, 1);
+  assert.ok(result.warnings.includes("base Blockscout request failed"));
   assert.equal(urls.filter((url) => url.includes("/8453/") && url.includes("/token-transfers")).length, 0);
   const baseTx = urls.filter((url) => {
     const path = url.split("?")[0] ?? "";

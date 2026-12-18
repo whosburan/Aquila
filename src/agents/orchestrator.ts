@@ -2,8 +2,9 @@ import { groundNotes, parseNotes } from "@/agents/analyst";
 import { applyVerdict, nodePublishable, parseVerdicts, reviewEdge, weakEdges } from "@/agents/fact-checker";
 import { labelNodes } from "@/agents/labeler";
 import { AGENT_SYSTEM, askModel, hasModelKey } from "@/agents/model";
-import { findingNode, parseFindings, prepareFinding, selectFindings, type PreparedFinding } from "@/agents/osint";
-import { hasPrivateMarker, isTxHash, redactPrivate, shortAddress, truncateWords } from "@/agents/text";
+import { findingNode, osintIds, parseFindings, prepareFinding, selectFindings, type PreparedFinding } from "@/agents/osint";
+import { checkSource, type SourceCheck } from "@/agents/sources";
+import { hasPrivateMarker, isTxHash, isXUrl, redactPrivate, shortAddress, truncateWords } from "@/agents/text";
 import { caseEdgeSchema, caseNodeSchema } from "@/contracts/schemas";
 import type { AgentEvent, AgentName, CaseEdge, CaseNode, CaseSeed, Chain } from "@/contracts/types";
 import { LIMITS } from "@/contracts/types";
@@ -116,18 +117,44 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       return selected;
     };
 
-    const acceptFindings = (findings: PreparedFinding[]) => {
+    const acceptFindings = async (findings: PreparedFinding[]) => {
       for (const finding of findings) {
-        if (materializeFinding(finding)) {
-          seenUrls.add(finding.url);
-          if (finding.kind === "post") xUsed += 1;
+        const saved = await materializeFinding(finding);
+        if (saved) {
+          seenUrls.add(saved.url);
+          if (saved.kind === "post") xUsed += 1;
         }
       }
     };
 
-    const materializeFinding = (finding: PreparedFinding): boolean => {
+    const screenFinding = async (finding: PreparedFinding): Promise<SourceCheck> => {
+      if (outOfTime() || overApi()) return { status: "downgrade" };
+      const screened = await checkSource(finding.url, finding.quote);
+      apiCalls += 1;
+      setApiCalls(caseId, apiCalls);
+      return screened;
+    };
+
+    const materializeFinding = async (finding: PreparedFinding): Promise<PreparedFinding | null> => {
+      const screened = await screenFinding(finding);
+      if (screened.status === "drop") {
+        log("osint", "drop", `${finding.url}: ${screened.reason}`);
+        return null;
+      }
+      if (screened.status === "ok") {
+        const ids = osintIds(screened.url);
+        finding = {
+          ...finding,
+          url: screened.url,
+          nodeId: ids.nodeId,
+          edgeId: ids.edgeId,
+          kind: isXUrl(screened.url) ? "post" : "article",
+          ...(screened.sourceType ? { sourceType: screened.sourceType } : {}),
+          ...(screened.date ? { date: screened.date } : {}),
+        };
+      }
       if (nodes.some((node) => node.id === finding.nodeId) || edges.some((edge) => edge.id === finding.edgeId)) {
-        return false;
+        return null;
       }
       let about = resolveAbout(finding.about);
       const createdAt = new Date().toISOString();
@@ -135,7 +162,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       if (!about) {
         if (nodes.length + 2 > LIMITS.maxNodes) {
           stop("node cap");
-          return false;
+          return null;
         }
         about = {
           id: "n-seed",
@@ -150,12 +177,12 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
         createdSeed = true;
       } else if (nodes.length + 1 > LIMITS.maxNodes) {
         stop("node cap");
-        return false;
+        return null;
       }
       if (edges.length + 1 > LIMITS.maxEdges) {
         if (createdSeed) nodes.pop();
         stop("edge cap");
-        return false;
+        return null;
       }
       const node = findingNode(finding, createdAt);
       const edge: CaseEdge = {
@@ -172,17 +199,18 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
             sourceType: finding.sourceType,
           },
         ],
-        status: "proposed",
+        status: screened.status === "downgrade" ? "downgraded" : "proposed",
         addedBy: "osint",
       };
       if (!caseNodeSchema.safeParse(node).success || !caseEdgeSchema.safeParse(edge).success) {
         if (createdSeed) nodes.pop();
         log("osint", "drop", finding.url);
-        return false;
+        return null;
       }
       nodes.push(node);
       edges.push(edge);
-      return true;
+      if (screened.status === "downgrade") log("fact-checker", "downgrade", `${edge.id} source unchecked`);
+      return finding;
     };
 
     const resolveAbout = (about: string): CaseNode | undefined => {
@@ -203,13 +231,19 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       } catch (error) {
         const message = error instanceof Error ? error.message : "trace failed";
         log("tracer", "error", message);
-        return { nodes: [], edges: [], apiCalls: 0 };
+        return { nodes: [], edges: [], apiCalls: 0, warnings: [] };
       }
     })();
     const earlyPromise = hasModelKey() ? searchOsint([seed.address]) : Promise.resolve([]);
     const [traced, earlyFindings] = await Promise.all([tracePromise, earlyPromise]);
     apiCalls += Number.isFinite(traced.apiCalls) ? traced.apiCalls : 0;
     setApiCalls(caseId, apiCalls);
+    for (const warning of traced.warnings ?? []) log("tracer", "error", warning);
+    log(
+      "tracer",
+      "trace",
+      `${traced.nodes?.length ?? 0} nodes, ${traced.edges?.length ?? 0} edges, ${traced.apiCalls ?? 0} calls`,
+    );
     if (apiCalls >= LIMITS.maxApiCalls) stop("api cap");
 
     takeTrace(traced, nodes, edges, log, stop);
@@ -224,7 +258,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
     }
     if (overApi()) stop("api cap");
 
-    acceptFindings(earlyFindings);
+    await acceptFindings(earlyFindings);
     const bridges = nodes.filter((node) => node.label?.category === "bridge");
     if (bridges.length > 0) {
       const inferences = edges.filter((edge) => edge.kind === "inference").length;
@@ -248,7 +282,7 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
       }
       if (names.length > 0 || hashes.length > 0) {
         const targets = [...new Set([seed.address, ...names, ...hashes.slice(0, 3)])];
-        acceptFindings(await searchOsint(targets));
+        await acceptFindings(await searchOsint(targets));
       }
     }
 

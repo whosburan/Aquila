@@ -7,6 +7,7 @@ import { POST as postCase } from "@/app/api/cases/route";
 import { _setGenerateForTests, askModel } from "@/agents/model";
 import { osintIds, parseFindings, prepareFinding, selectFindings } from "@/agents/osint";
 import { _setTraceForTests, runCase } from "@/agents/orchestrator";
+import { _setSourceCheckForTests } from "@/agents/sources";
 import type { CaseEdge, CaseNode } from "@/contracts/types";
 import { applyAction, createCase, getCase, listEvents, saveEdge, saveNode } from "@/db/cases";
 
@@ -51,6 +52,7 @@ const finding = {
 function resetHooks() {
   _setGenerateForTests(null);
   _setTraceForTests(null);
+  _setSourceCheckForTests(null);
 }
 
 async function untilDone(caseId: string) {
@@ -170,6 +172,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     const ids = osintIds(SOURCE);
     _setTraceForTests(async () => ({
       apiCalls: 1,
+      warnings: [],
       nodes: [wallet("n-seed", ADDRESS, "Seed"), wallet("n-hop", HOP, "Hop")],
       edges: [
         transfer("e-good", HASH),
@@ -201,6 +204,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
         },
       ],
     }));
+    _setSourceCheckForTests(async () => ({ status: "ok", url: SOURCE }));
     _setGenerateForTests(async ({ prompt }) => {
       if (prompt.includes("Find public reporting")) return JSON.stringify([finding]);
       if (prompt.includes("Write case notes")) {

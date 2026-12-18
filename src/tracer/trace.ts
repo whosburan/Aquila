@@ -17,6 +17,7 @@ export interface TraceResult {
   nodes: CaseNode[];
   edges: CaseEdge[];
   apiCalls: number;
+  warnings: string[];
 }
 
 export interface TraceDeps {
@@ -69,8 +70,13 @@ export async function trace(
   const jobs: Job[] = [];
   let tie = 0;
 
+  const warnings: string[] = [];
+  const blockscoutKey = deps.apiKey ?? process.env.BLOCKSCOUT_API_KEY;
+  if (!blockscoutKey) warnings.push("BLOCKSCOUT_API_KEY is unset");
+
   if (!ADDRESS.test(address)) {
-    return { nodes: [], edges: [], apiCalls: budget.used };
+    warnings.push("address is not a wallet");
+    return { nodes: [], edges: [], apiCalls: budget.used, warnings };
   }
 
   const adapterDeps: AdapterDeps = {
@@ -178,7 +184,9 @@ export async function trace(
     adapterDeps,
   });
 
-  return { nodes: [...nodes.values()], edges, apiCalls: budget.used };
+  for (const chain of deadChains) warnings.push(`${chain} Blockscout request failed`);
+
+  return { nodes: [...nodes.values()], edges, apiCalls: budget.used, warnings };
 }
 
 async function huntBridges(input: {
