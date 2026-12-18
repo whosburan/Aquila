@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { TraceBox } from "@/board/startTrace";
+import { ThemeToggle } from "@/board/ThemeToggle";
 import { shortAddr } from "@/investigate/ui";
 
 const SHELL_CSS = `
@@ -441,6 +442,7 @@ export function InvestigateShell({
                 </a>
               </>
             ) : null}
+            <ThemeToggle />
           </div>
         </header>
         {share === undefined ? null : (

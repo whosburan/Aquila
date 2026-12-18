@@ -40,21 +40,11 @@
 :root[data-theme="dark"] .aq-theme .aq-sun {
   display: block;
 }
-/* In the app the switch sits at the bottom of the sidebar. */
-.aq-theme-app {
-  position: fixed;
-  z-index: 40;
-  left: 12px;
-  bottom: 16px;
-  background: #fff;
-}
-:root[data-theme="dark"] .aq-theme-app {
-  background: #000;
-}
-@media (min-width: 900px) {
-  .aq-theme-app {
-    left: 176px;
-  }
+/* In the app header the switch matches the 36px header buttons. */
+.inv-top-end .aq-theme {
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 @media print {
   .aq-theme {
