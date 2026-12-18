@@ -1,0 +1,46 @@
+# Build log
+
+Grok Build Hackathon Vienna, Friday 18 December 2026. Times are local.
+
+## Who built what
+
+| Part | Built with |
+|---|---|
+| Plan, scaffold, board, tracer, agents and API | Grok Build |
+| Labels, demo scripts, README | Claude Code |
+
+Share of code written by an agent, 1 to 5: _team to fill in_
+
+## Milestones
+
+| Planned | Actual | Milestone |
+|---|---|---|
+| 13:45 | 13:44 | Step 0 on `main` |
+| 14:20 | | Mock case plays on the board |
+| 14:55 | | M1: real Ethereum trace on the board |
+| 15:30 | | M2: more chains, labels, sourced claims |
+| 16:00 | | M3: notes, fact-checker, export. Freeze |
+| 16:30 | | Video recorded |
+| 17:30 | | Submitted |
+
+## Spikes
+
+- Blockscout with our key on Ethereum, Arbitrum and Base: _tracer lane to fill in_
+- Etherscan contract source: _tracer lane to fill in_
+- Grok with web and X search: _agents lane to fill in_
+
+## Models
+
+- OSINT, Analyst and Fact-checker: _model used and why, agents lane to fill in_
+- Tracer, bridge hunter and labeler use no model.
+
+## Grok Build
+
+- Where it saved time: _team to fill in_
+- Where it got in the way: the Next.js scaffold replaced `AGENTS.md` and switched on `cacheComponents`, which broke `next build` with our API routes. Both were fixed during Step 0.
+
+## Labels and demo
+
+- Demo address: `0x684d4b58Dc32af786BF6D572A792fF7A883428B9`, from the FBI/IC3 notice. A manual check of its largest outgoing flows reached the THORChain router at the second hop.
+- eth-labels files 5,000 Binance deposit addresses under "bilaxy". We sampled 14, and all of them forwarded to the same two wallets, one of which Etherscan names Binance 14. The import therefore uses the name tag, not the dataset's label.
+- eth-labels lists Binance's main hot wallet only under other chains, not Ethereum. The import now applies an exchange's own wallets to all three chains, and seven Binance wallets were also checked by hand on Etherscan's public pages.
