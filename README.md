@@ -54,3 +54,4 @@ Investigative aid, not legal evidence. Verify every source before publishing or 
 - Exploit and phishing tags: [Forta labelled datasets](https://github.com/forta-network/labelled-datasets)
 - Exchanges, bridges, mixers and DeFi: [eth-labels](https://github.com/dawsbot/eth-labels)
 - A few hand-checked entries in `data/labels/manual.csv`, each with its own link
+- Trusted X accounts in `src/labels/x-accounts.ts`, each with a page that proves who owns it. Posts are confirmed through X's public embed service
