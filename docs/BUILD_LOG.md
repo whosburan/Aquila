@@ -17,7 +17,7 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 |---|---|---|
 | 13:45 | 13:44 | Step 0 on `main` |
 | 14:20 | | Mock case plays on the board |
-| 14:55 | | M1: real Ethereum trace on the board |
+| 14:55 | 14:40 | M1: real Ethereum trace on the live site, one hop |
 | 15:30 | | M2: more chains, labels, sourced claims |
 | 16:00 | | M3: notes, fact-checker, export. Freeze |
 | 16:30 | | Video recorded |
@@ -25,9 +25,9 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 
 ## Spikes
 
-- Blockscout with our key on Ethereum, Arbitrum and Base: _tracer lane to fill in_
-- Etherscan contract source: _tracer lane to fill in_
-- Grok with web and X search: _agents lane to fill in_
+- Blockscout, free key: Ethereum and Arbitrum work. Base answers 402, paid plans only, so Base is dropped. About 4 seconds per page, 5 requests per second.
+- Etherscan contract source: works. Returned `THORChain_Router` for the THORChain router.
+- Grok with web and X search: the key is valid, but the account had no credit at first (HTTP 402). _Agents lane to add the result_
 
 ## Models
 
