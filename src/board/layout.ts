@@ -4,29 +4,42 @@ import type { CaseEdge, CaseNode, Chain } from "@/contracts/types";
 export const NODE_WIDTH = 220;
 export const NODE_HEIGHT = 104;
 
+const WRAP = 8;
+const ROW_GAP = 18;
+const COL_GAP = 36;
+const PAD_X = 48;
+const PAD_TOP = 36;
+const PAD_BOTTOM = 16;
+const LANE_GAP = 16;
+const EMPTY_HEIGHT = 44;
+
 export interface Lane {
   id: Chain | "sources";
   label: string;
   top: number;
   height: number;
-  nodeY: number;
 }
 
-export const LANES: Lane[] = [
-  { id: "sources", label: "", top: 0, height: 188, nodeY: 44 },
-  { id: "ethereum", label: "ETH", top: 208, height: 210, nodeY: 256 },
-  { id: "arbitrum", label: "ARB", top: 438, height: 210, nodeY: 486 },
-  { id: "base", label: "BASE", top: 668, height: 210, nodeY: 716 },
-];
+const ORDER: Lane["id"][] = ["sources", "ethereum", "arbitrum", "base"];
 
-const LANE_BY_ID = new Map(LANES.map((lane) => [lane.id, lane]));
+const LABEL: Record<Lane["id"], string> = {
+  sources: "",
+  ethereum: "ETH",
+  arbitrum: "ARB",
+  base: "BASE",
+};
 
-export function laneFor(node: CaseNode): Lane {
-  if (node.chain && LANE_BY_ID.has(node.chain)) return LANE_BY_ID.get(node.chain)!;
-  return LANE_BY_ID.get("sources")!;
+export function laneFor(node: CaseNode): Lane["id"] {
+  if (node.chain === "ethereum" || node.chain === "arbitrum" || node.chain === "base") return node.chain;
+  return "sources";
 }
 
-export function placeNodes(nodes: CaseNode[], edges: CaseEdge[]): Map<string, { x: number; y: number }> {
+export interface Placement {
+  positions: Map<string, { x: number; y: number }>;
+  lanes: Lane[];
+}
+
+export function placeNodes(nodes: CaseNode[], edges: CaseEdge[]): Placement {
   const graph = new dagre.graphlib.Graph();
   graph.setDefaultEdgeLabel(() => ({}));
   graph.setGraph({ rankdir: "LR", ranksep: 128, nodesep: 28, marginx: 24, marginy: 8 });
@@ -41,27 +54,37 @@ export function placeNodes(nodes: CaseNode[], edges: CaseEdge[]): Map<string, { 
     if (ids.has(edge.from) && ids.has(edge.to)) graph.setEdge(edge.from, edge.to);
   }
 
-  dagre.layout(graph);
+  if (nodes.length > 0) dagre.layout(graph);
 
-  const grouped = new Map<string, { id: string; x: number }[]>();
+  const grouped = new Map<Lane["id"], { id: string; x: number }[]>();
   for (const node of nodes) {
     const lane = laneFor(node);
     const laid = graph.node(node.id);
-    const x = laid ? laid.x - NODE_WIDTH / 2 : 0;
-    const list = grouped.get(lane.id) ?? [];
-    list.push({ id: node.id, x });
-    grouped.set(lane.id, list);
+    const list = grouped.get(lane) ?? [];
+    list.push({ id: node.id, x: laid ? laid.x : 0 });
+    grouped.set(lane, list);
   }
 
   const positions = new Map<string, { x: number; y: number }>();
-  for (const lane of LANES) {
-    const list = (grouped.get(lane.id) ?? []).sort((a, b) => a.x - b.x || a.id.localeCompare(b.id));
-    let cursor = 48;
-    for (const item of list) {
-      const x = Math.max(item.x, cursor);
-      positions.set(item.id, { x, y: lane.nodeY });
-      cursor = x + NODE_WIDTH + 36;
-    }
+  const lanes: Lane[] = [];
+  let cursor = 0;
+
+  for (const id of ORDER) {
+    const list = (grouped.get(id) ?? []).sort((a, b) => a.x - b.x || a.id.localeCompare(b.id));
+    const rows = list.length === 0 ? 0 : Math.min(WRAP, list.length);
+    const height =
+      list.length === 0 ? EMPTY_HEIGHT : PAD_TOP + rows * NODE_HEIGHT + (rows - 1) * ROW_GAP + PAD_BOTTOM;
+    lanes.push({ id, label: LABEL[id], top: cursor, height });
+    list.forEach((item, index) => {
+      const column = Math.floor(index / WRAP);
+      const row = index % WRAP;
+      positions.set(item.id, {
+        x: PAD_X + column * (NODE_WIDTH + COL_GAP),
+        y: cursor + PAD_TOP + row * (NODE_HEIGHT + ROW_GAP),
+      });
+    });
+    cursor += height + LANE_GAP;
   }
-  return positions;
+
+  return { positions, lanes };
 }

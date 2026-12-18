@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import { Board } from "@/board/Board";
 
 export default function Home() {
-  return <Board />;
+  return (
+    <Suspense fallback={null}>
+      <Board />
+    </Suspense>
+  );
 }
