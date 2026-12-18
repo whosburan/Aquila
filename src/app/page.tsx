@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Logo } from "@/board/Logo";
+import { AsciiSeal } from "@/board/AsciiSeal";
+import { Reveal } from "@/board/Reveal";
 import { TraceBox } from "@/board/startTrace";
+import "./landing.css";
 import demo from "../../data/demo/case.json";
 
 /** Every number on this page comes from the saved demo case, so it can't drift from what the app shows. */
@@ -43,7 +46,7 @@ const FEATURES = [
   },
 ];
 
-function Corner({ className }: { className: string }) {
+function Plus({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
       <path d="M6 0.5V11.5M0.5 6H11.5" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -51,197 +54,72 @@ function Corner({ className }: { className: string }) {
   );
 }
 
-function HalftoneEagle() {
-  return (
-    <svg
-      className="aq-eagle"
-      viewBox="8 8 56 66"
-      width="440"
-      height="520"
-      role="img"
-      aria-label="Halftone eagle head in profile"
-    >
-      <defs>
-        <clipPath id="aq-eagle-clip" clipPathUnits="userSpaceOnUse">
-          <path d="M14 74C11 42 12 26 22 17C27 13 33 11 40 12L48 15C55 16 60.5 22 60.5 30C60.5 33 59 36 57 37C57 33 55.5 30.5 52 30.5L46 31C43 34 40 35.5 37 36.5L35 74Z" />
-        </clipPath>
-        <pattern id="aq-eagle-dots" width="1.1" height="1.1" patternUnits="userSpaceOnUse">
-          <circle cx="0.55" cy="0.55" r="0.22" fill="#D9DBDE" />
-        </pattern>
-        <pattern
-          id="aq-eagle-dots-45"
-          width="1.5"
-          height="1.5"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <circle cx="0.75" cy="0.75" r="0.36" fill="#D9DBDE" />
-        </pattern>
-        <pattern
-          id="aq-eagle-dots-hi"
-          width="0.9"
-          height="0.9"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(15)"
-        >
-          <circle cx="0.45" cy="0.45" r="0.38" fill="#E8E9EB" />
-        </pattern>
-        <radialGradient id="aq-eagle-glow" cx="0.7" cy="0.3" r="0.6">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#000000" />
-        </radialGradient>
-        <mask id="aq-eagle-glow-mask" maskUnits="userSpaceOnUse" x="8" y="8" width="56" height="66">
-          <rect x="8" y="8" width="56" height="66" fill="url(#aq-eagle-glow)" />
-        </mask>
-      </defs>
-      <g clipPath="url(#aq-eagle-clip)">
-        <rect x="8" y="8" width="56" height="66" fill="url(#aq-eagle-dots)" opacity="0.55" />
-        <rect
-          x="8"
-          y="8"
-          width="56"
-          height="66"
-          fill="url(#aq-eagle-dots-45)"
-          mask="url(#aq-eagle-glow-mask)"
-        />
-        <ellipse cx="33" cy="17.5" rx="9" ry="4.2" fill="url(#aq-eagle-dots-hi)" />
-        <ellipse cx="52" cy="21.5" rx="7" ry="3.2" fill="url(#aq-eagle-dots-hi)" />
-        <rect className="aq-scan" x="8" y="12" width="56" height="1.2" fill="#E8E9EB" opacity="0.25" />
-        <path
-          d="M34.5 23.2C38 19.8 45.5 19.4 49.5 22.4"
-          fill="none"
-          stroke="#0E0F11"
-          strokeOpacity="0.85"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-        <circle cx="41.5" cy="26" r="2.4" fill="#0E0F11" />
-        <circle cx="42.4" cy="25.2" r="0.7" fill="#D9DBDE" />
-        <circle cx="49.2" cy="19.6" r="0.55" fill="#8A8F96" />
-      </g>
-    </svg>
-  );
-}
-
-function Dial() {
-  return (
-    <svg className="aq-dial" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="22" fill="none" stroke="#8A8F96" strokeWidth="1" />
-      <circle
-        cx="24"
-        cy="24"
-        r="15"
-        fill="none"
-        stroke="#8A8F96"
-        strokeWidth="1"
-        strokeDasharray="2 2.5"
-      />
-      <path d="M24 9 L25.5 24 L24 39 L22.5 24 Z" fill="#D9DBDE" />
-    </svg>
-  );
-}
+const STATS = [
+  { value: swapped, label: "followed into Bitcoin" },
+  { value: String(wallets), label: "addresses in the demo case" },
+  { value: "2 hops", label: "from an FBI-listed wallet", risk: true },
+];
 
 export default function Home() {
   return (
-    <main>
-      <div className="aq-hero-wrap">
-        <section className="aq-hero" aria-labelledby="aq-hero-title">
-          <header className="aq-header">
-            <Link href="/" className="aq-lockup" aria-label="Aquila home">
-              <Logo size={32} withWordmark={false} />
-              <span className="aq-lockup-word">Aquila</span>
+    <main className="lp">
+      <header className="lp-nav">
+        <div className="lp-nav-in">
+          <Link href="/" className="lp-brand" aria-label="Aquila home">
+            <Logo size={26} withWordmark={false} />
+            <span>Aquila</span>
+          </Link>
+          <nav className="lp-links" aria-label="Sections">
+            <a href="#product">Example</a>
+            <a href="#method">How it works</a>
+            <a href="https://github.com/whosburan/Aquila">Source</a>
+          </nav>
+          <div className="lp-nav-end">
+            <Link href="/app/case/demo" className="lp-btn lp-btn-ghost">
+              Demo case
             </Link>
-            <nav className="aq-nav" aria-label="Sections">
-              <a href="#product">Example</a>
-              <a href="#method">How it works</a>
-              <a href="https://github.com/whosburan/Aquila">Source code</a>
-            </nav>
-            <div className="aq-header-end">
-              <Link href="/app/investigate" className="aq-open">
-                <span className="aq-open-dot" aria-hidden="true" />
-                Open app
-              </Link>
-            </div>
-          </header>
-
-          <div className="aq-stage-wrap">
-            <p className="aq-def">
-              <span className="aq-def-word">a·qui·la</span> <span className="aq-def-pos">n.</span>
-              <br />
-              The eagle. Sees the whole field, strikes on one detail.
-            </p>
-            <h1 id="aq-hero-title" className="aq-stage">
-              <span className="aq-stage-a">Follow the</span>
-              <span className="aq-eagle-slot">
-                <HalftoneEagle />
-              </span>
-              <span className="aq-stage-b">
-                <em>money</em>.
-              </span>
-            </h1>
-            <svg
-              className="aq-hairs"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M76 16 L62 30" />
-              <path d="M19 27 L42 31" />
-              <path d="M78 62 L54 52" />
-            </svg>
-            <p className="aq-label aq-label-eth">
-              <span className="aq-label-val">
-                <span className="aq-sq" aria-hidden="true" />
-                {swapped}
-              </span>
-              <span className="aq-label-key">FOLLOWED INTO BITCOIN</span>
-            </p>
-            <p className="aq-label aq-label-wallets">
-              <span className="aq-label-val">
-                <span className="aq-sq" aria-hidden="true" />
-                {wallets}
-              </span>
-              <span className="aq-label-key">ADDRESSES IN THE DEMO</span>
-            </p>
-            <p className="aq-label aq-label-hops">
-              <span className="aq-label-val">
-                <span className="aq-sq aq-sq-risk" aria-hidden="true" />
-                2 HOPS
-              </span>
-              <span className="aq-label-key">FROM AN FBI-LISTED WALLET</span>
-            </p>
+            <Link href="/app/investigate" className="lp-btn lp-btn-dark">
+              Open app
+            </Link>
           </div>
+        </div>
+      </header>
 
-          <div className="aq-bottom">
-            <div className="aq-pitch">
-              <p>
-                Aquila traces crypto wallets for investigators: where the money moves, which wallets
-                it touches, and who talks about it in public.
-              </p>
-              <TraceBox variant="hero" inputId="trace-query" />
-              <div className="aq-pitch-actions">
-                <Link href="/app/case/demo" className="aq-sample">
-                  Or watch a real case: the Bybit hack
-                </Link>
-              </div>
-            </div>
-            <div className="aq-fig">
-              <div>
-                <p className="aq-caption">Fig. 1 — Aquila chrysaetos</p>
-                <p className="aq-fig-meta">PUBLIC DATA ONLY · ON-CHAIN + X</p>
-              </div>
-              <Dial />
-            </div>
+      <div className="lp-frame">
+        <section className="lp-hero" data-seal-area aria-labelledby="lp-title">
+          <div className="lp-hero-bg" aria-hidden="true">
+            <div className="lp-seal-grid" />
+            <AsciiSeal />
+          </div>
+          <Plus className="lp-plus lp-plus-tl" />
+          <Plus className="lp-plus lp-plus-tr" />
+          <Link href="/app/case/demo" className="lp-pill lp-in" style={{ animationDelay: "0ms" }}>
+            <span className="lp-pill-dot" aria-hidden="true" />
+            Live: the Bybit hack, traced into Bitcoin
+            <span aria-hidden="true">→</span>
+          </Link>
+          <h1 id="lp-title" className="lp-in" style={{ animationDelay: "80ms" }}>
+            Follow the money.
+          </h1>
+          <p className="lp-sub lp-in" style={{ animationDelay: "160ms" }}>
+            Aquila traces crypto wallets for investigators: where the money moves, which wallets it
+            touches, and who talks about it in public. Every line has a source.
+          </p>
+          <div className="lp-cta lp-in" style={{ animationDelay: "240ms" }}>
+            <TraceBox variant="page" inputId="trace-query" />
           </div>
         </section>
-      </div>
 
-      <div className="aq-frame">
-        <Corner className="aq-plus aq-plus-tl" />
-        <Corner className="aq-plus aq-plus-tr" />
-        <Corner className="aq-plus aq-plus-bl" />
-        <Corner className="aq-plus aq-plus-br" />
-
+        <section className="lp-statrow" aria-label="The demo case in numbers">
+          <ul className="lp-stats">
+            {STATS.map((stat, i) => (
+              <li key={stat.label} className="lp-in" style={{ animationDelay: `${700 + i * 120}ms` }}>
+                <span className={stat.risk ? "lp-stat-v lp-risk" : "lp-stat-v"}>{stat.value}</span>
+                <span className="lp-stat-k">{stat.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section id="product" className="aq-product" aria-label="Preview of the Aquila app">
           <div className="aq-window">
             <div className="aq-window-bar">
@@ -328,9 +206,10 @@ export default function Home() {
 
         <footer id="docs" className="aq-footer">
           <p>Aquila · Grok Build Hackathon Vienna 2026</p>
-          <p>Design draft with Claude, built with Grok</p>
+          <p>Public data only. Investigative aid, not legal evidence.</p>
         </footer>
       </div>
+      <Reveal selector=".lp-frame > section, .aq-cell" />
     </main>
   );
 }
