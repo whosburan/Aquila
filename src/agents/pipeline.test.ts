@@ -142,6 +142,9 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     resetHooks();
     const prior = process.env.XAI_API_KEY;
     delete process.env.XAI_API_KEY;
+    _setTraceForTests(async () => {
+      throw new Error("blockscout down");
+    });
     try {
       const created = createCase({ address: ADDRESS, chains: ["ethereum"], depth: 1 });
       await runCase(created.seed, created.id);
@@ -159,6 +162,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     } finally {
       if (prior === undefined) delete process.env.XAI_API_KEY;
       else process.env.XAI_API_KEY = prior;
+      resetHooks();
     }
   });
 
@@ -252,6 +256,9 @@ describe("agent pipeline", { concurrency: 1 }, () => {
 
   test("routes create a case, replay events, and apply board actions", async () => {
     resetHooks();
+    _setTraceForTests(async () => {
+      throw new Error("blockscout down");
+    });
     const rejected = await postCase(
       new Request("http://localhost/api/cases", {
         method: "POST",
