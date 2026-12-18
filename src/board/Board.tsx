@@ -119,13 +119,26 @@ function useCaseStream(target: StreamTarget | null) {
   return { state, dispatch };
 }
 
-async function postAction(caseId: string, body: { type: string; target: "node" | "edge"; id: string }) {
-  const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/actions`, {
+type BasicAuth = { user: string; password: string };
+
+function authorizationHeader(auth: BasicAuth | null): string | undefined {
+  if (!auth?.user) return undefined;
+  return `Basic ${btoa(`${auth.user}:${auth.password}`)}`;
+}
+
+async function postAction(
+  caseId: string,
+  body: { type: string; target: "node" | "edge"; id: string },
+  auth: BasicAuth | null,
+) {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const authorization = authorizationHeader(auth);
+  if (authorization) headers.Authorization = authorization;
+  return fetch(`/api/cases/${encodeURIComponent(caseId)}/actions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   });
-  return response;
 }
 
 function explorerTx(ref: string, chain?: Chain): string {
@@ -462,6 +475,10 @@ export function Board() {
   const [depth, setDepth] = useState<1 | 2>(2);
   const [requestChains, setRequestChains] = useState<Chain[]>(["ethereum", "arbitrum", "base"]);
   const [streamKey, setStreamKey] = useState(0);
+  const [auth, setAuth] = useState<BasicAuth | null>(null);
+  const [loginUser, setLoginUser] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const { state, dispatch } = useCaseStream(target);
 
   function play(id: "mock" | "demo") {
@@ -496,7 +513,7 @@ export function Board() {
     window.setTimeout(() => window.print(), 40);
   }
 
-  async function investigate() {
+  async function investigate(nextAuth?: BasicAuth) {
     setNotice(null);
     if (!/^0x[a-fA-F0-9]{40}$/.test(address.trim())) {
       setNotice("Enter a 0x wallet address.");
@@ -506,11 +523,15 @@ export function Board() {
       setNotice("Pick at least one chain.");
       return;
     }
+    const creds = nextAuth ?? auth;
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const authorization = authorizationHeader(creds);
+    if (authorization) headers.Authorization = authorization;
     let response: Response;
     try {
       response = await fetch("/api/cases", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ address: address.trim(), chains: requestChains, depth }),
       });
     } catch {
@@ -518,9 +539,11 @@ export function Board() {
       return;
     }
     if (response.status === 401) {
+      setNeedsSignIn(true);
       setNotice("The case was refused. Sign in, then investigate again.");
       return;
     }
+    setNeedsSignIn(false);
     if (!response.ok) {
       let message = "The case was not started.";
       try {
@@ -547,7 +570,7 @@ export function Board() {
     const verb = status === "confirmed" ? "confirm" : "reject";
     let response: Response;
     try {
-      response = await postAction(caseId, { type: verb, target: "edge", id });
+      response = await postAction(caseId, { type: verb, target: "edge", id }, auth);
     } catch {
       setNotice(`Could not ${verb} this string.`);
       return;
@@ -565,7 +588,7 @@ export function Board() {
     if ((flag === "hidden" && value) || (flag === "pinned" && value)) {
       let response: Response;
       try {
-        response = await postAction(caseId, { type, target: "node", id });
+        response = await postAction(caseId, { type, target: "node", id }, auth);
       } catch {
         setNotice(`Could not ${type} this card.`);
         return;
@@ -638,6 +661,38 @@ export function Board() {
           </label>
           <button type="submit">Investigate</button>
         </form>
+        {needsSignIn ? (
+          <form
+            className="aquila-start"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const next = { user: loginUser.trim(), password: loginPassword };
+              setAuth(next);
+              void investigate(next);
+            }}
+          >
+            <label>
+              <span className="sr-only">User</span>
+              <input
+                value={loginUser}
+                onChange={(event) => setLoginUser(event.target.value)}
+                placeholder="User"
+                autoComplete="username"
+              />
+            </label>
+            <label>
+              <span className="sr-only">Password</span>
+              <input
+                type="password"
+                value={loginPassword}
+                onChange={(event) => setLoginPassword(event.target.value)}
+                placeholder="Password"
+                autoComplete="current-password"
+              />
+            </label>
+            <button type="submit">Sign in</button>
+          </form>
+        ) : null}
         <p className="aquila-case">{caseId}</p>
         <div className="aquila-header-actions">
           <button type="button" onClick={() => play("mock")}>Play mock</button>
