@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { Controls, ReactFlow, type EdgeMouseHandler } from "@xyflow/react";
+import { useCallback, useMemo, useState, useEffect } from "react";
+import { Controls, ReactFlow, type EdgeMouseHandler, useReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag, SourceLink } from "@/investigate/ui";
@@ -130,6 +130,18 @@ function Legend() {
   );
 }
 
+/** Cards arrive one by one while a case builds. Keep all of them in view. */
+function Refit({ count }: { count: number }) {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fitView({ padding: { top: 28, right: 28, bottom: 56, left: 28 }, duration: 200 });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [count, fitView]);
+  return null;
+}
+
 export default function MindMap({ inv }: { inv: Investigation }) {
   const { sel, setSel } = useSelection();
   const [pin, setPin] = useState<{ id: string; invId: string } | null>(null);
@@ -210,6 +222,7 @@ export default function MindMap({ inv }: { inv: Investigation }) {
             proOptions={{ hideAttribution: true }}
             onEdgeClick={onEdgeClick}
           >
+            <Refit count={graph.nodes.length} />
             <Controls
               showInteractive={false}
               position="top-right"
