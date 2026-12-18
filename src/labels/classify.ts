@@ -4,6 +4,7 @@ import type { Chain, LabelCategory } from "@/contracts/types";
 export const LABEL_SOURCES: Record<string, string> = {
   ofac: "https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses",
   ic3: "https://www.ic3.gov/PSA/2025/PSA250226",
+  bybit: "https://hackscan.hackbounty.io/public/hack-address.json",
   forta:
     "https://github.com/forta-network/labelled-datasets/blob/main/labels/1/etherscan_malicious_labels.csv",
   "eth-labels": "https://github.com/dawsbot/eth-labels",
@@ -115,6 +116,14 @@ export function classifyEthLabel(
   if (EXCHANGES.test(tag)) return { name, category: "exchange" };
   if (DEFI_LABELS.has(label)) return { name, category: "defi" };
   return null;
+}
+
+const VENUES = new Set<LabelCategory>(["exchange", "bridge", "mixer", "defi"]);
+
+/** A long crowd-built list can catch a shared contract by mistake. A known venue keeps its own name. */
+export function dropKnownVenues(listed: LabelRow[], known: LabelRow[]): LabelRow[] {
+  const venues = new Set(known.filter((r) => VENUES.has(r.category)).map((r) => r.address.toLowerCase()));
+  return listed.filter((r) => !venues.has(r.address.toLowerCase()));
 }
 
 /** One label per address and chain. The more serious category wins, then the earlier row. */

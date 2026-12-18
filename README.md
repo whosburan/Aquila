@@ -51,6 +51,8 @@ Investigative aid, not legal evidence. Verify every source before publishing or 
 
 - Sanctioned addresses: [0xB10C's OFAC list](https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses)
 - Bybit hack addresses and the demo address: [FBI/IC3 notice, 26 February 2025](https://www.ic3.gov/PSA/2025/PSA250226)
+- Other Bybit hack addresses: [Bybit's public bounty list](https://hackscan.hackbounty.io/public/hack-address.json)
 - Exploit and phishing tags: [Forta labelled datasets](https://github.com/forta-network/labelled-datasets)
 - Exchanges, bridges, mixers and DeFi: [eth-labels](https://github.com/dawsbot/eth-labels)
 - A few hand-checked entries in `data/labels/manual.csv`, each with its own link
+- Trusted X accounts in `src/labels/x-accounts.ts`, each with a page that proves who owns it. Posts are confirmed through X's public embed service

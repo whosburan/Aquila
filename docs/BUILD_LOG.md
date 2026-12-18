@@ -17,7 +17,7 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 |---|---|---|
 | 13:45 | 13:44 | Step 0 on `main` |
 | 14:20 | | Mock case plays on the board |
-| 14:55 | | M1: real Ethereum trace on the board |
+| 14:55 | 14:40 | M1: real Ethereum trace on the live site, one hop |
 | 15:30 | | M2: more chains, labels, sourced claims |
 | 16:00 | | M3: notes, fact-checker, export. Freeze |
 | 16:30 | | Video recorded |
@@ -25,9 +25,9 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 
 ## Spikes
 
-- Blockscout with our key on Ethereum, Arbitrum and Base: _tracer lane to fill in_
-- Etherscan contract source: _tracer lane to fill in_
-- Grok with web and X search: _agents lane to fill in_
+- Blockscout, free key: Ethereum and Arbitrum work. Base answers 402, paid plans only, so Base is dropped. About 4 seconds per page, 5 requests per second.
+- Etherscan contract source: works. Returned `THORChain_Router` for the THORChain router.
+- Grok with web and X search: the key is valid, but the account had no credit at first (HTTP 402). _Agents lane to add the result_
 
 ## Models
 
@@ -44,3 +44,5 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 - Demo address: `0x684d4b58Dc32af786BF6D572A792fF7A883428B9`, from the FBI/IC3 notice. A manual check of its largest outgoing flows reached the THORChain router at the second hop.
 - eth-labels files 5,000 Binance deposit addresses under "bilaxy". We sampled 14, and all of them forwarded to the same two wallets, one of which Etherscan names Binance 14. The import therefore uses the name tag, not the dataset's label.
 - eth-labels lists Binance's main hot wallet only under other chains, not Ethereum. The import now applies an exchange's own wallets to all three chains, and seven Binance wallets were also checked by hand on Etherscan's public pages.
+- Bybit's bounty program publishes about 13,200 EVM addresses tied to the hack. The eight largest first-hop wallets from the demo address are all on it.
+- Sources are checked by code, not by a model: X posts through X's public embed service, web pages by opening them and looking for the quote.

@@ -6,7 +6,15 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Chain } from "@/contracts/types";
 import { replaceLabels } from "@/db/labels";
-import { classifyEthLabel, isExploitTag, mergeLabels, phishingName, type LabelRow } from "@/labels/classify";
+import {
+  classifyEthLabel,
+  dropKnownVenues,
+  isExploitTag,
+  LABEL_SOURCES,
+  mergeLabels,
+  phishingName,
+  type LabelRow,
+} from "@/labels/classify";
 import { parseCsv, toCsv } from "@/labels/csv";
 import { readLabelFiles } from "@/labels/files";
 
@@ -28,9 +36,10 @@ const addressesIn = (text: string) => [...new Set(text.match(/\b0x[0-9a-fA-F]{40
 async function refresh(): Promise<LabelRow[]> {
   const ofacUrl = (t: string) =>
     `${RAW}/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_${t}.txt`;
-  const [ofac, ic3, forta, ethLabels] = await Promise.all([
+  const [ofac, ic3, bybit, forta, ethLabels] = await Promise.all([
     Promise.all(["ETH", "ARB", "USDC", "USDT"].map((t) => get(ofacUrl(t)))),
-    get("https://www.ic3.gov/PSA/2025/PSA250226"),
+    get(LABEL_SOURCES.ic3),
+    get(LABEL_SOURCES.bybit),
     get(`${RAW}/forta-network/labelled-datasets/main/labels/1/etherscan_malicious_labels.csv`),
     get(`${RAW}/dawsbot/eth-labels/v1/data/csv/accounts.csv`),
   ]);
@@ -46,6 +55,22 @@ async function refresh(): Promise<LabelRow[]> {
   for (const address of published)
     for (const chain of ALL)
       rows.push({ address, chain, name: "TraderTraitor (FBI list)", category: "exploiter", source: "ic3" });
+
+  // Bybit's bounty program publishes the addresses it tied to the hack, per chain.
+  const hack = (JSON.parse(bybit) as Record<string, Record<string, string[]>>)["0221"] ?? {};
+  const listed = Object.entries({ eth: "ethereum", arbi: "arbitrum", base: "base" } as const).flatMap(
+    ([key, chain]) =>
+      (hack[key] ?? []).map(
+        (address): LabelRow => ({
+          address,
+          chain,
+          name: "Bybit hack address (Bybit list)",
+          category: "exploiter",
+          source: "bybit",
+        }),
+      ),
+  );
+  if (listed.length < 10_000) throw new Error(`Bybit's list gave only ${listed.length} addresses`);
 
   for (const r of parseCsv(forta)) {
     const phishing = r.data_source === "etherscan-phish-hack-list";
@@ -72,6 +97,7 @@ async function refresh(): Promise<LabelRow[]> {
         if (chain !== own) borrowed.push({ address: r.address, chain, ...hit, source: "eth-labels" });
   }
   rows.push(...borrowed);
+  rows.push(...dropKnownVenues(listed, [...rows, ...readLabelFiles().filter((r) => r.source.startsWith("https"))]));
   return mergeLabels(rows).sort((a, b) => a.address.localeCompare(b.address) || a.chain.localeCompare(b.chain));
 }
 
