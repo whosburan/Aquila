@@ -35,7 +35,7 @@ Fill in `.env` to investigate new addresses:
 |---|---|
 | `XAI_API_KEY` | Grok: web and X research, case notes, fact-checking |
 | `BLOCKSCOUT_API_KEY` | Transactions and token transfers |
-| `ETHERSCAN_API_KEY` | Contract names and verification |
+| `ETHERSCAN_API_KEY` | Contract names, and transfers when Blockscout is slow |
 
 The demo case is saved in the repo and replays without keys or a network connection.
 

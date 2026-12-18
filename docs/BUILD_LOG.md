@@ -28,6 +28,7 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 ## Spikes
 
 - Blockscout, free key: Ethereum and Arbitrum work. Base answers 402, paid plans only, so Base is dropped. About 4 seconds per page, 5 requests per second.
+- Busy wallets: Blockscout took over a minute for Vitalik's wallet, Etherscan answered in about a second per list. If Blockscout needs more than 5 seconds, the tracer reads the wallet from Etherscan, and the agent feed says so.
 - Etherscan contract source: works. Returned `THORChain_Router` for the THORChain router.
 - Grok with web and X search: the key is valid, but the account had no credit at first (HTTP 402). With credit, search answers in 15 to 40 seconds and sometimes times out.
 
