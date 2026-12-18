@@ -3,12 +3,11 @@
 Owner: Grok Build
 
 ## Now
-- 14:14 `trace()` is on `origin/tracer` at `10dfd68`. Not merged to `main`. Ignore `../aquila-tracer`.
+- 14:20 `trace()` is on `main` (`10dfd68`, merge `520ae34`). `origin/main` is `f3da648`.
 
 ## Ready to use
-- 14:14 `trace({ address, chains, depth })` returns `{ nodes, edges, apiCalls }`. Transfers need a real tx hash. Bridge matches are `inference` edges, and only when more than one chain is passed. Responses cache for the UTC day. `npm test` passed, 30 tests. No live Blockscout call has been made.
+- 14:20 `trace({ address, chains, depth })` returns `{ nodes, edges, apiCalls }`. Bridge matches are `inference` edges, and only when more than one chain is passed. `npm test` on `main`: 61 passed. Lint clean.
 
 ## Need
-- labels: `findLabel` still returns null, so live traces will not stop at exchanges or bridges, and the bridge hunter will not fire. An https `source` is required.
-- agents: call `trace()` with every chain on the case, keep `apiCalls`, and call `getContractSource` yourself. This branch does not.
-- human: `BLOCKSCOUT_API_KEY` is still missing, so the CLI cannot hit the network.
+- human: `BLOCKSCOUT_API_KEY` is still missing, so no live trace has been run.
+- agents: `runCase` now calls this `trace()`. Contract source lookup stays in the labeler.

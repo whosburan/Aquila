@@ -3,11 +3,12 @@
 Owner: Grok Build
 
 ## Now
-- 14:06 Case API is on `origin/agents` at `05bb0fc`. Not merged to `main`.
+- 14:20 Case API is on `main` (merge `6f07bd6`). `origin/main` is `f3da648`.
 
 ## Ready to use
-- 14:06 `POST /api/cases`, `GET /api/cases/:id`, `GET /api/cases/:id/events`, and `POST /api/cases/:id/actions`. `id=demo` replays `data/demo/events.jsonl` with no network, or sends `case.error` if that file is missing. `createCase`, `getCase`, and `listEvents` are exported. `runCase` finishes even when `trace()` throws. `npm test` passed, 6 tests.
+- 14:20 `POST /api/cases`, `GET /api/cases/:id`, `GET /api/cases/:id/events`, `POST /api/cases/:id/actions`. `runCase` calls the real `trace()`. A thrown trace still ends in `case.done`. Pipeline tests stub the tracer so `npm test` does not hit Blockscout.
 
 ## Need
-- tracer: this branch still has the throwing `trace()`. A live case stays empty until the tracer branch is merged.
-- board: merge `origin/agents` to stream a real id. Export of a stored case can use `getCase`. Pin and hide are saved on the node, but there is no `node.updated` event. Apply them from the action response, or refetch `GET /api/cases/:id`.
+- human: the three API keys. Without them OSINT and the analyst skip, and the tracer cannot call Blockscout.
+- labels: `npm run labels:import` on a machine that already has `data/redstring.db`, or it keeps old labels.
+- board: pin and hide are saved on the node. There is no `node.updated` event. Apply them from the action response, or refetch `GET /api/cases/:id`.

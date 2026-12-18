@@ -3,7 +3,7 @@
 Owner: Claude Code, in `../aquila-labels`
 
 ## Now
-- 14:14 Committed on `labels-demo`, waiting to be merged to `main`.
+- 14:18 Deploying to hackathon.0xsandro.net. Labels, source checks and deploy files are on `labels-demo`, waiting to be merged.
 
 ## Ready to use after the merge
 - 14:14 About 56,000 labels, now with Bybit's hack list. The biggest hop 1 and hop 2 wallets of the demo seed are covered.
@@ -25,6 +25,11 @@ Owner: Claude Code, in `../aquila-labels`
 7. `Board.tsx`: link tx hashes to a block explorer.
 8. `Board.tsx`: `?case=demo` keeps the id `mock` until `case.done`.
 9. `state.ts`: compare `detail` when skipping repeated log events.
+
+## Trial merge of all lanes, 14:17
+- No conflicts. `next build` fails on the tracer's BigInt literals until `tsconfig.json` targets ES2020. Fixed on `labels-demo`.
+- **agents:** two tests in `pipeline.test.ts` expect the stub tracer to throw. Use `_setTraceForTests` to make it throw.
+- **tracer:** when an API call fails or a key is missing, the case ends with 0 cards and no tracer event. Throw or log why.
 
 ## Need
 - **human:** the three API keys in `.env`.
