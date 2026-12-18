@@ -134,7 +134,7 @@ function answerPrompt(text: string, graph: unknown, changes: string): string {
 This round ${changes}
 
 Answer from this board only. Return JSON: { "answer": "90 words or fewer", "evidence": ["r1"] }
-Write plain sentences for a reporter, with amounts, dates and short addresses like 0x684d…28b9. Say clearly what the board does not show. evidence holds at least one r-number from an evidence field, for the transfers and sources your answer rests on, and r-numbers never appear in the answer. Call a source with status downgraded unconfirmed. Do not invent anything, and do not give private facts about a person.
+Write plain sentences for a reporter, with amounts, dates and short addresses like 0x684d…28b9. Say clearly what the board does not show. evidence holds at least one r-number from an evidence field, for the transfers and sources your answer rests on, and r-numbers never appear in the answer. The app shows the transaction hashes and links under your answer, so never say they are missing. Call a source with status downgraded unconfirmed. Do not invent anything, and do not give private facts about a person.
 Board:
 ${JSON.stringify(graph)}`;
 }
