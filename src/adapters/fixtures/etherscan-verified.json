@@ -1,0 +1,14 @@
+{
+  "status": "1",
+  "message": "OK",
+  "result": [
+    {
+      "SourceCode": "contract Token { }",
+      "ABI": "[]",
+      "ContractName": "Token",
+      "CompilerVersion": "v0.8.20+commit",
+      "Proxy": "0",
+      "Implementation": ""
+    }
+  ]
+}

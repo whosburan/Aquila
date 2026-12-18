@@ -1,0 +1,24 @@
+{
+  "timestamp": "2024-06-12T12:05:00.000000Z",
+  "tx_hash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "from": {
+    "hash": "0x1111111111111111111111111111111111111111",
+    "is_contract": false
+  },
+  "to": {
+    "hash": "0x3333333333333333333333333333333333333333",
+    "is_contract": true
+  },
+  "token": {
+    "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+    "decimals": "6",
+    "exchange_rate": "1.0",
+    "symbol": "USDT",
+    "type": "ERC-20"
+  },
+  "total": {
+    "decimals": "6",
+    "value": "120000000000"
+  },
+  "type": "token_transfer"
+}
