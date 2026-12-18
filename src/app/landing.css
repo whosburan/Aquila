@@ -22,8 +22,8 @@
   --lp-glow: rgba(110, 116, 126, 0.12);
   --lp-glow-2: rgba(110, 116, 126, 0.04);
   --lp-glow-3: rgba(110, 116, 126, 0.08);
-  --lp-seal: #dcdde0;
-  --lp-veil: rgba(255, 255, 255, 0.75);
+  --lp-seal: #aeb1b6;
+  --lp-veil: rgba(255, 255, 255, 0.82);
   --lp-pill-bg: rgba(255, 255, 255, 0.85);
   --lp-chip: #f2f3f4;
   --lp-chip-line: #e3e5e8;
@@ -67,8 +67,8 @@
   --lp-glow: rgba(200, 205, 212, 0.16);
   --lp-glow-2: rgba(200, 205, 212, 0.05);
   --lp-glow-3: rgba(200, 205, 212, 0.09);
-  --lp-seal: #34373d;
-  --lp-veil: rgba(0, 0, 0, 0.7);
+  --lp-seal: #4f535a;
+  --lp-veil: rgba(0, 0, 0, 0.78);
   --lp-pill-bg: rgba(10, 10, 10, 0.8);
   --lp-chip: #1a1c1f;
   --lp-chip-line: #2e3136;
@@ -219,7 +219,7 @@
   display: grid;
   place-items: center;
   --seal-fs: clamp(6px, 0.95vw, 11.5px);
-  mask-image: radial-gradient(ellipse 60% 62% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 68%, transparent 100%);
 }
 .lp-hero-seal .aq-ascii {
   position: relative;
@@ -243,7 +243,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 34% 24% at 50% 46%, var(--lp-veil), transparent);
+  background: radial-gradient(ellipse 32% 22% at 50% 47%, var(--lp-veil), transparent 85%);
 }
 .lp-hero-in {
   position: relative;
@@ -773,7 +773,7 @@
   }
   .lp-hero-seal {
     --seal-fs: clamp(4px, 1.85vw, 8px);
-    mask-image: radial-gradient(ellipse 75% 60% at 50% 50%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 85% 70% at 50% 50%, #000 66%, transparent 100%);
   }
   .lp-sub {
     font-size: 13px;
