@@ -164,3 +164,22 @@ test("each page contributes at most 50 items", async () => {
   const rows = await getTransactions({ chain: "ethereum", address }, { fetchImpl, apiKey: "test-key" });
   assert.equal(rows.length, 50);
 });
+
+test("internal transfers get the price of their own day, or none", async () => {
+  const address = randomAddress();
+  const noPrice = { ...internalTx, exchange_rate: undefined };
+  const load = async (archive: unknown) => {
+    const { rows } = await loadAddressActivity("ethereum", address, {
+      apiKey: "test-key",
+      now: new Date(Math.random() * 1e12),
+      fetchImpl: async (input) => {
+        const url = String(input);
+        if (url.includes("coins.llama.fi")) return json(archive);
+        return json({ items: url.includes("/internal-transactions") ? [noPrice] : [] });
+      },
+    });
+    return rows[0]?.usd;
+  };
+  assert.equal(await load({ coins: { "coingecko:ethereum": { price: 3000 } } }), 1500);
+  assert.equal(await load({ coins: {} }), undefined);
+});

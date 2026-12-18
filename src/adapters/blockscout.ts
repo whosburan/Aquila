@@ -26,6 +26,8 @@ interface PageResult {
 
 const REFUSED = new Set([401, 402, 403]);
 const RETRY_AFTER_MS = 900;
+/** Blockscout's errors come and go within seconds, so a page gets three tries. */
+const TRIES = 3;
 
 const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
@@ -72,12 +74,12 @@ async function fetchPage(url: string, deps?: AdapterDeps) {
         },
       });
       const retry = result.status === 429 || result.status >= 500;
-      if (!retry || attempt === 1) return result;
+      if (!retry || attempt === TRIES - 1) return result;
     } catch {
-      if (attempt === 1) return null;
+      if (attempt === TRIES - 1) return null;
     }
     // Tests pass their own fetch and should not wait.
-    if (!deps?.fetchImpl) await pause(RETRY_AFTER_MS);
+    if (!deps?.fetchImpl) await pause(RETRY_AFTER_MS * (attempt + 1));
   }
 }
 
@@ -155,8 +157,10 @@ export async function loadAddressActivity(
   if (options.first) {
     // One page is enough to know. It is cached, so the full read below doesn't repeat it.
     const { failed } = await collectItems(input, "transactions", deps, 1);
-    if (failed === "chain") deps?.deadChains?.add(chain);
-    if (failed) return { rows: [], failed: true };
+    if (failed === "chain") {
+      deps?.deadChains?.add(chain);
+      return { rows: [], failed: true };
+    }
   }
   const [transactions, tokens, internals] = await Promise.all([
     load("transactions"),
@@ -170,26 +174,48 @@ export async function loadAddressActivity(
     rows: dedupe([
       ...natives,
       ...keep(tokens.items.map((item) => parseTokenTransfer(item, chain))),
-      ...priceInternals(keep(internals.items.map((item) => parseInternal(item, chain))), transactions.items),
+      ...(await priceInternals(keep(internals.items.map((item) => parseInternal(item, chain))), transactions.items, deps)),
     ]),
     failed: transactions.failed !== null && tokens.failed !== null && internals.failed !== null,
   };
 }
 
-/** Blockscout sends no ETH price with internal transfers, so use the price of the nearest transaction. */
-function priceInternals(rows: ParsedTransfer[], transactions: unknown[]): ParsedTransfer[] {
-  const prices = transactions.flatMap((item) => {
-    if (!isRecord(item)) return [];
-    const at = Date.parse(String(item.timestamp));
+const DAY_MS = 86_400_000;
+
+/** ETH in US dollars at noon UTC that day, from DefiLlama's public price archive. */
+async function ethPriceOn(day: number, deps?: AdapterDeps): Promise<number | null> {
+  const url = `https://coins.llama.fi/prices/historical/${Math.floor((day * DAY_MS + DAY_MS / 2) / 1000)}/coingecko:ethereum`;
+  try {
+    const result = await fetchCached(url, undefined, {
+      fetchImpl: deps?.fetchImpl ?? ((input) => fetch(input, { signal: AbortSignal.timeout(5_000) })),
+      now: deps?.now,
+      allowNetwork: () => budgetLeft(deps),
+    });
+    if (result.status !== 200) return null;
+    const body = JSON.parse(result.body) as { coins?: Record<string, { price?: unknown } | undefined> };
+    const price = Number(body.coins?.["coingecko:ethereum"]?.price);
+    return price > 0 ? price : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Blockscout sends no ETH price with internal transfers. Use one from the same day, never a later guess. */
+async function priceInternals(rows: ParsedTransfer[], transactions: unknown[], deps?: AdapterDeps): Promise<ParsedTransfer[]> {
+  const prices = new Map<number, number | null>();
+  for (const item of transactions) {
+    if (!isRecord(item)) continue;
+    const day = Math.floor(Date.parse(String(item.timestamp)) / DAY_MS);
     const rate = Number(item.historic_exchange_rate ?? item.exchange_rate);
-    return Number.isFinite(at) && rate > 0 ? [{ at, rate }] : [];
-  });
-  if (prices.length === 0) return rows;
+    if (Number.isFinite(day) && rate > 0 && !prices.has(day)) prices.set(day, rate);
+  }
+  const open = rows.filter((row) => row.usd == null);
+  const missing = [...new Set(open.map((row) => Math.floor(Date.parse(row.time) / DAY_MS)))].filter((day) => !prices.has(day));
+  // A handful of days is enough. The rest stay unpriced, and the board says so by leaving dollars out.
+  await Promise.all(missing.slice(0, 6).map(async (day) => prices.set(day, await ethPriceOn(day, deps))));
   return rows.map((row) => {
-    if (row.usd != null) return row;
-    const at = Date.parse(row.time);
-    const near = prices.reduce((best, p) => (Math.abs(p.at - at) < Math.abs(best.at - at) ? p : best));
-    return { ...row, usd: usdOf(Number(row.value), near.rate) };
+    const rate = row.usd == null ? prices.get(Math.floor(Date.parse(row.time) / DAY_MS)) : null;
+    return rate ? { ...row, usd: usdOf(Number(row.value), rate) } : row;
   });
 }
 

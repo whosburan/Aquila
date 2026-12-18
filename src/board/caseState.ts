@@ -19,9 +19,9 @@ export type Selection = { kind: "node" | "edge"; id: string } | null;
 
 export const HIGH_RISK: LabelCategory[] = ["mixer", "sanctioned", "exploiter"];
 
-/** Used when GET /api/cases/:id fails and no node has supplied an address yet. */
+/** Before the case has loaded. The address stays empty, so nothing made up is ever shown. */
 const FALLBACK_SEED: CaseSeed = {
-  address: "0x1111111111111111111111111111111111111111",
+  address: "",
   chains: ["ethereum", "arbitrum", "base"],
   depth: 2,
 };

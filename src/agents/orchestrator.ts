@@ -32,7 +32,7 @@ const TRACE_NODES = LIMITS.maxNodes - LIMITS.osintFindings - 2;
 /** The rest of the 90 seconds is for checking sources and writing notes. */
 const TRACE_MS = 40_000;
 /** Kept free at the end, so a slow search never costs the case its notes. */
-const NOTES_MS = 30_000;
+const NOTES_MS = 40_000;
 
 let traceImpl: TraceFn = defaultTrace;
 const inflight = new Map<string, Promise<void>>();
@@ -380,6 +380,9 @@ async function runCaseOnce(seed: CaseSeed, caseId: string): Promise<void> {
         entitySearch = searchOsint(targets);
       }
     }
+    // A first summary straight away. Grok's version replaces it when it is ready.
+    const draft = summarizeGraph(seed.address, nodes, edges);
+    if (draft && shownEdges.size > 0) setNotes(caseId, draft);
     const found = (await Promise.all([addressSearch, entitySearch])).flat();
     const unique = found.filter((finding, index) => found.findIndex((item) => item.url === finding.url) === index);
     await acceptFindings(selectFindings(unique, seenUrls, xUsed));

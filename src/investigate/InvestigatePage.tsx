@@ -2,6 +2,7 @@
 
 import { postAction } from "@/board/actions";
 import type { CaseView } from "@/board/caseState";
+import { TraceBox } from "@/board/startTrace";
 import { useCase } from "@/board/useCase";
 import { caseToInvestigation } from "@/investigate/fromCase";
 import { InvestigateShell } from "@/investigate/InvestigateShell";
@@ -444,6 +445,17 @@ export default function InvestigatePage({ id }: { id: string }) {
     { label: "Web sources", value: String(inv.stats.hits) },
   ];
 
+  if (view.status === "error" && !address)
+    return (
+      <InvestigateShell>
+        <div className="tb-page-body">
+          <h1>No case here</h1>
+          <p>{view.error}</p>
+          <TraceBox variant="page" />
+        </div>
+      </InvestigateShell>
+    );
+
   return (
     <InvestigateShell id={id} address={address} onReplay={recorded && finished ? replay : undefined}>
       <style>{PAGE_CSS}</style>
@@ -453,9 +465,13 @@ export default function InvestigatePage({ id }: { id: string }) {
             <header className="inv-case">
               <div className="inv-case-row">
                 <h1 className="inv-title">
-                  <span className="inv-title-addr">
-                    <MonoAddr address={address} />
-                  </span>
+                  {address ? (
+                    <span className="inv-title-addr">
+                      <MonoAddr address={address} />
+                    </span>
+                  ) : (
+                    "Loading case…"
+                  )}
                 </h1>
                 {subject && subject.risk !== "subject" ? <RiskTag risk={subject.risk} /> : null}
                 {subject?.label ? <span className="inv-kind">{subject.label}</span> : null}
