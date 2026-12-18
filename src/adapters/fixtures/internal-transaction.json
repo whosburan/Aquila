@@ -1,0 +1,15 @@
+{
+  "timestamp": "2024-06-12T12:10:00.000000Z",
+  "success": true,
+  "transaction_hash": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "from": {
+    "hash": "0x4444444444444444444444444444444444444444",
+    "is_contract": true
+  },
+  "to": {
+    "hash": "0x1111111111111111111111111111111111111111",
+    "is_contract": false
+  },
+  "type": "call",
+  "value": "500000000000000000"
+}
