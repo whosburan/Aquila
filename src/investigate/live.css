@@ -66,12 +66,12 @@
 .fd-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
 .fd-ideas button { padding: 5px 10px; border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; color: #262626; font: inherit; font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
 .fd-ideas button:hover:not(:disabled) { border-color: #0a0a0a; }
-.fd-ask form { display: flex; align-items: flex-end; gap: 8px; }
+.fd-ask > form { display: flex; align-items: flex-end; gap: 8px; }
 .fd-ask > form textarea { flex: 1; min-width: 0; padding: 8px 10px; resize: none; border: 1px solid #d4d4d4; border-radius: 8px; background: #fff; color: #0a0a0a; font: inherit; font-size: 13px; line-height: 1.45; }
 .fd-ask > form textarea::placeholder { color: #666; }
 .fd-ask > form textarea:focus-visible { border-color: #0a0a0a; outline: none; }
 .fd-ask > form > button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #0a0a0a; color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-.fd-ask button:disabled, .fd-ask textarea:disabled { opacity: 0.55; cursor: default; }
+.fd-ideas button:disabled, .fd-ask > form button:disabled, .fd-ask textarea:disabled { opacity: 0.55; cursor: default; }
 .fd-ask-error { margin: 0; color: #8f1d17; font-size: 12px; line-height: 1.45; }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -56,7 +56,7 @@ export function useLogin(title: string, button: string, pending: boolean, retry:
       <dialog ref={dialog} className="tb-dialog" aria-labelledby={`${id}-login`}>
         <form onSubmit={onLogin}>
           <h2 id={`${id}-login`}>{title}</h2>
-          <p>The agents use paid data, so this needs a login. The demo case is open to everyone.</p>
+          <p>The agents use paid data, so new work needs a login. Watching the demo case is open to everyone.</p>
           {refused ? (
             <p className="tb-refused" role="alert">
               That login was not accepted. Check it and try again.
