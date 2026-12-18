@@ -2,7 +2,7 @@
 
 Paste a wallet address. Agents follow the money across Ethereum and Arbitrum, and into Bitcoin when a THORChain swap names the address. Every finding comes with its source.
 
-Live at [hackathon.0xsandro.net](https://hackathon.0xsandro.net). The [demo case](https://hackathon.0xsandro.net/app/case/demo) starts from a wallet on the FBI's Bybit hack list and is open to everyone. New traces ask for a login, because they spend API credit.
+Live at [hackathon.0xsandro.net](https://hackathon.0xsandro.net). The [demo case](https://hackathon.0xsandro.net/app/case/demo) starts from a wallet on the FBI's Bybit hack list and replays without using any API credit. Anyone can start a trace. All visitors together get 40 traces and follow-ups per hour.
 
 ## How it works
 
@@ -36,6 +36,7 @@ Fill in `.env` to investigate new addresses:
 | `XAI_API_KEY` | Grok: web and X research, case notes, fact-checking |
 | `BLOCKSCOUT_API_KEY` | Transactions and token transfers |
 | `ETHERSCAN_API_KEY` | Contract names, and transfers when Blockscout is slow |
+| `RUNS_PER_HOUR` | Optional. How many traces and follow-ups may start per hour. No limit without it |
 
 When a case is finished, tell the agents what to do next in the box under their messages: follow a wallet further, look for sources, or ask a question. They continue on the same board and answer with receipts. A follow-up on the demo case opens a copy, so the recording stays as it is.
 
