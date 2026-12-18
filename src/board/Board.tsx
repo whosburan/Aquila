@@ -17,7 +17,7 @@ import "@xyflow/react/dist/style.css";
 import { SSE_EVENTS } from "@/contracts/events";
 import type { CaseEdge, CaseNode, Chain, EdgeKind, Evidence } from "@/contracts/types";
 import { CardNode, type CardFlowNode } from "./CardNode";
-import { placeNodes, type Lane } from "./layout";
+import { NODE_HEIGHT, NODE_WIDTH, placeNodes, type Lane } from "./layout";
 import { EXPORT_FOOTER } from "./markdown";
 import { Hero } from "./Hero";
 import { AquilaMark } from "./Mark";
@@ -359,7 +359,7 @@ function FitBoard({ count }: { count: number }) {
   useEffect(() => {
     if (count === 0) return;
     const timer = window.setTimeout(() => {
-      void fitView({ padding: "12%", duration: 200 });
+      void fitView({ padding: 0.12, duration: 200, minZoom: 0.9, maxZoom: 1 });
     }, 40);
     return () => window.clearTimeout(timer);
   }, [count, fitView]);
@@ -395,6 +395,8 @@ function Flow({
     type: "card",
     position: drag[node.id] ?? placed.positions.get(node.id) ?? { x: 0, y: 0 },
     data: { node },
+    width: NODE_WIDTH,
+    height: NODE_HEIGHT,
     selected: selection?.target === "node" && selection.id === node.id,
     draggable: true,
   }));
@@ -439,7 +441,7 @@ function Flow({
       onEdgeClick={(_, edge) => onSelect({ target: "edge", id: edge.id })}
       onPaneClick={() => onSelect(null)}
       fitView
-      fitViewOptions={{ padding: "12%" }}
+      fitViewOptions={{ padding: 0.12, minZoom: 0.9, maxZoom: 1 }}
       minZoom={0.15}
       maxZoom={1.6}
       nodesConnectable={false}
