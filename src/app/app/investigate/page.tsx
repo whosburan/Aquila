@@ -1,21 +1,22 @@
-import InvestigatePage from "@/investigate/InvestigatePage";
 import type { Metadata } from "next";
+import { TraceBox } from "@/board/startTrace";
+import { InvestigateShell } from "@/investigate/InvestigateShell";
 
-export const metadata: Metadata = {
-  title: "Aquila – Investigation",
-};
+export const metadata: Metadata = { title: "Aquila – New trace" };
 
-function readQuery(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  const query = raw?.trim();
-  return query ? query : undefined;
-}
-
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string | string[] }>;
-}) {
+export default async function NewTrace({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const { q } = await searchParams;
-  return <InvestigatePage query={readQuery(q)} />;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
+  return (
+    <InvestigateShell>
+      <div className="tb-page-body">
+        <h1>New trace</h1>
+        <p>
+          Paste a wallet address. Aquila follows its largest transfers two steps on Ethereum and Arbitrum, names known
+          addresses, and looks for public reporting. It takes about a minute.
+        </p>
+        <TraceBox variant="page" defaultValue={query} />
+      </div>
+    </InvestigateShell>
+  );
 }

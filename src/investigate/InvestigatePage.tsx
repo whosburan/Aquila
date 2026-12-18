@@ -1,12 +1,17 @@
 "use client";
 
+import { postAction } from "@/board/actions";
+import type { CaseView } from "@/board/caseState";
+import { useCase } from "@/board/useCase";
+import { caseToInvestigation } from "@/investigate/fromCase";
 import { InvestigateShell } from "@/investigate/InvestigateShell";
-import { getInvestigation } from "@/investigate/mockData";
+import NotesTab from "@/investigate/NotesTab";
+import { ReviewProvider, type Decision } from "@/investigate/review";
 import { SelectionProvider } from "@/investigate/selection";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag } from "@/investigate/ui";
 import dynamic from "next/dynamic";
-import { useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 const PAGE_CSS = `
 .inv-page {
@@ -152,6 +157,9 @@ const PAGE_CSS = `
   gap: 24px;
 }
 .inv-money-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   flex: 999 1 520px;
   min-width: 0;
 }
@@ -198,22 +206,62 @@ const PAGE_CSS = `
     border-top: 1px solid #eaeaea;
   }
 }
+.inv-live { display: flex; align-items: center; gap: 10px; align-self: flex-start; max-width: 100%; padding: 8px 12px; border: 1px solid #eaeaea; border-radius: 8px; background: #fafafa; color: #4d4d4d; font-size: 14px; line-height: 1.4; }
+.inv-live p { margin: 0; overflow-wrap: anywhere; }
+.inv-live strong { color: #0a0a0a; font-weight: 500; text-transform: capitalize; }
+.inv-live.is-error { margin: 0; border-color: rgba(179, 38, 30, 0.25); background: #fceeec; color: #b3261e; }
+.inv-live button { flex: none; padding: 4px 10px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #0a0a0a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.inv-live button:hover { border-color: #5b6068; }
+.inv-pulse { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b3261e; }
+@media (prefers-reduced-motion: no-preference) { .inv-pulse { animation: inv-pulse 1.4s ease-in-out infinite; } }
+@keyframes inv-pulse { 50% { opacity: 0.25; } }
+.inv-listed { margin: 0; color: #666; font-size: 13px; line-height: 1.5; }
+.inv-listed a { color: #0a0a0a; text-underline-offset: 2px; }
+.inv-empty { padding: 72px 24px; border: 1px dashed #d4d4d4; border-radius: 10px; text-align: center; }
+.inv-empty h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.inv-empty p { margin: 0 auto; max-width: 52ch; color: #666; font-size: 14px; line-height: 1.55; }
+.inv-foot { padding-top: 16px; border-top: 1px solid #eaeaea; color: #666; font-size: 12px; line-height: 1.5; }
+.rv { margin-top: 14px; padding-top: 14px; border-top: 1px solid #eaeaea; }
+.rv-status { margin: 0 0 8px; color: #666; font-size: 12px; }
+.rv-row { display: flex; gap: 8px; }
+.rv-row button { flex: 1; height: 34px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #0a0a0a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.rv-row button:hover:not(:disabled) { border-color: #5b6068; }
+.rv-row button:disabled { opacity: 0.45; cursor: default; }
+.rv-message { margin: 8px 0 0; color: #4d4d4d; font-size: 12px; }
+.rc { max-height: 190px; margin: 6px 0 0; padding: 0; overflow: auto; list-style: none; }
+.rc li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-family: var(--font-geist-mono), monospace; font-size: 12px; }
+.rc a { color: #5b6068; } .rc time { color: #666; }
+.rc-quote { margin: 8px 0 0; color: #4d4d4d; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.nt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 40px; align-items: start; }
+.nt h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.nt-main { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.nt-timeline, .nt-list, .nt-log ol { margin: 0; padding: 0; list-style: none; }
+.nt-timeline li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid #eaeaea; }
+.nt-timeline time { color: #666; font-family: var(--font-geist-mono), monospace; font-size: 12px; line-height: 1.7; }
+.nt-timeline p, .nt-list p { margin: 0; max-width: 68ch; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.nt-list li { padding: 12px 0; border-top: 1px solid #eaeaea; }
+.nt .nt-receipts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-family: var(--font-geist-mono), monospace; font-size: 12px; }
+.nt-receipts a { color: #5b6068; text-underline-offset: 2px; }
+.nt-empty { margin: 0; color: #666; font-size: 14px; }
+.nt-log { padding: 18px; border: 1px solid #eaeaea; border-radius: 10px; background: #fafafa; }
+.nt-log li { display: grid; grid-template-columns: 62px 88px minmax(0, 1fr); gap: 8px; padding: 6px 0; font-size: 12px; line-height: 1.5; }
+.nt-log time { color: #666; font-family: var(--font-geist-mono), monospace; } .nt-log span { font-weight: 500; }
+.nt-log p { margin: 0; color: #4d4d4d; overflow-wrap: anywhere; } .nt-log .is-error p { color: #b3261e; }
+@media (max-width: 1099px) { .nt { grid-template-columns: minmax(0, 1fr); } }
+.inv-tab { flex: none; white-space: nowrap; }
+@media (max-width: 599px) { .inv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inv-stats > div:nth-child(n) { border-left: 0; border-top: 0; } .inv-stats > div:nth-child(even) { border-left: 1px solid #eaeaea; } .inv-stats > div:nth-child(n + 3) { border-top: 1px solid #eaeaea; } .inv-stats dd { font-size: 17px; } .inv-tablist { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .nt-timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .nt-log li { grid-template-columns: 62px minmax(0, 1fr); } .nt-log p { grid-column: 1 / -1; } }
 `;
 
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "money", label: "Money flow" },
   { id: "social", label: "Social" },
-  { id: "network", label: "Network" },
+  { id: "network", label: "Web sources" },
+  { id: "notes", label: "Case notes" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
-const KIND_LABEL: Record<Investigation["queryKind"], string> = {
-  wallet: "Wallet",
-  name: "Name",
-  company: "Company",
-};
 
 function TabFallback() {
   return <p className="inv-loading">Loading…</p>;
@@ -241,6 +289,11 @@ const TxTimeline = dynamic<TabProps>(
   { ssr: false, loading: TabFallback },
 );
 
+const FlowsTable = dynamic<TabProps>(() => import("@/investigate/money/FlowsTable").then((mod) => mod.FlowsTable), {
+  ssr: false,
+  loading: TabFallback,
+});
+
 const SocialTab = dynamic<TabProps>(() => import("@/investigate/social/SocialTab").then((mod) => mod.default), {
   ssr: false,
   loading: TabFallback,
@@ -253,8 +306,7 @@ const NetworkTab = dynamic<TabProps>(() => import("@/investigate/network/Network
 
 function parseHash(hash: string): TabId {
   const id = hash.startsWith("#") ? hash.slice(1) : hash;
-  if (id === "overview" || id === "money" || id === "social" || id === "network") return id;
-  return "overview";
+  return TABS.find((item) => item.id === id)?.id ?? "overview";
 }
 
 function subscribeHash(onStoreChange: () => void) {
@@ -315,103 +367,191 @@ function TabPanel({ id, active, children }: { id: TabId; active: boolean; childr
   );
 }
 
-export default function InvestigatePage({ query }: { query?: string }) {
-  const inv = getInvestigation(query);
+/** What the agents are doing right now, in one line. */
+function LiveStatus({ view, onSkip }: { view: CaseView; onSkip?: () => void }) {
+  if (view.status === "done") return null;
+  const last = [...view.log].reverse().find((entry) => entry.detail);
+  if (view.status === "error")
+    return (
+      <p className="inv-live is-error" role="alert">
+        {view.error ?? "This case stopped with an error."}
+      </p>
+    );
+  return (
+    <div className="inv-live" role="status">
+      <span className="inv-pulse" aria-hidden="true" />
+      <p>
+        {last ? (
+          <>
+            <strong>{last.agent.replace("-", " ")}</strong> {last.detail}
+          </>
+        ) : (
+          "Starting the trace…"
+        )}
+      </p>
+      {onSkip ? (
+        <button type="button" onClick={onSkip}>
+          Skip to the result
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export default function InvestigatePage({ id }: { id: string }) {
+  const recorded = id === "demo";
+  const { view: stored, skip, replay } = useCase(id, recorded);
+  const [decisions, setDecisions] = useState<Record<string, "confirmed" | "rejected">>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const tab = useSyncExternalStore(subscribeHash, readHash, readHashServer);
+
+  const view = useMemo(
+    () => ({
+      ...stored,
+      edges: stored.edges.map((edge) => (decisions[edge.id] ? { ...edge, status: decisions[edge.id] } : edge)),
+    }),
+    [stored, decisions],
+  );
+  const inv = useMemo(() => caseToInvestigation(view), [view]);
+
+  const review = useCallback(
+    async (edgeId: string, decision: Decision) => {
+      setBusy(edgeId);
+      const result = await postAction(id, decision, "edge", edgeId);
+      setBusy(null);
+      if (result === "failed") {
+        setMessage("That was not saved. Try again.");
+        return;
+      }
+      setDecisions((current) => ({ ...current, [edgeId]: decision === "confirm" ? "confirmed" : "rejected" }));
+      setMessage(result === "read-only" ? "Shown here only. This sample case can't be changed." : "Saved.");
+    },
+    [id],
+  );
+  const reviewApi = useMemo(() => ({ review, busy, message }), [review, busy, message]);
+
   const subject = inv.wallets.find((wallet) => wallet.id === inv.subjectWalletId);
+  const address = subject?.address ?? view.seed.address;
+  const empty = inv.wallets.length === 0;
+  const finished = view.status === "done" || view.status === "error";
   const stats = [
-    { label: "Total in", value: inv.stats.totalIn },
-    { label: "Total out", value: inv.stats.totalOut },
-    { label: "Wallets", value: String(inv.stats.wallets) },
-    { label: "Hops", value: String(inv.stats.hops) },
+    { label: "Came in", value: inv.stats.totalIn },
+    { label: "Went out", value: inv.stats.totalOut },
+    { label: "Addresses", value: String(inv.stats.wallets) },
+    { label: "Hops out", value: String(inv.stats.hops) },
     { label: "Posts", value: String(inv.stats.posts) },
-    { label: "Web hits", value: String(inv.stats.hits) },
+    { label: "Web sources", value: String(inv.stats.hits) },
   ];
 
   return (
-    <InvestigateShell query={query}>
+    <InvestigateShell id={id} address={address} onReplay={recorded && finished ? replay : undefined}>
       <style>{PAGE_CSS}</style>
-      <SelectionProvider key={`${inv.id}:${query ?? ""}`}>
-        <div className="inv-page">
-          <header className="inv-case">
-            <div className="inv-case-row">
-              <h1 className="inv-title">
-                Case 0142 ·{" "}
-                {subject?.address ? (
+      <ReviewProvider value={reviewApi}>
+        <SelectionProvider key={inv.id}>
+          <div className="inv-page">
+            <header className="inv-case">
+              <div className="inv-case-row">
+                <h1 className="inv-title">
                   <span className="inv-title-addr">
-                    <MonoAddr address={subject.address} />
+                    <MonoAddr address={address} />
                   </span>
-                ) : (
-                  inv.subjectName
-                )}
-              </h1>
-              <RiskTag risk={inv.risk} />
-              <span className="inv-kind">{KIND_LABEL[inv.queryKind]}</span>
-            </div>
-            {inv.summary ? <p className="inv-summary">{inv.summary}</p> : null}
-          </header>
-          <section aria-label="Case totals">
-            <dl className="inv-stats">
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt>{stat.label}</dt>
-                  <dd>{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          <div className="inv-tabs-block">
-            <div
-              role="tablist"
-              aria-label="Investigation sections"
-              aria-orientation="horizontal"
-              className="inv-tablist"
-              onKeyDown={onTabsKeyDown}
-            >
-              {TABS.map((item) => {
-                const selected = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    id={`inv-tab-${item.id}`}
-                    className="inv-tab"
-                    aria-selected={selected}
-                    aria-controls={`inv-panel-${item.id}`}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => selectTab(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-            <TabPanel id="overview" active={tab === "overview"}>
-              <MindMap inv={inv} />
-            </TabPanel>
-            <TabPanel id="money" active={tab === "money"}>
-              <div className="inv-money-stack">
-                <div className="inv-money">
-                  <div className="inv-money-main">
-                    <MoneyTab inv={inv} />
-                  </div>
-                  <div className="inv-money-side">
-                    <WalletInspector inv={inv} />
-                  </div>
-                </div>
-                <TxTimeline inv={inv} />
+                </h1>
+                {subject && subject.risk !== "subject" ? <RiskTag risk={subject.risk} /> : null}
+                {subject?.label ? <span className="inv-kind">{subject.label}</span> : null}
               </div>
-            </TabPanel>
-            <TabPanel id="social" active={tab === "social"}>
-              <SocialTab inv={inv} />
-            </TabPanel>
-            <TabPanel id="network" active={tab === "network"}>
-              <NetworkTab inv={inv} />
-            </TabPanel>
+              <LiveStatus view={view} onSkip={recorded ? skip : undefined} />
+              {inv.summary ? <p className="inv-summary">{inv.summary}</p> : null}
+              {subject?.sources.length ? (
+                <p className="inv-listed">
+                  {subject.note}{" "}
+                  <a href={subject.sources[0].url} target="_blank" rel="noopener noreferrer">
+                    See the source
+                  </a>
+                </p>
+              ) : null}
+            </header>
+            <section aria-label="Case totals">
+              <dl className="inv-stats">
+                {stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <div className="inv-tabs-block">
+              <div
+                role="tablist"
+                aria-label="Investigation sections"
+                aria-orientation="horizontal"
+                className="inv-tablist"
+                onKeyDown={onTabsKeyDown}
+              >
+                {TABS.map((item) => {
+                  const selected = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      id={`inv-tab-${item.id}`}
+                      className="inv-tab"
+                      aria-selected={selected}
+                      aria-controls={`inv-panel-${item.id}`}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => selectTab(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {empty && tab !== "notes" ? (
+                <div className="inv-empty">
+                  <h2>{finished ? "Nothing to show for this wallet" : "Looking for transfers"}</h2>
+                  <p>
+                    {finished
+                      ? "No transfers above $50 were found on Ethereum or Arbitrum, or the data provider could not be reached. The case notes tab lists every step."
+                      : "Wallets appear here as soon as the first transfers are read. That usually takes about 15 seconds."}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <TabPanel id="overview" active={tab === "overview"}>
+                    <MindMap inv={inv} />
+                  </TabPanel>
+                  <TabPanel id="money" active={tab === "money"}>
+                    <div className="inv-money-stack">
+                      <MoneyTab inv={inv} />
+                      <div className="inv-money">
+                        <div className="inv-money-side">
+                          <WalletInspector inv={inv} />
+                        </div>
+                        <div className="inv-money-main">
+                          <TxTimeline inv={inv} />
+                          <FlowsTable inv={inv} />
+                        </div>
+                      </div>
+                    </div>
+                  </TabPanel>
+                  <TabPanel id="social" active={tab === "social"}>
+                    <SocialTab inv={inv} />
+                  </TabPanel>
+                  <TabPanel id="network" active={tab === "network"}>
+                    <NetworkTab inv={inv} />
+                  </TabPanel>
+                  <TabPanel id="notes" active={tab === "notes"}>
+                    <NotesTab view={view} />
+                  </TabPanel>
+                </>
+              )}
+            </div>
+            <footer className="inv-foot">Investigative aid, not legal evidence. Verify every source before publishing or acting.</footer>
           </div>
-        </div>
-      </SelectionProvider>
+        </SelectionProvider>
+      </ReviewProvider>
     </InvestigateShell>
   );
 }

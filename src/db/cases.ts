@@ -144,13 +144,16 @@ export function setApiCalls(caseId: string, apiCalls: number): void {
   database().prepare("UPDATE cases SET api_calls = ? WHERE id = ?").run(apiCalls, caseId);
 }
 
+/** Add a card, or update it if it is already on the board. Either way the board is told. */
 export function saveNode(caseId: string, node: CaseNode): void {
   const parsed = caseNodeSchema.safeParse(node);
   if (!parsed.success) throw new Error(`Node ${node.id} does not match the case contract`);
   const db = database();
   const payload: SsePayload = { event: "node.added", data: { node } };
   db.transaction(() => {
-    db.prepare("INSERT INTO nodes (case_id, id, json) VALUES (?, ?, ?)").run(caseId, node.id, JSON.stringify(node));
+    db.prepare(
+      "INSERT INTO nodes (case_id, id, json) VALUES (?, ?, ?) ON CONFLICT(case_id, id) DO UPDATE SET json = excluded.json",
+    ).run(caseId, node.id, JSON.stringify(node));
     writeEvent(caseId, payload);
   })();
   notify(caseId, payload);

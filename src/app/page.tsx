@@ -1,63 +1,45 @@
 import Link from "next/link";
 import { Logo } from "@/board/Logo";
-import { TraceForm } from "@/board/TraceForm";
+import { TraceBox } from "@/board/startTrace";
+import demo from "../../data/demo/case.json";
+
+/** Every number on this page comes from the saved demo case, so it can't drift from what the app shows. */
+const nodes = demo.nodes as { id: string; address?: string; title: string }[];
+const links = demo.edges as { from: string; to: string; kind: string; amount?: { value: string; usd?: number } }[];
+const eth = (link?: (typeof links)[number]) => `${Math.round(Number(link?.amount?.value ?? 0)).toLocaleString("en-US")} ETH`;
+const short = (value = "") => `${value.slice(0, 6)}…${value.slice(-4)}`;
+const addressOf = (id = "") => short(nodes.find((node) => node.id === id)?.address);
+
+const swap = links.find((link) => link.kind === "inference");
+const deposit = links.find((link) => link.to === swap?.from);
+const toDepositor = links.find((link) => link.to === deposit?.from);
+const source = links.find((link) => link.to === toDepositor?.from && link.kind === "transfer");
+const swapped = `$${((swap?.amount?.usd ?? 0) / 1e6).toFixed(1)}M`;
+const wallets = nodes.filter((node) => node.address).length;
 
 const PREVIEW_CARDS = [
-  {
-    label: "SUBJECT",
-    address: "0x7a3f…f91c",
-    meta: "3.1 ETH",
-    x: "16%",
-    y: "24%",
-    tone: "subject" as const,
-  },
-  {
-    label: "MIXER",
-    address: "0xd41c…02ab",
-    meta: "42.8 ETH in 3 days",
-    x: "44%",
-    y: "50%",
-    tone: "risk" as const,
-    tag: "HIGH",
-  },
-  {
-    label: "FRESH WALLET",
-    address: "0x55f2…b913",
-    meta: "24.6 ETH",
-    x: "78%",
-    y: "74%",
-  },
-  {
-    label: "EXCHANGE DEPOSIT",
-    address: "0x90be…7c1e",
-    meta: "18.0 ETH",
-    x: "78%",
-    y: "22%",
-  },
-  {
-    label: "LINKED",
-    address: "0x1e07…aa30",
-    meta: "2 hops",
-    x: "16%",
-    y: "76%",
-  },
+  { label: "BYBIT EXPLOITER 1", address: addressOf(source?.from), meta: `sent ${eth(source)}`, x: "16%", y: "22%" },
+  { label: "FBI-LISTED WALLET", address: short(demo.seed.address), meta: `sent ${eth(toDepositor)}`, x: "44%", y: "44%", tone: "subject" as const },
+  { label: "HACK ADDRESS", address: addressOf(toDepositor?.to), meta: `sent ${eth(deposit)}`, x: "78%", y: "22%", tone: "risk" as const },
+  { label: "THORCHAIN ROUTER", address: addressOf(deposit?.to), meta: "swap to Bitcoin", x: "78%", y: "62%" },
+  { label: "BITCOIN ADDRESS", address: addressOf(swap?.to), meta: "on Bybit's hack list", x: "40%", y: "80%", tone: "risk" as const },
 ];
 
 const FEATURES = [
   {
     num: "01",
     title: "Trace the transactions",
-    copy: "Follow funds hop by hop across wallets, mixers and exchange deposits. Suspicious flows are drawn in red.",
+    copy: "Follow the largest transfers two steps on Ethereum and Arbitrum, and into Bitcoin when a THORChain swap names the address. The main trail is drawn in red.",
   },
   {
     num: "02",
-    title: "Link the identities",
-    copy: "Public posts on X that mention a wallet or a name appear next to the money, each with its source.",
+    title: "Check who says what",
+    copy: "Grok searches the web and X. Aquila then opens every source itself, and drops a quote that isn't there. Claims and guesses never look like facts.",
   },
   {
     num: "03",
     title: "Hand over the case file",
-    copy: "One export with the map, the flagged flows and every source, ready for the financial police.",
+    copy: "Confirm or reject each link, then export one report with every transaction and source. It is an investigative aid, not legal evidence.",
   },
 ];
 
@@ -170,15 +152,12 @@ export default function Home() {
               <span className="aq-lockup-word">Aquila</span>
             </Link>
             <nav className="aq-nav" aria-label="Sections">
-              <a href="#product">Product</a>
-              <a href="#method">Method</a>
-              <a href="#docs">Docs</a>
+              <a href="#product">Example</a>
+              <a href="#method">How it works</a>
+              <a href="https://github.com/whosburan/Aquila">Source code</a>
             </nav>
             <div className="aq-header-end">
-              <button type="button" className="aq-signin">
-                Sign in
-              </button>
-              <Link href="/app/case/mock" className="aq-open">
+              <Link href="/app/investigate" className="aq-open">
                 <span className="aq-open-dot" aria-hidden="true" />
                 Open app
               </Link>
@@ -207,29 +186,29 @@ export default function Home() {
               aria-hidden="true"
             >
               <path d="M76 16 L62 30" />
-              <path d="M18 40 L42 33" />
+              <path d="M19 27 L42 31" />
               <path d="M78 62 L54 52" />
             </svg>
             <p className="aq-label aq-label-eth">
               <span className="aq-label-val">
                 <span className="aq-sq" aria-hidden="true" />
-                42.8 ETH
+                {swapped}
               </span>
-              <span className="aq-label-key">FLAGGED THIS WEEK</span>
+              <span className="aq-label-key">FOLLOWED INTO BITCOIN</span>
             </p>
             <p className="aq-label aq-label-wallets">
               <span className="aq-label-val">
                 <span className="aq-sq" aria-hidden="true" />
-                1,204
+                {wallets}
               </span>
-              <span className="aq-label-key">WALLETS WATCHED</span>
+              <span className="aq-label-key">ADDRESSES IN THE DEMO</span>
             </p>
             <p className="aq-label aq-label-hops">
               <span className="aq-label-val">
                 <span className="aq-sq aq-sq-risk" aria-hidden="true" />
-                3 HOPS
+                2 HOPS
               </span>
-              <span className="aq-label-key">TO EXCHANGE</span>
+              <span className="aq-label-key">FROM AN FBI-LISTED WALLET</span>
             </p>
           </div>
 
@@ -239,12 +218,10 @@ export default function Home() {
                 Aquila traces crypto wallets for investigators: where the money moves, which wallets
                 it touches, and who talks about it in public.
               </p>
+              <TraceBox variant="hero" inputId="trace-query" />
               <div className="aq-pitch-actions">
-                <Link href="/app/case/mock" className="aq-pill">
-                  Start a trace →
-                </Link>
-                <Link href="/app/case/mock" className="aq-sample">
-                  See a sample case
+                <Link href="/app/case/demo" className="aq-sample">
+                  Or watch a real case: the Bybit hack
                 </Link>
               </div>
             </div>
@@ -259,8 +236,6 @@ export default function Home() {
         </section>
       </div>
 
-      <TraceForm />
-
       <div className="aq-frame">
         <Corner className="aq-plus aq-plus-tl" />
         <Corner className="aq-plus aq-plus-tr" />
@@ -271,11 +246,11 @@ export default function Home() {
           <div className="aq-window">
             <div className="aq-window-bar">
               <p className="aq-crumbs">
-                <span>Cases</span>
+                <span>Traces</span>
                 <span className="aq-slash">/</span>
-                <span>Case 0142</span>
+                <span>{short(demo.seed.address)}</span>
               </p>
-              <span className="aq-demo">Demo data</span>
+              <span className="aq-demo">Recorded real case</span>
             </div>
             <div className="aq-window-body">
               <div className="aq-mini-side" aria-hidden="true">
@@ -298,20 +273,19 @@ export default function Home() {
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <path d="M16 24 L44 50" stroke="#B3261E" />
-                  <path d="M44 50 L78 74" stroke="#B3261E" />
-                  <path d="M44 50 L78 22" stroke="#B3261E" />
-                  <path d="M16 24 L16 76" stroke="#8A8F96" />
+                  <path d="M16 22 L44 44" stroke="#B3261E" />
+                  <path d="M44 44 L78 22" stroke="#B3261E" />
+                  <path d="M78 22 L78 62" stroke="#B3261E" />
+                  <path d="M78 62 L40 80" stroke="#B3261E" strokeDasharray="1 2" />
                 </svg>
                 {PREVIEW_CARDS.map((card) => (
                   <article
-                    key={card.address}
+                    key={card.label}
                     className={card.tone ? `aq-pv-card aq-pv-${card.tone}` : "aq-pv-card"}
                     style={{ left: card.x, top: card.y }}
                   >
                     <p className="aq-pv-k">
                       <span>{card.label}</span>
-                      {card.tag ? <span className="aq-pv-tag">{card.tag}</span> : null}
                     </p>
                     <p className="aq-pv-addr">{card.address}</p>
                     <p className="aq-pv-meta">{card.meta}</p>
@@ -320,11 +294,11 @@ export default function Home() {
                 <ul className="aq-pv-legend">
                   <li>
                     <span className="aq-pv-swatch aq-pv-swatch-risk" aria-hidden="true" />
-                    Suspicious
+                    Main trail
                   </li>
                   <li>
                     <span className="aq-pv-swatch aq-pv-swatch-silver" aria-hidden="true" />
-                    Normal
+                    Other transfers
                   </li>
                 </ul>
               </div>
@@ -347,8 +321,8 @@ export default function Home() {
 
         <section className="aq-trust" aria-labelledby="aq-trust-line">
           <p id="aq-trust-line">Only public data. Every red thread has a source you can click.</p>
-          <Link href="/app/case/mock" className="aq-btn">
-            See a sample case
+          <Link href="/app/case/demo" className="aq-btn">
+            Open the demo case
           </Link>
         </section>
 

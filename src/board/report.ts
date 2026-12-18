@@ -246,6 +246,10 @@ export async function loadCase(id: string): Promise<Case | null> {
     const mod = await import("@/contracts/mock-case.json");
     return mod.default as Case;
   }
+  if (id === "demo") {
+    const mod = await import("../../data/demo/case.json");
+    return mod.default as unknown as Case;
+  }
   try {
     const { getCase } = await import("@/db/cases");
     const found = await Promise.resolve(getCase(id));

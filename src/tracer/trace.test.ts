@@ -304,14 +304,14 @@ test("a missing Blockscout key is reported before the empty trace", async () => 
   }
 });
 
-test("a non-200 chain is skipped and the other chain still traces", async () => {
+test("a chain our key cannot read costs one call and the other chain still traces", async () => {
   const seed = randomAddress();
   const other = randomAddress();
   const urls: string[] = [];
   const fetchImpl: typeof fetch = async (input) => {
     const url = String(input);
     urls.push(url);
-    if (chainIn(url) === "8453") return new Response("no", { status: 503 });
+    if (chainIn(url) === "8453") return new Response("no", { status: 402 });
     if (addressIn(url) !== seed || resourceOf(url) !== "tx") return json({ items: [] });
     return json({ items: [native(seed, other, 300, 51)] });
   };
@@ -343,15 +343,15 @@ test("bridge hunter emits an inference and never a transfer", async () => {
     const who = addressIn(url);
     const chain = chainIn(url);
     if (resourceOf(url) !== "token") return json({ items: [] });
-    if (chain === "1" && who === seed) return json({ items: [token(seed, hop, 5000, 61)] });
+    if (chain === "1" && who === seed) return json({ items: [token(seed, hop, 5000, 61, undefined, { rate: "1" })] });
     if (chain === "1" && who === hop) {
       return json({
-        items: [token(hop, bridge, 1000, 62, "2024-06-12T12:00:00.000Z", { contract: true })],
+        items: [token(hop, bridge, 1000, 62, "2024-06-12T12:00:00.000Z", { contract: true, rate: "1" })],
       });
     }
     if (chain === "42161" && who === hop) {
       return json({
-        items: [token(randomAddress(), hop, 990, 63, arrived)],
+        items: [token(randomAddress(), hop, 990, 63, arrived, { rate: "1" })],
       });
     }
     return json({ items: [] });
@@ -399,12 +399,12 @@ test("bridge hunter emits an inference and never a transfer", async () => {
         const who = addressIn(url);
         const chain = chainIn(url);
         if (resourceOf(url) !== "token") return json({ items: [] });
-        if (chain === "1" && who === lateSeed) return json({ items: [token(lateSeed, lateHop, 4000, 71)] });
+        if (chain === "1" && who === lateSeed) return json({ items: [token(lateSeed, lateHop, 4000, 71, undefined, { rate: "1" })] });
         if (chain === "1" && who === lateHop) {
-          return json({ items: [token(lateHop, lateBridge, 1000, 72, "2024-06-12T12:00:00.000Z", { contract: true })] });
+          return json({ items: [token(lateHop, lateBridge, 1000, 72, "2024-06-12T12:00:00.000Z", { contract: true, rate: "1" })] });
         }
         if (chain === "42161" && who === lateHop) {
-          return json({ items: [token(randomAddress(), lateHop, 990, 73, "2024-06-12T15:00:00.000Z")] });
+          return json({ items: [token(randomAddress(), lateHop, 990, 73, "2024-06-12T15:00:00.000Z", { rate: "1" })] });
         }
         return json({ items: [] });
       },
@@ -501,4 +501,124 @@ test("the node cap stops the trace cleanly", async () => {
   assert.equal(result.nodes.length, LIMITS.maxNodes);
   assert.ok(result.apiCalls < LIMITS.maxApiCalls);
   assert.ok(result.edges.length < LIMITS.maxEdges);
+});
+
+test("one failing wallet is skipped and the rest of the trail is followed", async () => {
+  const [seed, broken, flaky, next] = Array.from({ length: 4 }, randomAddress);
+  const tries = new Map<string, number>();
+  const result = await trace(
+    { address: seed, chains: ["ethereum"], depth: 2 },
+    {
+      apiKey: "test-key",
+      fetchImpl: async (input) => {
+        const url = String(input);
+        const who = addressIn(url);
+        const seen = (tries.get(url) ?? 0) + 1;
+        tries.set(url, seen);
+        if (who === broken || (who === flaky && seen === 1)) return new Response("no", { status: 500 });
+        if (resourceOf(url) !== "tx") return json({ items: [] });
+        if (who === seed) return json({ items: [native(seed, broken, 2000, 81), native(seed, flaky, 1000, 82)] });
+        return json({ items: who === flaky ? [native(flaky, next, 900, 83)] : [] });
+      },
+    },
+  );
+  assertGraph(result);
+  assert.ok(result.nodes.some((node) => node.address === next));
+  assert.equal(result.warnings.filter((warning) => warning.includes("skipped")).length, 1);
+  assert.equal(result.warnings.some((warning) => warning.includes("request failed")), false);
+});
+
+test("a line shows the total of its transfers with every hash as a receipt", async () => {
+  const [seed, to] = [randomAddress(), randomAddress()];
+  const result = await trace(
+    { address: seed, chains: ["ethereum"], depth: 1 },
+    {
+      apiKey: "test-key",
+      fetchImpl: async (input) =>
+        json({ items: resourceOf(String(input)) === "tx" ? [91, 92, 93].map((n) => native(seed, to, 1000, n)) : [] }),
+    },
+  );
+  assert.equal(result.edges.length, 1);
+  assert.equal(result.edges[0].amount?.value, "3");
+  assert.equal(result.edges[0].amount?.usd, 3000);
+  assert.equal(result.edges[0].evidence.length, 3);
+});
+
+test("past prices are used, scam tokens are ignored, and money is followed one way", async () => {
+  const [seed, hop, next, stranger, spam] = Array.from({ length: 5 }, randomAddress);
+  const result = await trace(
+    { address: seed, chains: ["ethereum"], depth: 2 },
+    {
+      apiKey: "test-key",
+      fetchImpl: async (input) => {
+        const url = String(input);
+        const who = addressIn(url);
+        if (resourceOf(url) === "token" && who === seed)
+          return json({ items: [token(spam, seed, 9_000_000, 101, undefined, { symbol: "ETH" })] });
+        if (resourceOf(url) !== "tx") return json({ items: [] });
+        if (who === seed) return json({ items: [{ ...native(seed, hop, 1400, 102), historic_exchange_rate: "2100" }] });
+        if (who === hop) return json({ items: [native(hop, next, 900, 103), native(stranger, hop, 5000, 104)] });
+        return json({ items: [] });
+      },
+    },
+  );
+  const seen = result.nodes.map((node) => node.address);
+  assert.equal(result.edges[0].amount?.usd, 2100);
+  assert.ok(seen.includes(next));
+  assert.equal(seen.includes(stranger), false);
+  assert.equal(seen.includes(spam), false);
+});
+
+test("money is not followed out of a wallet before it arrived, or back after it left", async () => {
+  const [seed, payer, late, early, hop, before] = Array.from({ length: 6 }, randomAddress);
+  const day = (n: number) => `2024-06-${String(n).padStart(2, "0")}T12:00:00.000Z`;
+  const result = await trace(
+    { address: seed, chains: ["ethereum"], depth: 2 },
+    {
+      apiKey: "test-key",
+      fetchImpl: async (input) => {
+        const url = String(input);
+        const who = addressIn(url);
+        if (resourceOf(url) !== "tx") return json({ items: [] });
+        if (who === seed) return json({ items: [native(payer, seed, 1000, 121, day(10)), native(seed, hop, 900, 122, day(12))] });
+        if (who === payer) return json({ items: [native(early, payer, 1000, 123, day(9)), native(late, payer, 5000, 124, day(11))] });
+        if (who === hop) return json({ items: [native(hop, before, 5000, 125, day(11))] });
+        return json({ items: [] });
+      },
+    },
+  );
+  const seen = result.nodes.map((node) => node.address);
+  assert.ok(seen.includes(early));
+  assert.equal(seen.includes(late), false);
+  assert.equal(seen.includes(before), false);
+});
+
+test("a THORChain deposit is followed to the Bitcoin address in its memo", async () => {
+  const seed = randomAddress();
+  const router = "0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146";
+  const bitcoin = "bc1qcpylyx6w4mqfks9ehun7mwqmq3ndgf8nd2mkpj";
+  const deposit = (n: number) => {
+    const item = native(seed, router, 2000, n, "2025-03-03T12:00:00.000Z", true);
+    const memo = Buffer.from(`=:b:${bitcoin}:0/1/0:dx:30`).toString("hex");
+    return { ...item, to: { ...item.to, name: "THORChain_Router" }, raw_input: `0x44bc937b${memo}` };
+  };
+  const result = await trace(
+    { address: seed, chains: ["ethereum"], depth: 1 },
+    {
+      apiKey: "test-key",
+      lookup: ({ address }) =>
+        address === router ? { name: "THORChain Router", category: "bridge", source: "https://example.com/thor" } : null,
+      fetchImpl: async (input) =>
+        json({ items: resourceOf(String(input)) === "tx" ? [deposit(111), deposit(112)] : [] }),
+    },
+  );
+  assertGraph(result);
+  const guess = result.edges.find((edge) => edge.kind === "inference");
+  assert.equal(guess?.from, `ethereum:${router}`);
+  assert.equal(guess?.to, `bitcoin:${bitcoin}`);
+  assert.equal(guess?.amount?.value, "2");
+  assert.equal(guess?.evidence.length, 2);
+  const node = result.nodes.find((item) => item.address === bitcoin);
+  assert.equal(node?.label?.category, "exploiter");
+  assert.equal(node?.chain, undefined);
 });

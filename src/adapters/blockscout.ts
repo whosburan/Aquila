@@ -1,7 +1,7 @@
 import type { NormalizedTransfer, NormalizedTx, ToolInput } from "@/contracts/tools";
 import { CHAIN_IDS, type Chain } from "@/contracts/types";
 import { fetchCached } from "@/db/cache";
-import { budgetLeft, noteNetwork, type AdapterDeps } from "@/adapters/deps";
+import { budgetLeft, noteNetwork, pause, spacedFetch, type AdapterDeps } from "@/adapters/deps";
 
 const PAGE_SIZE = 50;
 const MAX_PAGES = 3;
@@ -12,12 +12,20 @@ export interface ParsedTransfer extends NormalizedTx {
   to: string;
   fromIsContract: boolean;
   toIsContract: boolean;
+  /** The Bitcoin address a THORChain or MAYAChain deposit names in its swap memo. */
+  bitcoinDestination?: string;
 }
+
+/** "chain": our key can't read this chain. "wallet": this one list failed, others may work. */
+type Failure = "chain" | "wallet" | null;
 
 interface PageResult {
   items: unknown[];
-  failed: boolean;
+  failed: Failure;
 }
+
+const REFUSED = new Set([401, 402, 403]);
+const RETRY_AFTER_MS = 900;
 
 const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
@@ -50,38 +58,47 @@ function authHeaders(deps?: AdapterDeps): HeadersInit {
   return headers;
 }
 
+async function fetchPage(url: string, deps?: AdapterDeps) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const result = await fetchCached(url, { headers: authHeaders(deps) }, {
+        fetchImpl: deps?.fetchImpl ?? spacedFetch,
+        now: deps?.now,
+        // Count the call before it starts, because many run at once.
+        allowNetwork: () => {
+          if (!budgetLeft(deps)) return false;
+          noteNetwork(deps);
+          return true;
+        },
+      });
+      const retry = result.status === 429 || result.status >= 500;
+      if (!retry || attempt === 1) return result;
+    } catch {
+      if (attempt === 1) return null;
+    }
+    // Tests pass their own fetch and should not wait.
+    if (!deps?.fetchImpl) await pause(RETRY_AFTER_MS);
+  }
+}
+
 async function collectItems(
   input: ToolInput,
   resource: BlockscoutResource,
   deps?: AdapterDeps,
+  maxPages = MAX_PAGES,
 ): Promise<PageResult> {
-  if (deps?.deadChains?.has(input.chain)) return { items: [], failed: false };
+  if (deps?.deadChains?.has(input.chain)) return { items: [], failed: null };
 
-  const limit = Math.min(input.limit ?? PAGE_SIZE * MAX_PAGES, PAGE_SIZE * MAX_PAGES);
+  const limit = Math.min(input.limit ?? PAGE_SIZE * maxPages, PAGE_SIZE * maxPages);
   const items: unknown[] = [];
   let page: Record<string, unknown> | null = null;
-  let failed = false;
 
-  for (let index = 0; index < MAX_PAGES && items.length < limit; index += 1) {
-    const url = blockscoutListUrl(input.chain, input.address, resource, page);
-    let result;
-    try {
-      result = await fetchCached(url, { headers: authHeaders(deps) }, {
-        fetchImpl: deps?.fetchImpl,
-        now: deps?.now,
-        allowNetwork: () => budgetLeft(deps),
-      });
-    } catch {
-      noteNetwork(deps);
-      failed = index === 0;
-      break;
-    }
-
-    if (result.blocked) break;
-    if (result.network) noteNetwork(deps);
-    if (result.status !== 200) {
-      failed = index === 0 && items.length === 0;
-      break;
+  for (let index = 0; index < maxPages && items.length < limit; index += 1) {
+    const result = await fetchPage(blockscoutListUrl(input.chain, input.address, resource, page), deps);
+    if (result?.blocked) break;
+    if (!result || result.status !== 200) {
+      if (index > 0 || result?.status === 404) break;
+      return { items, failed: result && REFUSED.has(result.status) ? "chain" : "wallet" };
     }
 
     let json: unknown;
@@ -100,7 +117,7 @@ async function collectItems(
     page = next;
   }
 
-  return { items: items.slice(0, limit), failed };
+  return { items: items.slice(0, limit), failed: null };
 }
 
 export async function getTransactions(input: ToolInput, deps?: AdapterDeps): Promise<NormalizedTx[]> {
@@ -121,29 +138,69 @@ export async function getInternalTxs(input: ToolInput, deps?: AdapterDeps): Prom
   return keep(items.map((item) => parseInternal(item, input.chain)));
 }
 
-/** All three lists for one address. A non-200 transactions response marks the chain dead. */
+/**
+ * All three lists for one address. The first read of a chain goes alone, so a chain our key can't
+ * read costs one call. After that the lists load together.
+ */
 export async function loadAddressActivity(
   chain: Chain,
   address: string,
   deps?: AdapterDeps,
-): Promise<ParsedTransfer[]> {
-  if (deps?.deadChains?.has(chain)) return [];
+  options: { first?: boolean; maxPages?: number } = {},
+): Promise<{ rows: ParsedTransfer[]; failed: boolean }> {
+  if (deps?.deadChains?.has(chain)) return { rows: [], failed: false };
   const input: ToolInput = { chain, address };
+  const load = (resource: BlockscoutResource) => collectItems(input, resource, deps, options.maxPages);
 
-  const transactions = await collectItems(input, "transactions", deps);
-  if (transactions.failed) {
-    deps?.deadChains?.add(chain);
-    return [];
+  if (options.first) {
+    // One page is enough to know. It is cached, so the full read below doesn't repeat it.
+    const { failed } = await collectItems(input, "transactions", deps, 1);
+    if (failed === "chain") deps?.deadChains?.add(chain);
+    if (failed) return { rows: [], failed: true };
   }
-
-  const tokens = await collectItems(input, "token-transfers", deps);
-  const internals = await collectItems(input, "internal-transactions", deps);
-
-  return dedupe([
-    ...keep(transactions.items.map((item) => parseTransaction(item, chain))),
-    ...keep(tokens.items.map((item) => parseTokenTransfer(item, chain))),
-    ...keep(internals.items.map((item) => parseInternal(item, chain))),
+  const [transactions, tokens, internals] = await Promise.all([
+    load("transactions"),
+    load("token-transfers"),
+    load("internal-transactions"),
   ]);
+  if (transactions.failed === "chain") deps?.deadChains?.add(chain);
+
+  const natives = keep(transactions.items.map((item) => parseTransaction(item, chain)));
+  return {
+    rows: dedupe([
+      ...natives,
+      ...keep(tokens.items.map((item) => parseTokenTransfer(item, chain))),
+      ...priceInternals(keep(internals.items.map((item) => parseInternal(item, chain))), transactions.items),
+    ]),
+    failed: transactions.failed !== null && tokens.failed !== null && internals.failed !== null,
+  };
+}
+
+/** Blockscout sends no ETH price with internal transfers, so use the price of the nearest transaction. */
+function priceInternals(rows: ParsedTransfer[], transactions: unknown[]): ParsedTransfer[] {
+  const prices = transactions.flatMap((item) => {
+    if (!isRecord(item)) return [];
+    const at = Date.parse(String(item.timestamp));
+    const rate = Number(item.historic_exchange_rate ?? item.exchange_rate);
+    return Number.isFinite(at) && rate > 0 ? [{ at, rate }] : [];
+  });
+  if (prices.length === 0) return rows;
+  return rows.map((row) => {
+    if (row.usd != null) return row;
+    const at = Date.parse(row.time);
+    const near = prices.reduce((best, p) => (Math.abs(p.at - at) < Math.abs(best.at - at) ? p : best));
+    return { ...row, usd: usdOf(Number(row.value), near.rate) };
+  });
+}
+
+const SWAP_MEMO = /(?:=|\bs|swap):(?:b|btc[.~/]btc):(bc1[a-z0-9]{20,80}|[13][1-9A-HJ-NP-Za-km-z]{25,34})/i;
+
+/** A swap router deposit carries a plain-text memo that says where the Bitcoin should be sent. */
+export function bitcoinDestination(item: Record<string, unknown>): string | undefined {
+  const to = isRecord(item.to) ? String(item.to.name ?? "") : "";
+  const input = typeof item.raw_input === "string" ? item.raw_input : "";
+  if (!/^(?:THORChain|MAYAChain)_Router/i.test(to) || !/^0x[0-9a-f]+$/i.test(input)) return undefined;
+  return Buffer.from(input.slice(2), "hex").toString("latin1").match(SWAP_MEMO)?.[1];
 }
 
 function dedupe(rows: ParsedTransfer[]): ParsedTransfer[] {
@@ -168,6 +225,7 @@ export function parseTransaction(item: unknown, chain: Chain): ParsedTransfer | 
   const value = formatUnits(rawString(item.value), 18);
   if (!hash || !from || !to || !time || !value) return null;
   const valueNum = Number(value);
+  const destination = bitcoinDestination(item);
   return {
     hash,
     from: from.hash,
@@ -176,9 +234,11 @@ export function parseTransaction(item: unknown, chain: Chain): ParsedTransfer | 
     chain,
     value,
     token: "ETH",
-    usd: usdOf(valueNum, item.exchange_rate),
+    // The price on the day of the transfer, not today's.
+    usd: usdOf(valueNum, item.historic_exchange_rate ?? item.exchange_rate),
     fromIsContract: from.isContract,
     toIsContract: to.isContract,
+    ...(destination ? { bitcoinDestination: destination } : {}),
   };
 }
 

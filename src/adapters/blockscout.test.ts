@@ -4,6 +4,7 @@ import test from "node:test";
 import internalTx from "@/adapters/fixtures/internal-transaction.json";
 import tokenTransfer from "@/adapters/fixtures/token-transfer.json";
 import transaction from "@/adapters/fixtures/transaction.json";
+import type { Chain } from "@/contracts/types";
 import {
   blockscoutListUrl,
   getInternalTxs,
@@ -119,14 +120,19 @@ test("a non-200 transactions response skips the rest of that chain", async () =>
     return json({ items: [tokenTransfer] });
   };
 
-  const rows = await loadAddressActivity("base", address, { fetchImpl, apiKey: "test-key" });
+  const deps = { fetchImpl, apiKey: "test-key", deadChains: new Set<Chain>() };
+  const { rows } = await loadAddressActivity("base", address, deps, { first: true });
   assert.deepEqual(rows, []);
   assert.equal(urls.length, 1);
   assert.equal(urls[0]?.includes("/8453/"), true);
 
-  const again = await loadAddressActivity("base", address, { fetchImpl, apiKey: "test-key" });
-  assert.deepEqual(again, []);
+  const again = await loadAddressActivity("base", address, deps, { first: true });
+  assert.deepEqual(again.rows, []);
   assert.equal(urls.length, 1);
+
+  // The refusal is not cached, so a new key works straight away.
+  await loadAddressActivity("base", address, { fetchImpl, apiKey: "new-key" }, { first: true });
+  assert.equal(urls.length, 2);
 });
 
 test("token and internal lists use their own paths", async () => {

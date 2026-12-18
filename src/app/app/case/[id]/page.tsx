@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import AppShell from "@/board/AppShell";
-import CaseView from "@/board/CaseView";
+import InvestigatePage from "@/investigate/InvestigatePage";
 
-type CasePageProps = {
-  params: Promise<{ id: string }>;
-};
+export const metadata: Metadata = { title: "Aquila – Case" };
 
-export async function generateMetadata({ params }: CasePageProps): Promise<Metadata> {
+export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return { title: `Aquila – Case ${id}` };
-}
-
-export default async function CasePage({ params }: CasePageProps) {
-  const { id } = await params;
-  return (
-    <AppShell caseId={id} demo={id === "mock" || id === "demo"}>
-      <CaseView id={id} />
-    </AppShell>
-  );
+  return <InvestigatePage key={id} id={id} />;
 }

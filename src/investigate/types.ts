@@ -1,6 +1,6 @@
 export type Risk = "high" | "medium" | "low" | "subject" | "unknown";
 
-export type Chain = "ethereum" | "arbitrum" | "base";
+export type Chain = "ethereum" | "arbitrum" | "base" | "bitcoin";
 
 export interface Source {
   label: string;
@@ -43,8 +43,14 @@ export interface Flow {
   time: string;
   hash: string;
   kind: "transfer" | "bridge" | "likely-same-owner";
+  /** On the largest trail from the traced wallet to where its money leaves the board. */
   suspicious: boolean;
   confidence?: number;
+  /** Every transaction behind the line, largest first. */
+  receipts?: { hash: string; date?: string; quote?: string }[];
+  status?: "proposed" | "confirmed" | "rejected" | "downgraded";
+  /** A public record that backs a cross-chain guess. */
+  proof?: { url: string; text: string };
 }
 
 export interface Post {
@@ -57,6 +63,7 @@ export interface Post {
   mentions: string[];
   stance: "flagging" | "promoting" | "neutral";
   reach: number;
+  status?: "proposed" | "confirmed" | "rejected" | "downgraded";
 }
 
 export interface NetworkHit {
@@ -72,7 +79,9 @@ export interface NetworkHit {
   snippet: string;
   source: Source;
   relatesTo: string[];
+  /** 1 when code found the quote in the source, 0.5 when the source could not be opened. */
   confidence: number;
+  status?: "proposed" | "confirmed" | "rejected" | "downgraded";
   group: "news" | "registry" | "code" | "domains" | "forums" | "sanctions";
 }
 

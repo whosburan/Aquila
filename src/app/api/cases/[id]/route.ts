@@ -1,6 +1,6 @@
 import { caseSchema } from "@/contracts/schemas";
 import mock from "@/contracts/mock-case.json";
-import { getCase } from "@/db/cases";
+import { getCase, listEvents } from "@/db/cases";
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -10,11 +10,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  if (id === "mock") return NextResponse.json(mock);
+  if (id === "mock") return NextResponse.json({ ...mock, finished: true });
   if (id === "demo") return demoCase();
   const current = getCase(id);
   if (!current) return NextResponse.json({ error: "Case not found" }, { status: 404 });
-  return NextResponse.json(current);
+  // Later confirms and rejects live in the case itself, so a finished case is read, not replayed.
+  const finished = listEvents(id).some(({ event }) => event === "case.done" || event === "case.error");
+  return NextResponse.json({ ...current, finished });
 }
 
 function demoCase() {
@@ -30,5 +32,5 @@ function demoCase() {
   }
   const parsed = caseSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Demo case is invalid" }, { status: 500 });
-  return NextResponse.json(parsed.data);
+  return NextResponse.json({ ...parsed.data, finished: true });
 }

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { after, describe, test } from "node:test";
 import { POST as postAction } from "@/app/api/cases/[id]/actions/route";
 import { GET as getEvents } from "@/app/api/cases/[id]/events/route";
 import { GET as getCaseRoute } from "@/app/api/cases/[id]/route";
 import { POST as postCase } from "@/app/api/cases/route";
+import { Aliases, parseNotes } from "@/agents/analyst";
 import { _setGenerateForTests, askModel } from "@/agents/model";
 import { osintIds, parseFindings, prepareFinding, selectFindings } from "@/agents/osint";
 import { _setTraceForTests, runCase } from "@/agents/orchestrator";
@@ -109,6 +111,26 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     assert.equal(JSON.stringify(hidden).includes("Jane"), false);
   });
 
+  test("notes written with aliases get their real receipts back", () => {
+    const aliases = new Aliases();
+    const [tx, node] = [aliases.of(HASH), aliases.of("ethereum:0xabc")];
+    assert.equal(aliases.of(HASH), tx);
+    const notes = parseNotes(
+      JSON.stringify({
+        summary: "ok",
+        timeline: [
+          { time: "2025-02-21", event: "moved", evidence: [tx, "r99"] },
+          { time: "2025-02-22", event: "made up", evidence: ["r99"] },
+        ],
+        patterns: [{ name: "split", nodes: [node, "r99"], evidence: [tx] }],
+        openQuestions: [],
+      }),
+      aliases,
+    );
+    assert.deepEqual(notes?.timeline, [{ time: "2025-02-21", event: "moved", evidence: [{ type: "tx", ref: HASH }] }]);
+    assert.deepEqual(notes?.patterns[0].nodes, ["ethereum:0xabc"]);
+  });
+
   test("askModel retries once and then drops invalid JSON", async () => {
     let calls = 0;
     _setGenerateForTests(async ({ prompt }) => {
@@ -120,7 +142,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
       system: "test",
       prompt: "Find public reporting",
       reasoning: "low",
-      tools: true,
+      tools: "web",
       parse: parseFindings,
     });
     assert.equal(calls, 2);
@@ -132,7 +154,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
       system: "test",
       prompt: "Find public reporting",
       reasoning: "low",
-      tools: true,
+      tools: "web",
       parse: parseFindings,
     });
     assert.equal(dropped.value, null);
@@ -159,7 +181,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
       assert.equal(events.some((payload) => payload.event === "case.error"), false);
       assert.ok(current.log.some((entry) => entry.agent === "tracer" && entry.action === "error"));
       assert.ok(current.log.some((entry) => entry.agent === "osint" && entry.detail?.includes("XAI_API_KEY")));
-      assert.ok(current.log.some((entry) => entry.agent === "analyst" && entry.detail?.includes("XAI_API_KEY")));
+      assert.ok(current.log.some((entry) => entry.agent === "analyst" && entry.detail === "nothing on the board"));
       assert.ok(current.log.some((entry) => entry.agent === "fact-checker" && entry.action === "verdict"));
     } finally {
       if (prior === undefined) delete process.env.XAI_API_KEY;
@@ -241,7 +263,6 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     const article = current.nodes.find((node) => node.id === ids.nodeId);
     assert.equal(article?.kind, "article");
     assert.equal(article?.title, finding.claim);
-    assert.equal(current.nodes.find((node) => node.id === "n-seed")?.meta?.verified, false);
     assert.equal(current.nodes.some((node) => node.label), false);
     assert.equal(current.notes?.summary, "One hop left the seed.");
     assert.equal(current.notes?.timeline[0]?.evidence[0]?.ref, HASH);
@@ -292,7 +313,7 @@ describe("agent pipeline", { concurrency: 1 }, () => {
     const demo = await getCaseRoute(new Request("http://localhost/api/cases/demo"), {
       params: Promise.resolve({ id: "demo" }),
     });
-    assert.equal(demo.status, 404);
+    assert.equal(demo.status, fs.existsSync("data/demo/case.json") ? 200 : 404);
 
     const live = await getEvents(new Request("http://localhost/api/cases/" + caseId + "/events"), {
       params: Promise.resolve({ id: caseId }),

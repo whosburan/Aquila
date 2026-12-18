@@ -33,7 +33,8 @@ export async function labelNodes(
       // A missing label table is normal. The address stays unlabeled.
     }
 
-    if (budget.apiCalls >= LIMITS.maxApiCalls) {
+    // Etherscan only adds a contract's name, so don't ask about wallets or addresses we can already name.
+    if (updated.label || updated.kind !== "contract" || budget.apiCalls >= LIMITS.maxApiCalls) {
       next.push(updated);
       continue;
     }
@@ -46,7 +47,6 @@ export async function labelNodes(
           ...updated,
           title: source.name.trim(),
           meta,
-          kind: updated.kind === "wallet" ? "contract" : updated.kind,
           addedBy: "labeler",
         };
       } else {

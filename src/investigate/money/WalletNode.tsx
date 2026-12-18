@@ -23,7 +23,7 @@ function eyebrow(wallet: Wallet, subject: boolean): { text: string; risk: string
   if (wallet.risk === "high") {
     if (/high risk/i.test(label)) return { text: label, risk: null, tone: "risk" };
     const text = /\bmixer\b/i.test(hay) ? "Mixer" : label;
-    return { text, risk: "high risk", tone: "risk" };
+    return { text: subject ? "Traced wallet" : text, risk: null, tone: "risk" };
   }
   if (subject) return { text: label, risk: null, tone: "ink" };
   return { text: label, risk: null, tone: "muted" };
@@ -34,7 +34,8 @@ function statusTags(wallet: Wallet): string[] {
   const hay = `${wallet.label} ${tags.join(" ")}`.toLowerCase();
   const pills: string[] = [];
   if (/\bfresh\b/.test(hay)) pills.push("Fresh");
-  if (/exchange|cash-out|cash out|cashout|\bcex\b/.test(hay)) pills.push("Cash-out");
+  // Money arriving at an exchange may have been cashed out. Money leaving one was not.
+  if (wallet.hops > 0 && /exchange|\bcex\b/.test(hay)) pills.push("Cash-out");
   return pills;
 }
 
@@ -69,7 +70,7 @@ function WalletNodeComponent({ data }: NodeProps<WalletFlowNode>): JSX.Element {
   const accessible = [
     `Select ${eye.text}${eye.risk ? `, ${eye.risk}` : ""}`,
     wallet.address,
-    wallet.balance ? `balance ${wallet.balance}` : "",
+    `received ${wallet.received}, sent ${wallet.sent}`,
     tags.length > 0 ? tags.join(", ") : "",
   ]
     .filter(Boolean)
@@ -121,11 +122,9 @@ function WalletNodeComponent({ data }: NodeProps<WalletFlowNode>): JSX.Element {
         <div className="aq-addr mt-1 min-w-0">
           <MonoAddr address={wallet.address} />
         </div>
-        {wallet.balance ? (
-          <div className="mt-1 truncate font-mono text-[12px] leading-4 text-[var(--text-2)] tabular-nums">
-            {wallet.balance}
-          </div>
-        ) : null}
+        <div className="mt-1 truncate font-mono text-[12px] leading-4 text-[var(--text-2)] tabular-nums">
+          {wallet.hops < 0 || wallet.received === "None seen" ? `sent ${wallet.sent}` : `got ${wallet.received}`}
+        </div>
       </div>
     </div>
   );

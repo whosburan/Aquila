@@ -1,11 +1,11 @@
 import { isXUrl } from "@/agents/text";
 import type { SourceType } from "@/contracts/types";
-import { hasQuote } from "@/labels/source-text";
+import { addressesIn, hasQuote } from "@/labels/source-text";
 import { confirmWebPage, type WebPage } from "@/labels/web-page";
 import { confirmXPost, type XPost } from "@/labels/x-post";
 
 export type SourceCheck =
-  | { status: "ok"; url: string; sourceType?: SourceType; date?: string }
+  | { status: "ok"; url: string; sourceType?: SourceType; date?: string; addresses?: string[] }
   | { status: "downgrade" }
   | { status: "drop"; reason: string };
 
@@ -25,15 +25,17 @@ export function decideSource(
   if (result === "missing") return { status: "drop", reason: "source missing" };
   if (result === "unchecked") return { status: "downgrade" };
   if (quote && !hasQuote(result, quote)) return { status: "drop", reason: "quote not in source" };
+  const addresses = addressesIn(result.text);
   if ("handle" in result) {
     return {
       status: "ok",
       url: result.url,
+      ...(addresses.length ? { addresses } : {}),
       sourceType: result.sourceType,
       ...(result.date ? { date: result.date } : {}),
     };
   }
-  return { status: "ok", url: result.url };
+  return { status: "ok", url: result.url, ...(addresses.length ? { addresses } : {}) };
 }
 
 export async function checkSource(url: string, quote?: string): Promise<SourceCheck> {

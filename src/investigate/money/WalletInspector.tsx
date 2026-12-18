@@ -3,6 +3,7 @@
 import type { JSX } from "react";
 import type { Chain, Flow, Investigation, Wallet } from "@/investigate/types";
 import { useSelection } from "@/investigate/selection";
+import { ReviewButtons } from "@/investigate/review";
 import { EmptyState, MonoAddr, RiskTag, SourceLink, shortAddr } from "@/investigate/ui";
 
 const sans = "font-[family-name:var(--font-geist-sans)]";
@@ -13,12 +14,14 @@ const CHAIN_NAME: Record<Chain, string> = {
   ethereum: "Ethereum",
   arbitrum: "Arbitrum",
   base: "Base",
+  bitcoin: "Bitcoin",
 };
 
 const EXPLORER: Record<Chain, string> = {
   ethereum: "https://etherscan.io",
   arbitrum: "https://arbiscan.io",
   base: "https://basescan.org",
+  bitcoin: "https://mempool.space",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -69,7 +72,7 @@ function subjectWallet(inv: Investigation): Wallet | undefined {
 }
 
 function kindLabel(kind: Flow["kind"]): string {
-  if (kind === "bridge") return "Bridge";
+  if (kind === "bridge") return "Cross-chain swap";
   if (kind === "likely-same-owner") return "Same owner, likely";
   return "Transfer";
 }
@@ -113,7 +116,7 @@ function Fact({ label, value }: { label: string; value: string }): JSX.Element {
 function SuspiciousTag(): JSX.Element {
   return (
     <span className="inline-flex items-center rounded-[var(--r-control)] border border-[rgba(179,38,30,0.25)] bg-[var(--risk-bg)] px-2 py-0.5 text-[12px] font-medium leading-4 text-[var(--risk)]">
-      Suspicious
+      Main trail
     </span>
   );
 }
@@ -136,9 +139,8 @@ function WalletBody({ wallet }: { wallet: Wallet }): JSX.Element {
       <dl className="mt-[14px] grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[var(--line)] pt-[14px]">
         <Fact label="Received" value={wallet.received} />
         <Fact label="Sent" value={wallet.sent} />
-        <Fact label="Balance" value={wallet.balance} />
-        <Fact label="Hops from subject" value={String(wallet.hops)} />
-        <Fact label="First seen" value={formatStamp(wallet.firstSeen, false)} />
+        <Fact label="Position" value={wallet.hops === 0 ? "Traced wallet" : wallet.hops < 0 ? `${-wallet.hops} before` : `${wallet.hops} after`} />
+        <Fact label="First transfer here" value={formatStamp(wallet.firstSeen, false)} />
         <Fact label="Chain" value={CHAIN_NAME[wallet.chain]} />
       </dl>
       {tags.length > 0 ? (
@@ -214,27 +216,34 @@ function FlowBody({ inv, flow }: { inv: Investigation; flow: Flow }): JSX.Elemen
       <dl className="mt-[14px] grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[var(--line)] pt-[14px]">
         <Fact label="Amount" value={amountText(flow)} />
         <Fact label="USD" value={formatUsd(flow.usd)} />
-        <Fact label="Time" value={formatStamp(flow.time, true)} />
+        <Fact label="First transfer" value={formatStamp(flow.time, true)} />
         <Fact label="Kind" value={kindLabel(flow.kind)} />
-        <Fact label="Confidence" value={confidenceLabel(flow.confidence)} />
+        <Fact label="Certainty" value={flow.kind === "transfer" ? "Onchain fact" : `Guess, ${confidenceLabel(flow.confidence)} sure`} />
         <Fact label="Chain" value={chainPair(from, to)} />
       </dl>
       <div className="mt-[14px] flex flex-col gap-1 border-t border-[var(--line)] pt-[14px]">
-        <p className={`${mono} text-[11px] font-medium tracking-[0.06em] text-[var(--muted)] uppercase`}>Transaction</p>
-        {flow.hash ? (
-          <a
-            href={`${EXPLORER[chain]}/tx/${flow.hash}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Transaction ${flow.hash} on the block explorer`}
-            className={`${mono} text-[13px] font-medium text-[var(--accent)] underline-offset-2 transition-colors duration-150 ease-[ease] hover:underline motion-reduce:transition-none`}
-          >
-            {shortAddr(flow.hash)}
-          </a>
-        ) : (
-          <span className="text-[13px] text-[var(--muted)]">—</span>
-        )}
+        <p className={`${mono} text-[11px] font-medium tracking-[0.06em] text-[var(--muted)] uppercase`}>{(flow.receipts?.length ?? 1) > 1 ? `Receipts · ${flow.receipts!.length} transactions` : "Receipt"}</p>
+        {flow.receipts?.[0]?.quote ? <p className="rc-quote">{flow.receipts[0].quote}</p> : null}
+        {flow.proof ? (
+          <p className="rc-quote">
+            {flow.proof.text}.{" "}
+            <a className="underline" href={flow.proof.url} target="_blank" rel="noopener noreferrer">
+              See the record
+            </a>
+          </p>
+        ) : null}
+        <ul className="rc">
+          {(flow.receipts ?? []).map((receipt) => (
+            <li key={receipt.hash}>
+              <a href={`${EXPLORER[chain]}/tx/${receipt.hash}`} target="_blank" rel="noopener noreferrer">
+                {shortAddr(receipt.hash, 6)}
+              </a>
+              <time dateTime={receipt.date}>{receipt.date}</time>
+            </li>
+          ))}
+        </ul>
       </div>
+      <ReviewButtons id={flow.id} status={flow.status} />
     </>
   );
 }

@@ -258,7 +258,7 @@ body {
   margin: 0;
   color: #e8e9eb;
   font-family: var(--font-serif), "Instrument Serif", Georgia, serif;
-  font-size: clamp(64px, 9vw, 140px);
+  font-size: clamp(56px, min(9vw, 14vh), 140px);
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.01em;
@@ -285,7 +285,7 @@ body {
 
 .aq-eagle-slot {
   flex: none;
-  width: min(440px, 34vw);
+  width: min(440px, 34vw, 46vh);
 }
 
 .aq-eagle {
@@ -371,7 +371,7 @@ body {
 }
 
 .aq-label-wallets {
-  top: 40%;
+  top: 24%;
   left: 8%;
 }
 
@@ -980,3 +980,46 @@ body {
     transform: none;
   }
 }
+
+/* Start a trace: shared by the landing page, the top bar and the new trace page. */
+.tb { position: relative; width: 100%; }
+.tb-form { display: flex; gap: 8px; }
+.tb-form input, .tb-dialog input {
+  min-width: 0; flex: 1; height: 36px; padding: 0 12px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff;
+  color: #0a0a0a; font-family: var(--font-geist-mono), monospace; font-size: 13px;
+}
+.tb-form input::placeholder { color: #666; }
+.tb-form input:focus-visible, .tb-dialog input:focus-visible { border-color: #5b6068; box-shadow: 0 0 0 3px rgba(91, 96, 104, 0.18); outline: none; }
+.tb-form button, .tb-dialog button {
+  height: 36px; padding: 0 14px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #0a0a0a;
+  font-family: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tb-form button:hover, .tb-dialog button:hover { border-color: #5b6068; }
+.tb button:disabled { opacity: 0.55; cursor: default; }
+.tb-message { margin: 8px 0 0; color: #b3261e; font-size: 13px; line-height: 1.45; }
+.tb-bar .tb-message {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; margin: 0; padding: 8px 12px; border: 1px solid #eaeaea;
+  border-radius: 6px; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+.tb-hero .tb-message { color: #f2b8b5; }
+.tb-page-body { max-width: 640px; padding-top: 8vh; margin: 0 auto; }
+.tb-page-body h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+.tb-page-body > p { margin: 0 0 24px; color: #4d4d4d; font-size: 15px; line-height: 1.6; }
+.tb-page input { height: 46px; font-size: 14px; }
+.tb-page .tb-form button { height: 46px; padding: 0 22px; border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
+.tb-dialog { width: min(400px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; color: #0a0a0a; text-align: left; }
+.tb-dialog::backdrop { background: rgba(10, 10, 10, 0.45); }
+.tb-dialog h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.tb-dialog p { margin: 0 0 16px; color: #4d4d4d; font-size: 14px; line-height: 1.5; }
+.tb-dialog .tb-refused { color: #b3261e; }
+.tb-dialog label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 500; }
+.tb-dialog input { display: block; width: 100%; height: 40px; margin: 0 0 14px; font-family: inherit; font-size: 14px; }
+.tb-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.tb-dialog .tb-primary { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
+
+.aq-hero .aq-trace { max-width: 520px; margin: 0; padding: 0; }
+.aq-hero .aq-trace input { border-color: #3a3d42; background: #17191c; color: #e8e9eb; }
+.aq-hero .aq-trace input::placeholder { color: #a3a7ad; }
+.aq-hero .aq-trace button { background: #e8e9eb; color: #0a0a0a; }
+.aq-hero .aq-trace button:hover { background: #fff; }
+.aq-hero .aq-pitch { max-width: 540px; }

@@ -6,7 +6,6 @@ import { EmptyState, Panel, SourceLink } from "@/investigate/ui";
 import {
   GROUP_LABEL,
   NET_GROUPS,
-  confidencePct,
   emptyNetworkCopy,
   formatDate,
   hostFromUrl,
@@ -97,8 +96,8 @@ function GroupList({
                       </>
                     ) : null}
                     <span aria-hidden="true">·</span>
-                    <span className="aq-mono">{confidencePct(hit.confidence)}%</span>
-                    {sanctions ? <span className="aq-sanctions">Sanctions</span> : null}
+                    <span>{hit.confidence >= 1 ? "confirmed" : "not confirmed"}</span>
+                    {sanctions ? <span className="aq-sanctions">Address list</span> : null}
                   </span>
                   <span className="aq-hit-snippet">{snippet}</span>
                 </button>

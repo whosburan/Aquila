@@ -37,7 +37,7 @@ const CHAINS: Array<{ id: ChainFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "ethereum", label: "ETH" },
   { id: "arbitrum", label: "ARB" },
-  { id: "base", label: "BASE" },
+  { id: "bitcoin", label: "BTC" },
 ];
 
 const MIN_AMOUNTS = [
@@ -63,11 +63,15 @@ function markerColor(flow: Flow, selected: boolean): string {
   return "#8A8F96";
 }
 
+/** Lines shown before "Show all": enough to read the case, few enough to read the cards. */
+const TOP_FLOWS = 9;
+
 function visibleGraph(
   inv: Investigation,
   chain: ChainFilter,
   onlySuspicious: boolean,
   minUsd: number,
+  everything: boolean,
 ): { wallets: Wallet[]; flows: Flow[] } {
   const allWallets = inv.wallets ?? [];
   const chainWallets = chain === "all" ? allWallets : allWallets.filter((wallet) => wallet.chain === chain);
@@ -76,8 +80,14 @@ function visibleGraph(
     (flow) => ids.has(flow.from) && ids.has(flow.to) && (Number.isFinite(flow.usd) ? flow.usd : 0) >= minUsd,
   );
   if (onlySuspicious) flows = flows.filter((flow) => flow.suspicious);
-
-  if (!onlySuspicious && minUsd <= 0) return { wallets: chainWallets, flows };
+  else if (!everything && flows.length > TOP_FLOWS + 3) {
+    const largest = new Set([...flows].sort((a, b) => b.usd - a.usd).slice(0, TOP_FLOWS).map((flow) => flow.id));
+    // Keep the way from the traced wallet to each large flow, so nothing floats on its own.
+    const parents = new Set(flows.filter((flow) => largest.has(flow.id)).map((flow) => flow.from));
+    flows = flows.filter(
+      (flow) => flow.suspicious || largest.has(flow.id) || (flow.from === inv.subjectWalletId && parents.has(flow.to)),
+    );
+  } else if (minUsd <= 0) return { wallets: chainWallets, flows };
 
   const touched = new Set<string>();
   for (const flow of flows) {
@@ -157,7 +167,7 @@ function BoardChrome({ layout }: { layout: MoneyLayout }): JSX.Element {
           style={{ transform: `translate(${hop.x + NODE_WIDTH / 2}px, 12px) translate(-50%, 0)` }}
         >
           <span className="font-mono text-[11px] leading-none tracking-[0.04em] text-[var(--muted)]">
-            Hop {hop.hop}
+            {hop.hop === 0 ? "Traced wallet" : hop.hop < 0 ? `${-hop.hop} before` : `${hop.hop} after`}
           </span>
         </div>
       ))}
@@ -188,19 +198,15 @@ function Legend(): JSX.Element {
       <div className="pointer-events-none flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[6px] border border-[color:var(--line)] bg-white px-2.5 py-1.5 text-[12px] leading-4 text-[var(--text-2)]">
       <span className="inline-flex items-center gap-1.5">
         <Swatch color="#B3261E" />
-        Suspicious
+        Main trail
       </span>
       <span className="inline-flex items-center gap-1.5">
         <Swatch color="#8A8F96" />
         Transfer
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <Swatch color="#8A8F96" dash="4 3" />
-        Same owner, likely
-      </span>
-      <span className="inline-flex items-center gap-1.5">
         <Swatch color="#8A8F96" dash="1 3" />
-        Bridge
+        Cross-chain guess
       </span>
       </div>
     </Panel>
@@ -211,7 +217,7 @@ function FitWatch({ token }: { token: string }): null {
   const { fitView } = useReactFlow();
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      void fitView({ padding: 0.14, duration: 0 });
+      void fitView({ padding: 0.05, duration: 0 });
     });
     return () => cancelAnimationFrame(frame);
   }, [token, fitView]);
@@ -224,11 +230,12 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
   const [chain, setChain] = useState<ChainFilter>("all");
   const [onlySuspicious, setOnlySuspicious] = useState(false);
   const [minUsd, setMinUsd] = useState(0);
+  const [everything, setEverything] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
 
   const filtered = useMemo(
-    () => visibleGraph(inv, chain, onlySuspicious, minUsd),
-    [inv, chain, onlySuspicious, minUsd],
+    () => visibleGraph(inv, chain, onlySuspicious, minUsd, everything),
+    [inv, chain, onlySuspicious, minUsd, everything],
   );
   const layout = useMemo(() => layoutMoney(filtered.wallets, filtered.flows), [filtered]);
   const highlight = useMemo(
@@ -342,7 +349,7 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
     return { nodes: flowNodes, edges: flowEdges };
   }, [filtered, layout, highlight, inv, maxUsd, selectedFlowId]);
 
-  const fitToken = `${inv.id}|${chain}|${onlySuspicious}|${minUsd}|${filtered.wallets.length}|${filtered.flows.length}`;
+  const fitToken = `${inv.id}|${chain}|${onlySuspicious}|${minUsd}|${everything}|${filtered.wallets.length}|${filtered.flows.length}`;
   const empty = filtered.wallets.length === 0;
 
   return (
@@ -418,8 +425,22 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
           }}
           className={`${chip} ${onlySuspicious ? chipOn : chipOff}`}
         >
-          Only suspicious
+          Main trail only
         </button>
+        {inv.flows.length > TOP_FLOWS + 3 ? (
+          <button
+            type="button"
+            aria-pressed={everything}
+            onClick={() => {
+              setEverything((value) => !value);
+              setOnlySuspicious(false);
+              setHoverId(null);
+            }}
+            className={`${chip} ${everything ? chipOn : chipOff}`}
+          >
+            {everything ? "Showing all" : `Show all ${inv.wallets.length} addresses`}
+          </button>
+        ) : null}
         <label className="inline-flex items-center gap-2">
           <span className="sr-only">Minimum amount</span>
           <span aria-hidden="true" className="font-mono text-[11px] font-medium tracking-[0.06em] text-[var(--muted)] uppercase">
@@ -452,7 +473,7 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
 
       {empty ? (
         <div
-          className="flex h-[560px] items-center justify-center rounded-[12px] border border-[color:var(--line)] bg-[var(--surface)] px-6"
+          className="flex h-[clamp(420px,58vh,620px)] items-center justify-center rounded-[12px] border border-[color:var(--line)] bg-[var(--surface)] px-6"
           style={{
             backgroundImage: "radial-gradient(#E1E1E1 1px, transparent 1px)",
             backgroundSize: "20px 20px",
@@ -461,15 +482,15 @@ function MoneyBoard({ inv }: { inv: Investigation }): JSX.Element {
           <EmptyState text="No flows match these filters." />
         </div>
       ) : (
-        <div className="relative h-[560px] overflow-hidden rounded-[12px] border border-[color:var(--line)] bg-[var(--surface)]">
+        <div className="relative h-[clamp(420px,58vh,620px)] overflow-hidden rounded-[12px] border border-[color:var(--line)] bg-[var(--surface)]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             fitView
-            fitViewOptions={{ padding: 0.14, duration: 0 }}
-            minZoom={0.25}
+            fitViewOptions={{ padding: 0.05, duration: 0 }}
+            minZoom={0.12}
             maxZoom={1.5}
             nodesDraggable={false}
             nodesConnectable={false}

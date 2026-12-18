@@ -8,18 +8,32 @@ import { EmptyState, Panel, shortAddr } from "@/investigate/ui";
 const sans = "font-[family-name:var(--font-geist-sans)]";
 const mono = "font-[family-name:var(--font-geist-mono)]";
 
-const CHAINS: Chain[] = ["ethereum", "arbitrum", "base"];
+const CHAINS: Chain[] = ["ethereum", "arbitrum", "base", "bitcoin"];
 const CHAIN_SHORT: Record<Chain, string> = {
   ethereum: "ETH",
   arbitrum: "ARB",
   base: "BASE",
+  bitcoin: "BTC",
 };
 
-const WINDOW_START = Date.parse("2026-12-14T00:00:00Z");
-const WINDOW_END = Date.parse("2026-12-19T00:00:00Z");
-const DAYS = [14, 15, 16, 17, 18] as const;
+const DAY = 86_400_000;
 
-/** Naive timestamps are UTC, so the 14–18 Dec axis does not shift with the browser zone. */
+/** The axis covers the case's own dates, in whole UTC days, with at most 7 marks. */
+function axisOf(flows: Flow[]): { start: number; end: number; marks: number[] } {
+  const times = flows.map((flow) => parseTime(flow.time)).filter((time) => !Number.isNaN(time));
+  if (times.length === 0) return { start: 0, end: DAY, marks: [] };
+  const start = Math.floor(Math.min(...times) / DAY) * DAY;
+  const end = Math.max(start + DAY, Math.ceil((Math.max(...times) + 1) / DAY) * DAY);
+  const step = Math.max(1, Math.ceil((end - start) / DAY / 6)) * DAY;
+  const marks: number[] = [];
+  for (let at = start; at <= end; at += step) marks.push(at);
+  return { start, end, marks };
+}
+
+const dayLabel = (time: number) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(time);
+
+/** Naive timestamps are UTC, so the axis does not shift with the browser zone. */
 function parseTime(value: string): number {
   const trimmed = value.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return Date.parse(`${trimmed}T00:00:00Z`);
@@ -60,10 +74,12 @@ function sourceChain(wallets: Wallet[], flow: Flow): Chain | undefined {
   return findWallet(wallets, flow.from)?.chain ?? findWallet(wallets, flow.to)?.chain;
 }
 
-function timeFraction(value: string): number {
+type Axis = ReturnType<typeof axisOf>;
+
+function timeFraction(value: string, axis: Axis): number {
   const parsed = parseTime(value);
   if (Number.isNaN(parsed)) return 0.5;
-  return Math.min(1, Math.max(0, (parsed - WINDOW_START) / (WINDOW_END - WINDOW_START)));
+  return Math.min(1, Math.max(0, (parsed - axis.start) / (axis.end - axis.start)));
 }
 
 function centerPercent(fraction: number): number {
@@ -76,14 +92,14 @@ function dotSize(usd: number, maxUsd: number): number {
 }
 
 function kindLabel(kind: Flow["kind"]): string {
-  if (kind === "bridge") return "Bridge";
+  if (kind === "bridge") return "Cross-chain swap";
   if (kind === "likely-same-owner") return "Same owner, likely";
   return "Transfer";
 }
 
-function layoutRow(flows: Flow[]): Array<{ flow: Flow; fraction: number; dy: number }> {
+function layoutRow(flows: Flow[], axis: Axis): Array<{ flow: Flow; fraction: number; dy: number }> {
   const ordered = flows
-    .map((flow) => ({ flow, fraction: timeFraction(flow.time) }))
+    .map((flow) => ({ flow, fraction: timeFraction(flow.time, axis) }))
     .sort((a, b) => a.fraction - b.fraction || a.flow.id.localeCompare(b.flow.id));
   let previous = -1;
   let slot = 0;
@@ -101,6 +117,9 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
   const wallets = inv.wallets ?? [];
   const flows = inv.flows ?? [];
   const maxUsd = flows.reduce((max, flow) => Math.max(max, flow.usd), 0);
+  const axis = axisOf(flows);
+  // A lane only for chains this case touches.
+  const chains = CHAINS.filter((chain) => flows.some((flow) => sourceChain(wallets, flow) === chain));
 
   return (
     <Panel title="Timeline" count={flows.length}>
@@ -111,11 +130,12 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
           <div className="min-w-[560px]">
             <div
               role="group"
-              aria-label="Transaction timeline, 14 to 18 December 2026"
-              className="relative h-40"
+              aria-label={`Timeline from ${dayLabel(axis.start)} to ${dayLabel(axis.end)} ${new Date(axis.end).getUTCFullYear()}`}
+              className="relative"
+              style={{ height: 34 + chains.length * 64 }}
             >
               <p className="sr-only">
-                Each dot is one flow. Red dots are suspicious. Dot size follows the USD value. Choose a dot to inspect
+                Each dot is one flow. Red dots are on the main trail. Dot size follows the USD value. Choose a dot to inspect
                 that flow.
               </p>
               <div className="pointer-events-none absolute top-0 right-0 bottom-[22px] left-[52px]">
@@ -125,20 +145,20 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                 >
-                  {CHAINS.map((chain, index) => (
+                  {chains.map((chain, index) => (
                     <line
                       key={chain}
                       x1="0"
                       x2="100"
-                      y1={(index + 0.5) * (100 / 3)}
-                      y2={(index + 0.5) * (100 / 3)}
+                      y1={(index + 0.5) * (100 / chains.length)}
+                      y2={(index + 0.5) * (100 / chains.length)}
                       stroke="var(--line)"
                       strokeWidth="1"
                       vectorEffect="non-scaling-stroke"
                     />
                   ))}
-                  {DAYS.map((day) => {
-                    const x = centerPercent((day - 14) / 5);
+                  {axis.marks.map((day) => {
+                    const x = centerPercent((day - axis.start) / (axis.end - axis.start));
                     return (
                       <line
                         key={day}
@@ -154,9 +174,10 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                   })}
                 </svg>
               </div>
-              <div className="relative grid h-full grid-cols-[52px_minmax(0,1fr)] grid-rows-[1fr_1fr_1fr_22px]">
-                {CHAINS.map((chain) => {
-                  const row = layoutRow(flows.filter((flow) => sourceChain(wallets, flow) === chain));
+              <div className="relative grid h-full grid-cols-[52px_minmax(0,1fr)]"
+                style={{ gridTemplateRows: `repeat(${chains.length}, 1fr) 22px` }}>
+                {chains.map((chain) => {
+                  const row = layoutRow(flows.filter((flow) => sourceChain(wallets, flow) === chain), axis);
                   return (
                     <Fragment key={chain}>
                       <div
@@ -170,10 +191,6 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                           const to = findWallet(wallets, flow.to);
                           const selected = sel?.kind === "flow" && sel.id === flow.id;
                           const size = dotSize(flow.usd, maxUsd);
-                          const outside = (() => {
-                            const parsed = parseTime(flow.time);
-                            return Number.isNaN(parsed) || parsed < WINDOW_START || parsed >= WINDOW_END;
-                          })();
                           const tipBelow = chain === "ethereum";
                           const align =
                             fraction < 0.18 ? "left-0" : fraction > 0.82 ? "right-0" : "left-1/2 -translate-x-1/2";
@@ -185,7 +202,7 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                               type="button"
                               aria-pressed={selected}
                               aria-describedby={`flow-tip-${flow.id}`}
-                              aria-label={`${flow.suspicious ? "Suspicious" : kindLabel(flow.kind)}, ${flow.amount} ${flow.token}, ${formatUsd(flow.usd)}, ${formatStamp(flow.time)}, ${fromText} to ${toText}`}
+                              aria-label={`${flow.suspicious ? "Main trail" : kindLabel(flow.kind)}, ${flow.amount} ${flow.token}, ${formatUsd(flow.usd)}, ${formatStamp(flow.time)}, ${fromText} to ${toText}`}
                               onClick={() => setSel({ kind: "flow", id: flow.id })}
                               className={`group absolute z-[1] cursor-pointer rounded-full bg-transparent hover:z-20 focus-visible:z-20 ${
                                 selected ? "z-[2]" : ""
@@ -223,7 +240,6 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                                 </span>
                                 <span className={`${mono} block text-[11px] text-[var(--muted)]`}>
                                   {formatStamp(flow.time)}
-                                  {outside ? " · outside 14–18 Dec" : ""}
                                 </span>
                                 <span className="block text-[12px] text-[var(--text-2)]">
                                   {fromText} → {toText}
@@ -231,7 +247,7 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                                 <span
                                   className={`block text-[12px] ${flow.suspicious ? "font-medium text-[var(--risk)]" : "text-[var(--text-2)]"}`}
                                 >
-                                  {flow.suspicious ? "Suspicious" : kindLabel(flow.kind)}
+                                  {flow.suspicious ? "Main trail" : kindLabel(flow.kind)}
                                 </span>
                               </span>
                             </button>
@@ -243,13 +259,13 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
                 })}
                 <div />
                 <div className="relative border-t border-[var(--line)]">
-                  {DAYS.map((day) => (
+                  {axis.marks.map((day) => (
                     <span
                       key={day}
                       className={`${mono} absolute top-1 -translate-x-1/2 text-[11px] tracking-[0.04em] text-[var(--muted)]`}
-                      style={{ left: `${centerPercent((day - 14) / 5)}%` }}
+                      style={{ left: `${centerPercent((day - axis.start) / (axis.end - axis.start))}%` }}
                     >
-                      {day} Dec
+                      {dayLabel(day)}
                     </span>
                   ))}
                 </div>
@@ -258,11 +274,11 @@ export function TxTimeline({ inv }: { inv: Investigation }): JSX.Element {
             <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--text-2)]" aria-label="Timeline key">
               <li className="inline-flex items-center gap-2">
                 <span className="inline-block size-2 rounded-full bg-[var(--risk)]" aria-hidden="true" />
-                Suspicious
+                Main trail
               </li>
               <li className="inline-flex items-center gap-2">
                 <span className="inline-block size-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                Not flagged
+                Other transfers
               </li>
               <li className="text-[var(--muted)]">Dot size follows the USD value.</li>
             </ul>

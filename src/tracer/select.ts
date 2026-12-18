@@ -16,11 +16,18 @@ export interface Flow {
   usd?: number;
   fromIsContract: boolean;
   toIsContract: boolean;
+  bitcoinDestination?: string;
 }
+
+/** Which way to follow the money from a wallet. */
+export type Follow = "both" | "out" | "in";
 
 export interface SelectedCounterparty {
   address: string;
+  /** The largest transfer. */
   flow: Flow;
+  /** Every transfer behind the line on the board: one direction, one token, largest first. */
+  flows: Flow[];
   scoreUsd: number | null;
   scoreValue: number;
 }
@@ -59,11 +66,11 @@ function betterAnchor(candidate: Flow, current: Flow): boolean {
 }
 
 /**
- * Both directions. Drop a counterparty under $50 when USD is known.
+ * Both directions unless told otherwise. Drop a counterparty under $50 when USD is known.
  * When USD is missing, drop it under 0.1% of the node's summed token amount.
  * Then keep the top 8.
  */
-export function selectCounterparties(subject: string, flows: Flow[]): SelectedCounterparty[] {
+export function selectCounterparties(subject: string, flows: Flow[], follow: Follow = "both"): SelectedCounterparty[] {
   const subjectLc = subject.toLowerCase();
   const groups = new Map<string, Flow[]>();
 
@@ -71,8 +78,8 @@ export function selectCounterparties(subject: string, flows: Flow[]): SelectedCo
     const from = flow.from.toLowerCase();
     const to = flow.to.toLowerCase();
     let other: string | null = null;
-    if (from === subjectLc && to !== subjectLc) other = to;
-    else if (to === subjectLc && from !== subjectLc) other = from;
+    if (from === subjectLc && to !== subjectLc && follow !== "in") other = to;
+    else if (to === subjectLc && from !== subjectLc && follow !== "out") other = from;
     if (!other) continue;
     const list = groups.get(other);
     if (list) list.push(flow);
@@ -85,7 +92,10 @@ export function selectCounterparties(subject: string, flows: Flow[]): SelectedCo
     const scoreUsd = priced.length > 0 ? priced.reduce((sum, flow) => sum + (flow.usd ?? 0), 0) : null;
     const scoreValue = list.reduce((sum, flow) => sum + flow.valueNum, 0);
     const flow = list.reduce((best, item) => (preferFlow(item, best) ? item : best));
-    rows.push({ address, flow, scoreUsd, scoreValue });
+    const same = list
+      .filter((item) => item.from === flow.from && item.token === flow.token)
+      .sort((a, b) => b.valueNum - a.valueNum);
+    rows.push({ address, flow, flows: same, scoreUsd, scoreValue });
   }
 
   const nodeValue = rows.reduce((sum, row) => sum + row.scoreValue, 0);

@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SSE_EVENTS, type SseEventName, type SsePayload } from "../contracts/events";
 import type { Case } from "../contracts/types";
 import { applyEvent, initialCaseView, viewFromCase, type CaseView } from "./caseState";
 
-export function useCase(id: string): CaseView {
-  const [view, setView] = useState(() => initialCaseView(id));
-  const [trackedId, setTrackedId] = useState(id);
-
-  if (trackedId !== id) {
-    setTrackedId(id);
-    setView(initialCaseView(id));
-  }
+/**
+ * Follow one case. A finished case loads in one go, a running one streams. With `recorded`, a saved
+ * case is played back step by step, the way it was first traced.
+ */
+export function useCase(id: string, recorded = false): { view: CaseView; skip: () => void; replay: () => void } {
+  const [mode, setMode] = useState({ run: 0, skipped: false });
+  const key = `${id}:${mode.run}`;
+  const [state, setState] = useState(() => ({ key, view: initialCaseView(id) }));
+  const { skipped } = mode;
 
   useEffect(() => {
     let alive = true;
@@ -22,33 +23,37 @@ export function useCase(id: string): CaseView {
     const publish = (next: CaseView) => {
       if (!alive) return;
       current = next;
-      // Drop a write from the previous id if that stream resolves after the switch.
-      setView((prev) => (prev.id === id ? next : prev));
+      setState({ key, view: next });
     };
-
     const close = () => {
       source?.close();
       source = null;
     };
 
     void (async () => {
-      try {
-        const res = await fetch(`/api/cases/${encodeURIComponent(id)}`, { cache: "no-store" });
-        if (alive && res.ok) {
-          const body: unknown = await res.json();
-          if (isCase(body)) publish(viewFromCase({ ...body, id }));
-        }
-      } catch {
-        // GET is a head start. A missing route still leaves the event stream.
-      }
+      const response = await fetch(`/api/cases/${encodeURIComponent(id)}`, { cache: "no-store" }).catch(() => null);
       if (!alive) return;
+      if (response?.status === 404) {
+        publish({ ...current, status: "error", error: id === "demo" ? "The demo case is not saved yet." : "There is no case with this link." });
+        return;
+      }
+      const body: unknown = response?.ok ? await response.json().catch(() => null) : null;
+      if (!alive) return;
+      if (isCase(body)) {
+        const finished = (body as { finished?: unknown }).finished === true;
+        if (finished && (!recorded || skipped)) {
+          publish({ ...viewFromCase({ ...body, id }), status: "done" });
+          return;
+        }
+        // A recording starts from an empty board, but already knows which wallet it is about.
+        publish(recorded ? { ...current, seed: body.seed } : viewFromCase({ ...body, id }));
+      }
 
       source = new EventSource(`/api/cases/${encodeURIComponent(id)}/events`);
       for (const name of SSE_EVENTS) {
-        source.addEventListener(name, (ev) => {
-          if (!alive) return;
-          const payload = parsePayload(name, (ev as MessageEvent).data);
-          if (!payload) return;
+        source.addEventListener(name, (event) => {
+          const payload = parsePayload(name, (event as MessageEvent).data);
+          if (!alive || !payload) return;
           const next = applyEvent(current, payload);
           publish(next);
           if (next.status === "done" || next.status === "error") close();
@@ -60,9 +65,11 @@ export function useCase(id: string): CaseView {
       alive = false;
       close();
     };
-  }, [id]);
+  }, [id, key, recorded, skipped]);
 
-  return view;
+  const skip = useCallback(() => setMode((m) => ({ run: m.run + 1, skipped: true })), []);
+  const replay = useCallback(() => setMode((m) => ({ run: m.run + 1, skipped: false })), []);
+  return { view: state.key === key ? state.view : initialCaseView(id), skip, replay };
 }
 
 function isCase(value: unknown): value is Case {

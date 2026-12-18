@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { TraceBox } from "@/board/startTrace";
+import { shortAddr } from "@/investigate/ui";
 
 const SHELL_CSS = `
 .inv-shell {
@@ -102,8 +103,6 @@ const SHELL_CSS = `
   flex: none;
   height: 52px;
   padding: 0 20px;
-  overflow-x: auto;
-  overflow-y: hidden;
   background: #ffffff;
   border-bottom: 1px solid #eaeaea;
 }
@@ -138,44 +137,6 @@ const SHELL_CSS = `
   max-width: 480px;
   justify-self: center;
 }
-.inv-search input {
-  display: block;
-  width: 100%;
-  height: 36px;
-  padding: 0 52px 0 12px;
-  border: 1px solid #d4d4d4;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #0a0a0a;
-  font-family: var(--font-mono), "Geist Mono", ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1;
-}
-.inv-search input::placeholder {
-  color: #666666;
-}
-.inv-search input:hover {
-  border-color: #5b6068;
-}
-.inv-search input:focus-visible {
-  border-color: #5b6068;
-  box-shadow: 0 0 0 3px rgba(91, 96, 104, 0.18);
-}
-.inv-search kbd {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  padding: 1px 5px;
-  border: 1px solid #eaeaea;
-  border-radius: 4px;
-  color: #666666;
-  background: #ffffff;
-  font-family: var(--font-mono), "Geist Mono", ui-monospace, monospace;
-  font-size: 11px;
-  line-height: 1.4;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
 .inv-top-end {
   display: flex;
   align-items: center;
@@ -196,7 +157,13 @@ const SHELL_CSS = `
   text-transform: uppercase;
   white-space: nowrap;
 }
+.inv-second {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #d4d4d4; border-radius: 6px;
+  background: #fff; color: #0a0a0a; font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.inv-second:hover { border-color: #5b6068; }
 .inv-export {
+  display: inline-flex; align-items: center; text-decoration: none;
   height: 36px;
   padding: 0 14px;
   border: 0;
@@ -266,17 +233,18 @@ const SHELL_CSS = `
     position: relative;
   }
   .inv-top {
-    column-gap: 8px;
-    padding: 0 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 52px;
+    padding: 8px 12px;
+    gap: 8px;
   }
+  .inv-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .inv-demo { display: none; }
+  .inv-crumb ol li:not([aria-current]) { display: none; }
+  .inv-scroll { padding: 16px 12px; }
 }
 `;
-
-function caseHref(query?: string): string {
-  const value = query?.trim();
-  if (!value) return "/app/investigate";
-  return `/app/investigate?q=${encodeURIComponent(value)}`;
-}
 
 function EagleMark() {
   return (
@@ -301,7 +269,7 @@ function EagleMark() {
   );
 }
 
-function NavIcon({ name }: { name: "investigations" | "wallets" | "mentions" | "exports" | "settings" }) {
+function NavIcon({ name }: { name: "new" | "investigations" | "wallets" | "mentions" | "sources" | "notes" }) {
   const common = {
     width: 16,
     height: 16,
@@ -338,21 +306,24 @@ function NavIcon({ name }: { name: "investigations" | "wallets" | "mentions" | "
       </svg>
     );
   }
-  if (name === "exports") {
+  if (name === "new") {
     return (
       <svg {...common}>
-        <path d="M8 2.25v7" />
-        <path d="M5.25 6.75 8 9.5l2.75-2.75" />
-        <path d="M2.75 12.75h10.5" />
+        <path d="M8 3v10M3 8h10" />
+      </svg>
+    );
+  }
+  if (name === "sources") {
+    return (
+      <svg {...common}>
+        <circle cx="8" cy="8" r="6.25" />
+        <path d="M1.75 8h12.5M8 1.75c2 1.8 2.75 3.9 2.75 6.25S10 12.45 8 14.25C6 12.45 5.25 10.35 5.25 8S6 3.55 8 1.75z" />
       </svg>
     );
   }
   return (
     <svg {...common}>
-      <path d="M2 4.5h12M2 8h12M2 11.5h12" />
-      <circle cx="6" cy="4.5" r="1.5" fill="#fafafa" />
-      <circle cx="10.5" cy="8" r="1.5" fill="#fafafa" />
-      <circle cx="7" cy="11.5" r="1.5" fill="#fafafa" />
+      <path d="M3.25 1.75h6.5l3 3v9.5h-9.5zM5.75 7.25h4.5M5.75 10.25h4.5" />
     </svg>
   );
 }
@@ -368,18 +339,29 @@ function onHashClick(event: MouseEvent<HTMLAnchorElement>) {
   }
 }
 
-export function InvestigateShell({ query, children }: { query?: string; children: ReactNode }) {
-  const router = useRouter();
-  const href = caseHref(query);
+const SECTIONS = [
+  { hash: "overview", label: "Overview", icon: "investigations" },
+  { hash: "money", label: "Money flow", icon: "wallets" },
+  { hash: "social", label: "Social", icon: "mentions" },
+  { hash: "network", label: "Web sources", icon: "sources" },
+  { hash: "notes", label: "Case notes", icon: "notes" },
+] as const;
 
+/** The frame around every app page. Without a case id it is the page for starting one. */
+export function InvestigateShell({
+  id,
+  address,
+  onReplay,
+  children,
+}: {
+  id?: string;
+  address?: string;
+  onReplay?: () => void;
+  children: ReactNode;
+}) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        !event.altKey &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === "k"
-      ) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         document.getElementById("inv-q")?.focus();
       }
@@ -388,23 +370,8 @@ export function InvestigateShell({ query, children }: { query?: string; children
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const raw = new FormData(event.currentTarget).get("q");
-    const value = typeof raw === "string" ? raw.trim() : "";
-    const href = value ? `/app/investigate?q=${encodeURIComponent(value)}` : "/app/investigate";
-    router.push(href);
-    const started = performance.now();
-    const syncTab = () => {
-      const current = window.location.pathname + window.location.search;
-      if (current === href || performance.now() - started > 1500) {
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-        return;
-      }
-      requestAnimationFrame(syncTab);
-    };
-    requestAnimationFrame(syncTab);
-  }
+  const path = id ? encodeURIComponent(id) : "";
+  const tag = id === "mock" ? "Fictional sample" : id === "demo" ? "Recorded real case" : null;
 
   return (
     <div className="inv-shell">
@@ -416,35 +383,28 @@ export function InvestigateShell({ query, children }: { query?: string; children
         </Link>
         <ul className="inv-nav">
           <li>
-            <Link href={href} aria-current="page">
-              <NavIcon name="investigations" />
-              <span className="inv-label">Investigations</span>
+            <Link href="/app/investigate" aria-current={id ? undefined : "page"}>
+              <NavIcon name="new" />
+              <span className="inv-label">New trace</span>
             </Link>
           </li>
-          <li>
-            <a href="#money" onClick={onHashClick}>
-              <NavIcon name="wallets" />
-              <span className="inv-label">Wallets</span>
-            </a>
-          </li>
-          <li>
-            <a href="#social" onClick={onHashClick}>
-              <NavIcon name="mentions" />
-              <span className="inv-label">Mentions</span>
-            </a>
-          </li>
-          <li>
-            <button type="button">
-              <NavIcon name="exports" />
-              <span className="inv-label">Exports</span>
-            </button>
-          </li>
-          <li className="inv-settings">
-            <button type="button">
-              <NavIcon name="settings" />
-              <span className="inv-label">Settings</span>
-            </button>
-          </li>
+          {id ? (
+            SECTIONS.map((section) => (
+              <li key={section.hash}>
+                <a href={`#${section.hash}`} onClick={onHashClick}>
+                  <NavIcon name={section.icon} />
+                  <span className="inv-label">{section.label}</span>
+                </a>
+              </li>
+            ))
+          ) : (
+            <li>
+              <Link href="/app/case/demo">
+                <NavIcon name="investigations" />
+                <span className="inv-label">Demo case</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
       <div className="inv-col">
@@ -452,38 +412,32 @@ export function InvestigateShell({ query, children }: { query?: string; children
           <nav className="inv-crumb" aria-label="Breadcrumb">
             <ol>
               <li>
-                <Link href={href}>Investigations</Link>
+                <Link href="/app/investigate">Traces</Link>
               </li>
               <li className="inv-sep" aria-hidden="true">
                 /
               </li>
-              <li aria-current="page">Case 0142</li>
+              <li aria-current="page">{address ? shortAddr(address) : "New"}</li>
             </ol>
           </nav>
-          <form className="inv-search" action="/app/investigate" method="get" role="search" onSubmit={onSubmit}>
-            <label className="sr-only" htmlFor="inv-q">
-              Search wallet, name or company
-            </label>
-            <input
-              id="inv-q"
-              name="q"
-              type="text"
-              placeholder="Wallet, name or company"
-              defaultValue={query ?? ""}
-              key={query ?? ""}
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-keyshortcuts="Meta+K"
-            />
-            <kbd aria-hidden="true">⌘K</kbd>
-          </form>
+          <div className="inv-search">{id ? <TraceBox variant="bar" inputId="inv-q" /> : null}</div>
           <div className="inv-top-end">
-            <span className="inv-demo">Demo data</span>
-            <button type="button" className="inv-export">
-              Export case file
-            </button>
+            {tag ? <span className="inv-demo">{tag}</span> : null}
+            {onReplay ? (
+              <button type="button" className="inv-second" onClick={onReplay}>
+                Replay
+              </button>
+            ) : null}
+            {id ? (
+              <>
+                <Link className="inv-second" href={`/app/case/${path}/print`}>
+                  Print
+                </Link>
+                <a className="inv-export" href={`/api/cases/${path}/export?format=md`}>
+                  Export case file
+                </a>
+              </>
+            ) : null}
           </div>
         </header>
         <main className="inv-scroll">{children}</main>

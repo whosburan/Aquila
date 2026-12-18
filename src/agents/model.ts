@@ -3,13 +3,17 @@ import { generateText } from "ai";
 import { X_SEARCH_HANDLES } from "@/labels/x-accounts";
 
 const PRIMARY_MODEL = "grok-4.7";
-const FALLBACK_MODEL = "grok-4-1-fast-non-reasoning";
+const FALLBACK_MODEL = "grok-4.20-0309-non-reasoning";
 
 export interface GenerateRequest {
   system: string;
   prompt: string;
   reasoning: "low" | "medium";
-  tools: boolean;
+  /** Which xAI search the model may use. One per call, so a failed one doesn't cost the other. */
+  tools: "web" | "x" | false;
+  /** Limits X search to posts from around the incident. */
+  dates?: { from: string; to: string };
+  timeoutMs?: number;
 }
 
 type GenerateFn = (request: GenerateRequest) => Promise<string>;
@@ -45,12 +49,15 @@ async function generateWithXai(request: GenerateRequest, modelId: string, reason
     prompt: request.prompt,
     maxRetries: 0,
     maxOutputTokens: 4000,
-    abortSignal: AbortSignal.timeout(30_000),
-    ...(request.tools
+    abortSignal: AbortSignal.timeout(request.timeoutMs ?? 40_000),
+    ...(request.tools === "web" ? { tools: { web_search: xai.tools.webSearch() } } : {}),
+    ...(request.tools === "x"
       ? {
           tools: {
-            web_search: xai.tools.webSearch(),
-            x_search: xai.tools.xSearch({ allowedXHandles: X_SEARCH_HANDLES }),
+            x_search: xai.tools.xSearch({
+              allowedXHandles: X_SEARCH_HANDLES,
+              ...(request.dates ? { fromDate: request.dates.from, toDate: request.dates.to } : {}),
+            }),
           },
         }
       : {}),
@@ -65,48 +72,56 @@ async function generateWithXai(request: GenerateRequest, modelId: string, reason
   return result.text;
 }
 
+const statusOf = (error: unknown) => Number((error as { statusCode?: unknown } | null)?.statusCode) || 0;
+
+/** What went wrong, in words an investigator can act on. Never includes the key. */
+export function describeModelError(error: unknown): string {
+  const status = statusOf(error);
+  if (status === 402) return "xAI account has no credit left (HTTP 402)";
+  if (status === 401 || status === 403) return `xAI refused the key (HTTP ${status})`;
+  if (status === 429) return "xAI rate limit reached (HTTP 429)";
+  if (status >= 500) return `xAI is having problems (HTTP ${status})`;
+  if (error instanceof Error && /abort|timeout/i.test(`${error.name} ${error.message}`)) return "xAI took too long to answer";
+  return status ? `xAI request failed (HTTP ${status})` : "xAI could not be reached";
+}
+
 async function generateLive(request: GenerateRequest): Promise<string> {
   try {
     return await generateWithXai(request, PRIMARY_MODEL, true);
   } catch (error) {
-    if (reasoningFailed(error)) {
-      try {
-        return await generateWithXai(request, PRIMARY_MODEL, false);
-      } catch {
-        return generateWithXai(request, FALLBACK_MODEL, false);
-      }
-    }
+    // Another model can't help with billing, a bad key, or a search that ran out of time.
+    if ([401, 402, 403, 429].includes(statusOf(error)) || statusOf(error) === 0) throw error;
+    if (reasoningFailed(error)) return generateWithXai(request, PRIMARY_MODEL, false);
     return generateWithXai(request, FALLBACK_MODEL, false);
   }
 }
 
-export async function askModel<T>(options: {
-  system: string;
-  prompt: string;
-  reasoning: "low" | "medium";
-  tools: boolean;
-  parse: (text: string) => T | null;
-}): Promise<{ value: T | null; calls: number }> {
-  if (!hasModelKey()) return { value: null, calls: 0 };
+export async function askModel<T>(options: GenerateRequest & { parse: (text: string) => T | null }): Promise<{
+  value: T | null;
+  calls: number;
+  error?: string;
+}> {
+  if (!hasModelKey()) return { value: null, calls: 0, error: "XAI_API_KEY is unset" };
   const generate = generateOverride ?? generateLive;
+  const { parse, ...request } = options;
   let calls = 0;
-  let prompt = options.prompt;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let text = "";
     try {
       calls += 1;
-      text = await generate({
-        system: options.system,
-        prompt,
-        reasoning: options.reasoning,
-        tools: options.tools,
-      });
-    } catch {
-      return { value: null, calls };
+      text = await generate(
+        attempt === 0
+          ? request
+          : {
+              ...request,
+              prompt: `${request.prompt}\n\nThe previous response was not valid JSON for the schema. Return JSON only. No markdown.`,
+            },
+      );
+    } catch (error) {
+      return { value: null, calls, error: describeModelError(error) };
     }
-    const parsed = options.parse(text);
+    const parsed = parse(text);
     if (parsed !== null) return { value: parsed, calls };
-    prompt = `${options.prompt}\n\nThe previous response was not valid JSON for the schema. Return JSON only. No markdown.`;
   }
-  return { value: null, calls };
+  return { value: null, calls, error: "the model did not return usable JSON" };
 }

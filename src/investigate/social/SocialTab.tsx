@@ -5,15 +5,13 @@ import { useCallback, useEffect, useId, useMemo, useState, type JSX } from "reac
 import type { Investigation, Post, Wallet } from "../types";
 import { EmptyState, MonoAddr, SourceLink, shortAddr } from "../ui";
 import { useSelection } from "../selection";
-import { DemoPill, PlatformBadge, StanceTag } from "./bits";
+import { PlatformBadge } from "./bits";
 import { MentionMap } from "./MentionMap";
-import { TopAccounts } from "./TopAccounts";
+import "./social.css";
 import {
-  TOP_ACCOUNT_LIMIT,
   displayHandle,
   filterPosts,
   formatPostDate,
-  formatReach,
   matchWallet,
   mentionedWallets,
   postSource,
@@ -21,24 +19,6 @@ import {
   splitPostText,
   walletIdsInText,
 } from "./model";
-
-const PLATFORMS: Array<Post["platform"] | "all"> = ["all", "x", "telegram", "reddit", "forum"];
-const STANCES: Array<Post["stance"] | "all"> = ["all", "flagging", "promoting", "neutral"];
-
-const PLATFORM_LABEL: Record<Post["platform"] | "all", string> = {
-  all: "All",
-  x: "X",
-  telegram: "Telegram",
-  reddit: "Reddit",
-  forum: "Forum",
-};
-
-const STANCE_LABEL: Record<Post["stance"] | "all", string> = {
-  all: "All",
-  flagging: "Flagging",
-  promoting: "Promoting",
-  neutral: "Neutral",
-};
 
 function AddressChip({
   wallet,
@@ -163,10 +143,8 @@ function PostCard({
         </p>
       ) : null}
       <div className="soc-post-foot">
-        <StanceTag stance={post.stance} />
         <span className="soc-reach">
-          <span className="soc-reach-num">{formatReach(post.reach)}</span>
-          <span> reach</span>
+          {post.status === "downgraded" ? "Marked as weak: not an account we know" : "Post opened on X, quote found"}
         </span>
         {post.url ? (
           <span className="soc-source">
@@ -183,18 +161,15 @@ function SocialWorkbench({ inv }: { inv: Investigation }): JSX.Element {
   const searchId = useId();
   const feedTitleId = useId();
   const mapTitleId = useId();
-  const [platform, setPlatform] = useState<Post["platform"] | "all">("all");
-  const [stance, setStance] = useState<Post["stance"] | "all">("all");
   const [query, setQuery] = useState("");
   const [handle, setHandle] = useState<string | null>(null);
 
   const accounts = useMemo(() => rollupAccounts(inv.posts), [inv.posts]);
-  const top = useMemo(() => accounts.slice(0, TOP_ACCOUNT_LIMIT), [accounts]);
   const filtered = useMemo(
-    () => filterPosts(inv.posts, { platform, stance, query, handle }),
-    [inv.posts, platform, stance, query, handle],
+    () => filterPosts(inv.posts, { platform: "all", stance: "all", query, handle }),
+    [inv.posts, query, handle],
   );
-  const narrowed = platform !== "all" || stance !== "all" || query.trim() !== "" || handle !== null;
+  const narrowed = query.trim() !== "" || handle !== null;
   const selectedWalletId = sel && (sel.kind === "wallet" || sel.kind === "subject") ? sel.id : null;
   const selectedPostId = sel?.kind === "post" ? sel.id : null;
   const activeLabel = handle
@@ -217,8 +192,6 @@ function SocialWorkbench({ inv }: { inv: Investigation }): JSX.Element {
     setHandle((current) => (current === handleKey ? null : handleKey));
   }, []);
   const clearFilters = useCallback(() => {
-    setPlatform("all");
-    setStance("all");
     setQuery("");
     setHandle(null);
   }, []);
@@ -235,37 +208,8 @@ function SocialWorkbench({ inv }: { inv: Investigation }): JSX.Element {
           <div className="soc-head">
             <h2 id={feedTitleId}>Public mentions</h2>
             <span className="soc-count">{filtered.length}</span>
-            <DemoPill />
           </div>
           <div className="soc-filters">
-            <fieldset className="soc-chips">
-              <legend className="sr-only">Platform</legend>
-              {PLATFORMS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="soc-chip"
-                  aria-pressed={platform === item}
-                  onClick={() => setPlatform(item)}
-                >
-                  {PLATFORM_LABEL[item]}
-                </button>
-              ))}
-            </fieldset>
-            <fieldset className="soc-chips">
-              <legend className="sr-only">Stance</legend>
-              {STANCES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="soc-chip"
-                  aria-pressed={stance === item}
-                  onClick={() => setStance(item)}
-                >
-                  {STANCE_LABEL[item]}
-                </button>
-              ))}
-            </fieldset>
             {activeLabel && handle ? (
               <button type="button" className="soc-chip" aria-pressed="true" onClick={() => toggleHandle(handle)}>
                 {activeLabel} · Clear
@@ -339,7 +283,6 @@ function SocialWorkbench({ inv }: { inv: Investigation }): JSX.Element {
               onSelectWallet={selectWallet}
             />
           </section>
-          <TopAccounts accounts={top} activeHandle={handle} onToggleHandle={toggleHandle} />
         </div>
       </div>
     </div>

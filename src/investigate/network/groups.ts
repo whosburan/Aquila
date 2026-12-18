@@ -1,23 +1,23 @@
 import type { NetworkHit } from "@/investigate/types";
 
 export const NET_GROUPS = [
-  "news",
+  "sanctions",
   "registry",
+  "news",
   "code",
   "domains",
   "forums",
-  "sanctions",
 ] as const;
 
 export type NetGroup = (typeof NET_GROUPS)[number];
 
 export const GROUP_LABEL: Record<NetGroup, string> = {
   news: "News",
-  registry: "Registry",
-  code: "Code",
-  domains: "Domains",
+  registry: "Official",
+  code: "Research",
+  domains: "Web",
   forums: "Forums",
-  sanctions: "Sanctions",
+  sanctions: "Address lists",
 };
 
 export const QUERY_KIND_LABEL = {
@@ -29,7 +29,7 @@ export const QUERY_KIND_LABEL = {
 export const ENTITY_KIND_LABEL: Record<NetworkHit["entityKind"], string> = {
   company: "Company",
   "person-named-in-source": "Named in source",
-  domain: "Domain",
+  domain: "Website",
   handle: "Handle",
   wallet: "Wallet",
 };
@@ -46,7 +46,7 @@ export function confidencePct(value: number): number {
 }
 
 export function hitCountLabel(count: number): string {
-  return `${count} ${count === 1 ? "hit" : "hits"}`;
+  return `${count} ${count === 1 ? "source" : "sources"}`;
 }
 
 export function hostFromUrl(url: string): string {
@@ -90,7 +90,7 @@ export function entityCaption(hit: Pick<NetworkHit, "entity" | "entityKind">): s
 }
 
 export function emptyNetworkCopy(kind: "wallet" | "name" | "company"): string {
-  if (kind === "company") return "No public web hits for this company.";
-  if (kind === "wallet") return "No public web hits for this wallet.";
-  return "No public web hits for this name.";
+  if (kind === "company") return "No web sources found for this company.";
+  if (kind === "wallet") return "No web sources found for this wallet.";
+  return "No web sources found for this name.";
 }

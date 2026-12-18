@@ -828,3 +828,7 @@ button.aq-node:hover {
     animation: none !important;
   }
 }
+
+/* Sources on the left, the selected one on the right. */
+.aq-net-split .aq-hit-list { flex: 1 1 0; min-width: 0; }
+@media (min-width: 900px) { .aq-net-split { align-items: flex-start; } .aq-net-detail { position: sticky; top: 0; flex: 0 0 340px; } }

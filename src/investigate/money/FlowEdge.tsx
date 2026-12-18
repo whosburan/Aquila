@@ -25,7 +25,7 @@ function amountText(flow: Flow): string {
 }
 
 function confidenceText(flow: Flow): string | null {
-  if (flow.kind !== "likely-same-owner" || flow.confidence == null || Number.isNaN(flow.confidence)) {
+  if (flow.kind === "transfer" || flow.confidence == null || Number.isNaN(flow.confidence)) {
     return null;
   }
   const percent = flow.confidence <= 1 ? Math.round(flow.confidence * 100) : Math.round(flow.confidence);
@@ -119,7 +119,7 @@ export function describeFlow(data: FlowEdgeData): string {
   const from = shortAddr(data.fromAddress);
   const to = shortAddr(data.toAddress);
   const parts = [`${amountText(flow)} from ${from} to ${to}`];
-  if (flow.suspicious) parts.push("Suspicious");
+  if (flow.suspicious) parts.push("Main trail");
   if (flow.kind === "bridge") parts.push("Bridge");
   if (flow.kind === "likely-same-owner") {
     const confidence = confidenceText(flow);

@@ -39,10 +39,18 @@ function database() {
 }
 
 /**
- * Stored value is `{ status, body }` so a non-200 stays cached for the rest
- * of the UTC day and a later run does not call the network again.
- * The cache key is the full request URL.
+ * Only answers worth repeating are stored: success, or a 404 for an address nobody has used.
+ * Caching a refusal or an outage would repeat it for the rest of the UTC day.
  */
+function worthKeeping(status: number): boolean {
+  return (status >= 200 && status < 300) || status === 404;
+}
+
+/** The cache key is the request URL without its API key, so no secret ends up in the database. */
+export function cacheKey(url: string): string {
+  return url.replace(/([?&])apikey=[^&]*/i, "$1apikey=");
+}
+
 interface StoredResponse {
   status: number;
   body: string;
@@ -102,10 +110,11 @@ export async function fetchCached(
   },
 ): Promise<CachedHttpResult> {
   const now = options?.now ?? new Date();
-  const hit = readCache(url, now);
+  const key = cacheKey(url);
+  const hit = readCache(key, now);
   if (hit !== null) {
     const stored = unpack(hit);
-    if (stored) return { status: stored.status, body: stored.body, network: false };
+    if (stored && worthKeeping(stored.status)) return { status: stored.status, body: stored.body, network: false };
   }
 
   if (options?.allowNetwork && !options.allowNetwork()) {
@@ -115,6 +124,7 @@ export async function fetchCached(
   const fetchImpl = options?.fetchImpl ?? fetch;
   const response = await fetchImpl(url, init);
   const body = await response.text();
-  writeCache(url, JSON.stringify({ status: response.status, body } satisfies StoredResponse), now);
+  if (worthKeeping(response.status))
+    writeCache(key, JSON.stringify({ status: response.status, body } satisfies StoredResponse), now);
   return { status: response.status, body, network: true };
 }

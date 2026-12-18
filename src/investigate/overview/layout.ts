@@ -93,17 +93,18 @@ const GROUP_ORDER: NetworkHit["group"][] = [
 
 const GROUP_LABEL: Record<NetworkHit["group"], string> = {
   news: "News",
-  registry: "Registry",
-  code: "Code",
-  domains: "Domains",
+  registry: "Official",
+  code: "Research",
+  domains: "Web",
   forums: "Forums",
-  sanctions: "Sanctions",
+  sanctions: "Address lists",
 };
 
 const CHAIN_LABEL: Record<Wallet["chain"], string> = {
   ethereum: "ETH",
   arbitrum: "ARB",
   base: "BASE",
+  bitcoin: "BTC",
 };
 
 const PLATFORM_LABEL: Record<Post["platform"], string> = {
@@ -111,12 +112,6 @@ const PLATFORM_LABEL: Record<Post["platform"], string> = {
   telegram: "Telegram",
   reddit: "Reddit",
   forum: "Forum",
-};
-
-const STANCE_LABEL: Record<Post["stance"], string> = {
-  flagging: "Flagging",
-  promoting: "Promoting",
-  neutral: "Neutral",
 };
 
 type Side = "left" | "right" | "top" | "bottom";
@@ -404,8 +399,8 @@ function paintFlow(flow: Flow | undefined, fallback: "branch" | "mention" | "web
 
 function relationLabel(flow: Flow): string {
   if (flow.suspicious && flow.kind === "likely-same-owner") return "Suspicious · same owner, likely";
-  if (flow.suspicious && flow.kind === "bridge") return "Suspicious bridge";
-  if (flow.suspicious) return "Suspicious transfer";
+  if (flow.suspicious && flow.kind === "bridge") return "Main trail · cross-chain swap";
+  if (flow.suspicious) return "Main trail · transfer";
   if (flow.kind === "likely-same-owner") return "Same owner, likely";
   if (flow.kind === "bridge") return "Bridge";
   return "Transfer";
@@ -837,7 +832,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
 
   if (focusId === "branch:money") {
     const note = [
-      "Top wallets by USD volume. Suspicious transfers are drawn in red.",
+      "The wallets that moved the most. The main trail is drawn in red.",
       countLine(leaves.length, walletTotal, "wallets"),
     ]
       .filter(Boolean)
@@ -858,7 +853,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
 
   if (focusId === "branch:social") {
     const note = [
-      "Public posts that mention this query, largest reach first.",
+      "Public posts about these wallets or the incident behind them.",
       countLine(posts.length, inv.posts.length, "posts"),
     ]
       .filter(Boolean)
@@ -884,7 +879,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
       titleMono: false,
       risk: null,
       address: "",
-      note: "Public web hits grouped by source type. A private person is shown as “named in source”.",
+      note: "Public web sources by type. A private person is shown as “named in source”.",
       facts: [],
       sources: httpsSources(inv.network.map((hit) => hit.source)),
       action: "Open in Network",
@@ -922,8 +917,6 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
       note: post.text,
       facts: [
         { label: "Date", value: post.date },
-        { label: "Stance", value: STANCE_LABEL[post.stance] },
-        { label: "Reach", value: post.reach.toLocaleString("en-US") },
       ].filter((fact) => fact.value.trim().length > 0),
       sources: source ? [source] : [],
       action: "Open in Social",
@@ -972,7 +965,7 @@ export function describeFocus(inv: Investigation, focusId: string | null): MapDe
       eyebrow: relationLabel(flow),
       title: withAmount ? label : "",
       titleMono: withAmount,
-      risk: flow.suspicious ? "high" : null,
+      risk: null,
       address: "",
       note: "",
       facts: facts.filter((fact) => fact.value.trim().length > 0),

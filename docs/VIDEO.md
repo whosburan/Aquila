@@ -4,13 +4,12 @@ Record from the saved demo case by 16:30. Run `npm run demo:check` first.
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00 | Aquila start page | A hack happens. Reporters get hex strings and X threads. Where did the money go? |
-| 0:12 | Paste the demo address, pick chains, start | This address is on the FBI's public list for the Bybit hack. |
-| 0:20 | The board builds | Agents follow the largest flows and stop at exchanges, bridges and mixers. |
-| 0:50 | Dashed and dotted lines | Solid is an onchain fact. Dashed is a public claim. Dotted is a guess, with its confidence. |
-| 1:15 | Click a line | Every line has a receipt: a transaction hash or a link. |
-| 1:25 | A downgraded claim | The fact-checker marks down weak sources. |
-| 1:35 | Case notes, then export | The notes say where the trail ends. The report keeps every source. |
-| 1:50 | Full board | EVM chains only. Bridge links are guesses. This demo was saved in advance. An investigative aid, not legal evidence. |
+| 0:00 | Landing page | A hack happens. Reporters get hex strings and X threads. Where did the money go? |
+| 0:12 | Open the demo case, it builds live | This wallet is on the FBI's public list for the Bybit hack. Agents follow the largest flows and name every address they can. |
+| 0:35 | Money flow, main trail in red | From Bybit's cold wallet, through the listed wallet, into THORChain and out to Bitcoin. |
+| 0:55 | Click the dotted line to Bitcoin | Ethereum can't show a Bitcoin payout, so this is marked as a guess. The swap memo names the address, and THORChain's own record confirms the largest payout. |
+| 1:15 | Social and Web sources | Grok searches the web and X. Aquila opens every source itself and drops a quote that isn't there. Weak sources are marked down. |
+| 1:35 | Case notes, then Export | Grok writes the notes from the board only. The report keeps every transaction and link. |
+| 1:50 | Main trail again | Two steps, Ethereum and Arbitrum. This case was recorded earlier today. An investigative aid, not legal evidence. |
 
 Only show what the saved case really contains. If it has no downgraded claim, cut that line.

@@ -1,23 +1,28 @@
 import dagre from "@dagrejs/dagre";
 import type { Chain, Flow, Wallet } from "@/investigate/types";
 
-export const NODE_WIDTH = 200;
-export const NODE_HEIGHT = 112;
+export const NODE_WIDTH = 184;
+export const NODE_HEIGHT = 92;
 
 const HOP_BAND = 36;
-const LANE_PAD_Y = 20;
-const STACK_GAP = 16;
-const COL_GAP = 72;
-const LEFT_GUTTER = 76;
+const LANE_PAD_Y = 16;
+const STACK_GAP = 14;
+const COL_GAP = 78;
+const LEFT_GUTTER = 56;
 const RIGHT_PAD = 32;
 const BOTTOM_PAD = 16;
 
-const LANE_ORDER: Chain[] = ["ethereum", "arbitrum", "base"];
+/** Wallets stacked in one column before a hop gets a second one. */
+const MAX_STACK = 7;
+const SUB_GAP = 28;
+
+const LANE_ORDER: Chain[] = ["ethereum", "arbitrum", "base", "bitcoin"];
 
 const LANE_LABEL: Record<Chain, string> = {
   ethereum: "ETH",
   arbitrum: "ARB",
   base: "BASE",
+  bitcoin: "BTC",
 };
 
 export interface LaneBand {
@@ -46,7 +51,7 @@ type DagrePoint = { x?: number; y?: number };
 
 function hopOf(wallet: Wallet): number {
   const hop = Math.round(wallet.hops);
-  return Number.isFinite(hop) ? Math.max(0, hop) : 0;
+  return Number.isFinite(hop) ? hop : 0;
 }
 
 /**
@@ -107,10 +112,26 @@ export function layoutMoney(wallets: Wallet[], flows: Flow[]): MoneyLayout {
   }
 
   const order = dagreOrder(wallets, flows);
+  const onTrail = new Set(flows.filter((flow) => flow.suspicious).flatMap((flow) => [flow.from, flow.to]));
   const hops = wallets.map(hopOf);
   const minHop = Math.min(...hops);
   const maxHop = Math.max(...hops);
-  const hopX = (hop: number) => LEFT_GUTTER + (hop - minHop) * (NODE_WIDTH + COL_GAP);
+  // A crowded hop is wrapped into side-by-side columns, so the board stays readable at any size.
+  const columnsIn = (hop: number) =>
+    Math.max(
+      1,
+      ...LANE_ORDER.map((chain) =>
+        Math.ceil(wallets.filter((wallet) => wallet.chain === chain && hopOf(wallet) === hop).length / MAX_STACK),
+      ),
+    );
+  const starts = new Map<number, number>();
+  let right = LEFT_GUTTER;
+  for (let hop = minHop; hop <= maxHop; hop += 1) {
+    starts.set(hop, right);
+    const count = columnsIn(hop);
+    right += count * NODE_WIDTH + (count - 1) * SUB_GAP + COL_GAP;
+  }
+  const hopX = (hop: number) => starts.get(hop) ?? LEFT_GUTTER;
 
   const present = LANE_ORDER.filter((chain) => wallets.some((wallet) => wallet.chain === chain));
   const lanes: LaneBand[] = [];
@@ -130,22 +151,26 @@ export function layoutMoney(wallets: Wallet[], flows: Flow[]): MoneyLayout {
     let maxStack = 1;
     for (const group of byHop.values()) {
       group.sort((a, b) => {
+        const trail = Number(onTrail.has(b.id)) - Number(onTrail.has(a.id));
+        if (trail !== 0) return trail;
         const ay = order.get(a.id)?.y ?? 0;
         const by = order.get(b.id)?.y ?? 0;
         if (ay !== by) return ay - by;
         return a.id.localeCompare(b.id);
       });
-      maxStack = Math.max(maxStack, group.length);
+      maxStack = Math.max(maxStack, Math.min(MAX_STACK, group.length));
     }
 
     const height = LANE_PAD_Y * 2 + maxStack * NODE_HEIGHT + (maxStack - 1) * STACK_GAP;
     for (const [hop, group] of byHop) {
-      const stackHeight = group.length * NODE_HEIGHT + (group.length - 1) * STACK_GAP;
-      const start = cursor + (height - stackHeight) / 2;
+      const rows = Math.min(MAX_STACK, Math.ceil(group.length / Math.ceil(group.length / MAX_STACK)));
       group.forEach((wallet, index) => {
+        const column = Math.floor(index / rows);
+        const inColumn = Math.min(rows, group.length - column * rows);
+        const start = cursor + (height - (inColumn * NODE_HEIGHT + (inColumn - 1) * STACK_GAP)) / 2;
         placed.set(wallet.id, {
-          x: hopX(hop),
-          y: start + index * (NODE_HEIGHT + STACK_GAP),
+          x: hopX(hop) + column * (NODE_WIDTH + SUB_GAP),
+          y: start + (index % rows) * (NODE_HEIGHT + STACK_GAP),
         });
       });
     }
@@ -159,7 +184,7 @@ export function layoutMoney(wallets: Wallet[], flows: Flow[]): MoneyLayout {
     columns.push({ hop, x: hopX(hop) });
   }
 
-  const width = hopX(maxHop) + NODE_WIDTH + RIGHT_PAD;
+  const width = right - COL_GAP + RIGHT_PAD;
   const rules = [HOP_BAND, ...lanes.map((lane) => lane.top + lane.height)];
 
   return {

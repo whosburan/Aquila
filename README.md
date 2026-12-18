@@ -1,6 +1,17 @@
 # Aquila
 
-Paste a wallet address. Agents trace the funds across Ethereum, Arbitrum and Base, and pin every finding to a board with its source.
+Paste a wallet address. Agents follow the money across Ethereum and Arbitrum, and into Bitcoin when a THORChain swap names the address. Every finding comes with its source.
+
+Live at [hackathon.0xsandro.net](https://hackathon.0xsandro.net). The [demo case](https://hackathon.0xsandro.net/app/case/demo) starts from a wallet on the FBI's Bybit hack list and is open to everyone. New traces ask for a login, because they spend API credit.
+
+## How it works
+
+1. **Tracer** follows the largest transfers two steps in each direction. It adds up every transfer between two wallets, uses the price on the day, and ignores scam tokens. Money is never followed out of a wallet before it arrived.
+2. **Bridge hunter** reads the Bitcoin address out of THORChain and MAYAChain swap memos, and checks the largest payout against THORChain's own record.
+3. **Labeler** names addresses from about 56,000 public labels. Each label links to its source.
+4. **Research** asks Grok to search the web and X. Code then opens every source and drops a quote that isn't there.
+5. **Analyst** (Grok) writes the case notes from the board only. If Grok is unavailable, the notes are computed from the board instead.
+6. **Fact-checker** removes anything without a receipt and marks down weak sources. You have the last word: confirm or reject any link.
 
 Every line on the board has a receipt:
 
@@ -41,7 +52,8 @@ The demo case is saved in the repo and replays without keys or a network connect
 ## Limits
 
 - Each case stops at 60 nodes, 150 edges, 200 API calls or about 90 seconds.
-- EVM chains only. Links across bridges are guesses and are marked that way.
+- Ethereum and Arbitrum, two steps from the wallet. Bitcoin is the end of a trail, not traced further. Base works with a paid Blockscout plan.
+- Links across chains are guesses and are marked that way, with a confidence.
 - Labels come from public lists and can be out of date. Each one links to its source.
 - Aquila covers entities such as exchanges, bridges and publicly reported actors. It doesn't collect details about private people.
 

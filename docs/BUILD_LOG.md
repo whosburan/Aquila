@@ -6,8 +6,10 @@ Grok Build Hackathon Vienna, Friday 18 December 2026. Times are local.
 
 | Part | Built with |
 |---|---|
-| Plan, scaffold, board, tracer, agents and API | Grok Build |
-| Labels, demo scripts, README | Claude Code |
+| Plan, scaffold, first board, tracer, agents and API | Grok Build |
+| Design and v2 frontend | Claude, by Burhan |
+| Labels, source checks, demo scripts, deployment, README | Claude Code |
+| From 15:10: tracer rewrite, research flow, connecting the frontend to real cases | Claude Code |
 
 Share of code written by an agent, 1 to 5: _team to fill in_
 
@@ -16,10 +18,10 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 | Planned | Actual | Milestone |
 |---|---|---|
 | 13:45 | 13:44 | Step 0 on `main` |
-| 14:20 | | Mock case plays on the board |
+| 14:20 | 14:02 | Mock case plays on the board |
 | 14:55 | 14:40 | M1: real Ethereum trace on the live site, one hop |
-| 15:30 | | M2: more chains, labels, sourced claims |
-| 16:00 | | M3: notes, fact-checker, export. Freeze |
+| 15:30 | 15:20 | M2: more chains, labels, sourced claims |
+| 16:00 | 15:45 | M3: notes, fact-checker, export. Freeze |
 | 16:30 | | Video recorded |
 | 17:30 | | Submitted |
 
@@ -27,11 +29,11 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 
 - Blockscout, free key: Ethereum and Arbitrum work. Base answers 402, paid plans only, so Base is dropped. About 4 seconds per page, 5 requests per second.
 - Etherscan contract source: works. Returned `THORChain_Router` for the THORChain router.
-- Grok with web and X search: the key is valid, but the account had no credit at first (HTTP 402). _Agents lane to add the result_
+- Grok with web and X search: the key is valid, but the account had no credit at first (HTTP 402). With credit, search answers in 15 to 40 seconds and sometimes times out.
 
 ## Models
 
-- OSINT, Analyst and Fact-checker: _model used and why, agents lane to fill in_
+- OSINT, Analyst and Fact-checker: `grok-4.7` with low reasoning. Web and X search run as separate calls, so a slow one does not cost the other. Higher reasoning timed out inside the 90-second cap.
 - Tracer, bridge hunter and labeler use no model.
 
 ## Grok Build
@@ -46,3 +48,5 @@ Share of code written by an agent, 1 to 5: _team to fill in_
 - eth-labels lists Binance's main hot wallet only under other chains, not Ethereum. The import now applies an exchange's own wallets to all three chains, and seven Binance wallets were also checked by hand on Etherscan's public pages.
 - Bybit's bounty program publishes about 13,200 EVM addresses tied to the hack. The eight largest first-hop wallets from the demo address are all on it.
 - Sources are checked by code, not by a model: X posts through X's public embed service, web pages by opening them and looking for the quote.
+- One hop from the demo wallet, a wallet sent 47 of its 50 latest transactions to THORChain or MAYAChain. All 47 memos name one Bitcoin address, which is on Bybit's list. THORChain's record confirms the largest payout, 6.45 BTC.
+- The demo trail runs from Bybit's cold wallet (401,347 ETH) to that Bitcoin address.

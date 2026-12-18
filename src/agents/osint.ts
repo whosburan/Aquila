@@ -87,7 +87,7 @@ export function prepareFinding(finding: OsintFinding): PreparedFinding | null {
   }
   return {
     about: finding.about,
-    title: truncateWords(claim, 16),
+    title: truncateWords(claim, 24) + (claim.split(/\s+/).length > 24 ? "…" : ""),
     claim,
     url,
     quote: truncateWords(quote, 25),
@@ -111,6 +111,13 @@ export function selectFindings(findings: PreparedFinding[], seen: Set<string>, x
   return [...pickedArticles, ...pickedPosts];
 }
 
+/** Who published it. For X that is the author's handle, which is already part of the link. */
+function outletOf(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  const host = hostname.replace(/^www\./, "");
+  return isXUrl(url) && !pathname.startsWith("/i/") ? `@${pathname.split("/")[1]}` : host;
+}
+
 export function findingNode(finding: PreparedFinding, createdAt: string): CaseNode {
   const evidence = {
     type: "url" as const,
@@ -123,7 +130,7 @@ export function findingNode(finding: PreparedFinding, createdAt: string): CaseNo
     id: finding.nodeId,
     kind: finding.kind,
     title: finding.title,
-    meta: { evidence: [evidence] },
+    meta: { evidence: [evidence], outlet: outletOf(finding.url) },
     addedBy: "osint",
     createdAt,
   };

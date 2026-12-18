@@ -1,18 +1,17 @@
 "use client";
 
 import type { Investigation, NetworkHit, Wallet } from "@/investigate/types";
+import { ReviewButtons } from "@/investigate/review";
 import { useSelection } from "@/investigate/selection";
 import { EmptyState, MonoAddr, RiskTag, SourceLink, shortAddr } from "@/investigate/ui";
 import {
   ENTITY_KIND_LABEL,
   GROUP_LABEL,
   QUERY_KIND_LABEL,
-  confidencePct,
   entityCaption,
   formatDate,
   redactPerson,
 } from "./groups";
-import { ConfidenceMeter } from "./nodes";
 import { entityHeading, findWallet, linkedWalletIds } from "./relate";
 
 function SubjectDetail({ inv }: { inv: Investigation }) {
@@ -27,7 +26,7 @@ function SubjectDetail({ inv }: { inv: Investigation }) {
         <RiskTag risk={inv.risk} />
       </div>
       {inv.summary.trim() ? <p className="aq-snippet">{inv.summary}</p> : null}
-      <p className="aq-hidden-note">Select a hit to read its source.</p>
+      <p className="aq-hidden-note">Select a source to read what it says.</p>
     </>
   );
 }
@@ -52,9 +51,9 @@ function WalletDetail({ inv, walletId }: { inv: Investigation; walletId: string 
         </div>
       ) : null}
       <div className="aq-detail-block">
-        <p className="aq-kicker">Public hits</p>
+        <p className="aq-kicker">Public sources</p>
         {related.length === 0 ? (
-          <p className="aq-hidden-note">No public hits name this wallet.</p>
+          <p className="aq-hidden-note">No public source names this wallet.</p>
         ) : (
           <ul className="aq-relates">
             {related.map((hit) => {
@@ -98,10 +97,10 @@ function HitBody({
 
   return (
     <>
-      <p className="aq-kicker">Selected hit</p>
+      <p className="aq-kicker">Selected source</p>
       <h3 className="aq-detail-title">{title}</h3>
       <div className="aq-detail-tags">
-        {sanctions ? <span className="aq-sanctions">Sanctions</span> : <span className="aq-kind">{GROUP_LABEL[hit.group]}</span>}
+        {sanctions ? <span className="aq-sanctions">Address list</span> : <span className="aq-kind">{GROUP_LABEL[hit.group]}</span>}
         <span className="aq-kind">{ENTITY_KIND_LABEL[hit.entityKind]}</span>
       </div>
       <p className="aq-snippet">{snippet}</p>
@@ -114,11 +113,9 @@ function HitBody({
           </dd>
           <dt>Date</dt>
           <dd>{date ?? "Not dated"}</dd>
-          <dt>Confidence</dt>
-          <dd>
-            <ConfidenceMeter pct={confidencePct(hit.confidence)} />
-          </dd>
-          <dt>Entity</dt>
+          <dt>Source check</dt>
+          <dd>{hit.group === "sanctions" ? "Address is on the list" : hit.confidence >= 1 ? "Page opened, quote found" : "Page could not be opened"}</dd>
+          <dt>Publisher</dt>
           <dd>{entityCaption(hit)}</dd>
         </dl>
       </div>
@@ -134,6 +131,7 @@ function HitBody({
           </ul>
         )}
       </div>
+      {hit.status ? <ReviewButtons id={hit.id} status={hit.status} /> : null}
     </>
   );
 }
@@ -172,7 +170,7 @@ export default function HitDetail({
   const { sel } = useSelection();
   const hit = sel?.kind === "hit" ? (inv.network ?? []).find((item) => item.id === sel.id) : undefined;
 
-  let body = <EmptyState text="Select a hit to read its source." />;
+  let body = <EmptyState text="Select a source to read what it says." />;
   if (hit) {
     body = <HitBody inv={inv} hit={hit} hidden={!visibleIds.has(hit.id)} />;
   } else if (sel?.kind === "wallet") {

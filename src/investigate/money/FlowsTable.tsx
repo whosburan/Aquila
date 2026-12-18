@@ -12,12 +12,14 @@ const CHAIN_SHORT: Record<Chain, string> = {
   ethereum: "ETH",
   arbitrum: "ARB",
   base: "BASE",
+  bitcoin: "BTC",
 };
 
 const EXPLORER: Record<Chain, string> = {
   ethereum: "https://etherscan.io",
   arbitrum: "https://arbiscan.io",
   base: "https://basescan.org",
+  bitcoin: "https://mempool.space",
 };
 
 type SortKey = "time" | "amount";
@@ -75,7 +77,7 @@ function Flag({ flow }: { flow: Flow }): JSX.Element {
   if (flow.suspicious) {
     return (
       <span className="inline-flex items-center rounded-[var(--r-control)] border border-[rgba(179,38,30,0.25)] bg-[var(--risk-bg)] px-2 py-0.5 text-[12px] font-medium leading-4 whitespace-nowrap text-[var(--risk)]">
-        Suspicious
+        Main trail
       </span>
     );
   }
@@ -127,7 +129,7 @@ function SortHeader({
 
 export function FlowsTable({ inv }: { inv: Investigation }): JSX.Element {
   const { sel, setSel } = useSelection();
-  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: "time", dir: "asc" });
+  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: "amount", dir: "desc" });
   const wallets = inv.wallets ?? [];
   const flows = inv.flows ?? [];
 

@@ -2,14 +2,54 @@ import { caseNotesSchema } from "@/contracts/schemas";
 import type { CaseEdge, CaseNode, CaseNotes, Evidence } from "@/contracts/types";
 import { extractJson, isTxHash, redactPrivate, truncateWords } from "@/agents/text";
 
-export function parseNotes(text: string): CaseNotes | null {
+/** Short stand-ins for hashes, links and ids in the prompt. Faster to write, and impossible to mistype. */
+export class Aliases {
+  private readonly byValue = new Map<string, string>();
+  private readonly byAlias = new Map<string, string>();
+
+  of(value: string): string {
+    const known = this.byValue.get(value);
+    if (known) return known;
+    const alias = `r${this.byValue.size + 1}`;
+    this.byValue.set(value, alias);
+    this.byAlias.set(alias, value);
+    return alias;
+  }
+
+  value(alias: unknown): string | undefined {
+    return typeof alias === "string" ? this.byAlias.get(alias.trim()) : undefined;
+  }
+}
+
+/** Put the real references back. An alias we never gave out is dropped. */
+function expand(entries: unknown, aliases: Aliases): unknown {
+  if (!Array.isArray(entries)) return entries;
+  return entries.map((entry) => {
+    if (!entry || typeof entry !== "object") return entry;
+    const row = { ...(entry as Record<string, unknown>) };
+    if (Array.isArray(row.evidence))
+      row.evidence = row.evidence.flatMap((item) => {
+        const ref = aliases.value(typeof item === "string" ? item : (item as { ref?: unknown } | null)?.ref);
+        return ref ? [{ type: isTxHash(ref) ? "tx" : "url", ref }] : [];
+      });
+    if (Array.isArray(row.nodes)) row.nodes = row.nodes.flatMap((id) => aliases.value(id) ?? []);
+    return row;
+  }).filter((entry) => ((entry as { evidence?: unknown[] } | null)?.evidence?.length ?? 1) > 0);
+}
+
+export function parseNotes(text: string, aliases?: Aliases): CaseNotes | null {
   let value: unknown;
   try {
     value = extractJson(text);
   } catch {
     return null;
   }
-  const parsed = caseNotesSchema.safeParse(normalizeNotes(value));
+  const notes = normalizeNotes(value) as Record<string, unknown>;
+  if (aliases && notes && typeof notes === "object") {
+    notes.timeline = expand(notes.timeline, aliases);
+    notes.patterns = expand(notes.patterns, aliases);
+  }
+  const parsed = caseNotesSchema.safeParse(notes);
   return parsed.success ? parsed.data : null;
 }
 
@@ -67,6 +107,7 @@ export function groundNotes(notes: CaseNotes, nodes: CaseNode[], edges: CaseEdge
       evidence: ground(entry.evidence),
     }))
     .filter((entry) => entry.evidence.length > 0)
+    .sort((a, b) => a.time.localeCompare(b.time))
     .slice(0, 8);
   const patterns = notes.patterns
     .map((pattern) => ({

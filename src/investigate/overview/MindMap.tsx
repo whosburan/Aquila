@@ -11,11 +11,10 @@ import { MindContext, nodeTypes } from "./nodes";
 import "./mindmap.css";
 
 const LEGEND = [
-  { label: "Suspicious", color: "#B3261E", dash: undefined, cap: "butt" as const },
+  { label: "Main trail", color: "#B3261E", dash: undefined, cap: "butt" as const },
   { label: "Transfer", color: "#8A8F96", dash: undefined, cap: "butt" as const },
-  { label: "Same owner, likely", color: "#8A8F96", dash: "4 3", cap: "butt" as const },
-  { label: "Mention", color: "#8A8F96", dash: "0.1 3.2", cap: "round" as const },
-  { label: "Web hit", color: "#8A8F96", dash: "6 3", cap: "butt" as const },
+  { label: "Post on X", color: "#8A8F96", dash: "0.1 3.2", cap: "round" as const },
+  { label: "Web source", color: "#8A8F96", dash: "6 3", cap: "butt" as const },
 ];
 
 function toSel(kind: string, id: string): Sel {

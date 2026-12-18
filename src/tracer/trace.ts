@@ -9,9 +9,10 @@ import {
 } from "@/contracts/types";
 import { loadAddressActivity, type ParsedTransfer } from "@/adapters/blockscout";
 import type { AdapterDeps, ApiBudget } from "@/adapters/deps";
+import { lookupBitcoin } from "@/labels/bitcoin";
 import { lookupLabel } from "@/labels/lookup";
-import { bestBridgeMatch } from "@/tracer/bridge";
-import { isTxHash, selectCounterparties, type Flow } from "@/tracer/select";
+import { bestBridgeMatch, type BridgeMatch } from "@/tracer/bridge";
+import { isTxHash, selectCounterparties, type Flow, type Follow } from "@/tracer/select";
 
 export interface TraceResult {
   nodes: CaseNode[];
@@ -26,7 +27,18 @@ export interface TraceDeps {
   lookup?: (input: { chain: Chain; address: string }) => LookupLabelResult | null;
   budget?: ApiBudget;
   apiKey?: string;
+  /** Leaves room on the board for articles and posts. */
+  maxNodes?: number;
+  /** Stop opening new wallets at this time, in epoch milliseconds. */
+  deadline?: number;
+  /** Called as each wallet is read, so the board can build live. */
+  onProgress?: (graph: { nodes: CaseNode[]; edges: CaseEdge[] }) => void;
 }
+
+/** Wallets read at the same time. */
+const PARALLEL = 5;
+/** Transaction hashes kept on one line of the board. */
+const MAX_RECEIPTS = 25;
 
 const TERMINAL = new Set<LabelCategory>(["exchange", "bridge", "mixer", "defi", "sanctioned"]);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
@@ -37,6 +49,10 @@ interface Job {
   address: string;
   depth: number;
   seed: boolean;
+  follow: Follow;
+  /** Money can't leave before it arrives, so only transfers from here on count, or up to here going back. */
+  from?: number;
+  until?: number;
   scoreUsd: number | null;
   scoreValue: number;
   tie: number;
@@ -59,15 +75,16 @@ export async function trace(
   const address = input.address.toLowerCase();
   const chains = uniqueChains(input.chains);
 
+  const maxNodes = Math.min(deps.maxNodes ?? LIMITS.maxNodes, LIMITS.maxNodes);
+
   const nodes = new Map<string, CaseNode>();
   const edges: CaseEdge[] = [];
-  const edgeIds = new Set<string>();
+  const edgeFlows = new Map<string, Flow[]>();
   const flowsByNode = new Map<string, Flow[]>();
-  const expanded = new Set<string>();
   const queued = new Set<string>();
   const deadChains = new Set<Chain>();
-  const expansions = new Map<Chain, number>();
-  const jobs: Job[] = [];
+  const failedWallets: string[] = [];
+  let jobs: Job[] = [];
   let tie = 0;
 
   const warnings: string[] = [];
@@ -79,161 +96,200 @@ export async function trace(
     return { nodes: [], edges: [], apiCalls: budget.used, warnings };
   }
 
-  const adapterDeps: AdapterDeps = {
-    fetchImpl: deps.fetchImpl,
-    now,
-    budget,
-    deadChains,
-    apiKey: deps.apiKey,
-  };
+  const adapterDeps: AdapterDeps = { fetchImpl: deps.fetchImpl, now, budget, deadChains, apiKey: deps.apiKey };
+  const outOfTime = () => deps.deadline !== undefined && Date.now() >= deps.deadline;
+  const progress = () => deps.onProgress?.({ nodes: [...nodes.values()], edges: [...edges] });
 
   for (const chain of chains) {
-    if (nodes.size >= LIMITS.maxNodes) break;
-    ensureNode(nodes, lookup, {
-      chain,
-      address,
-      createdAt,
-      addedBy: "tracer",
-      isContract: false,
-    });
-    enqueue(jobs, queued, expanded, {
-      chain,
-      address,
-      depth: 0,
-      seed: true,
-      scoreUsd: null,
-      scoreValue: 0,
-      tie: tie++,
-    });
+    if (nodes.size >= maxNodes) break;
+    ensureNode(nodes, lookup, { chain, address, createdAt, addedBy: "tracer", isContract: false });
+    queued.add(nodeId(chain, address));
+    jobs.push({ chain, address, depth: 0, seed: true, follow: "both", scoreUsd: null, scoreValue: 0, tie: tie++ });
   }
 
-  while (jobs.length > 0) {
-    if (budget.used >= budget.max) break;
-    if (edges.length >= LIMITS.maxEdges) break;
+  progress();
 
-    jobs.sort((a, b) => compareJobs(a, b, expansions));
-    const job = jobs.shift();
-    if (!job) break;
-    const id = nodeId(job.chain, job.address);
-    queued.delete(id);
-    if (expanded.has(id)) continue;
-    expanded.add(id);
-
-    if (job.depth >= depth) continue;
-    const node = nodes.get(id);
-    if (!node || resolveLabel(lookup, job.chain, job.address).terminal) continue;
-    if (deadChains.has(job.chain)) continue;
-
-    expansions.set(job.chain, (expansions.get(job.chain) ?? 0) + 1);
-    const activity = await loadAddressActivity(job.chain, job.address, adapterDeps);
-    const flows = toFlows(activity);
-    flowsByNode.set(id, flows);
-
-    let stop = false;
-    for (const row of selectCounterparties(job.address, flows)) {
-      if (edges.length >= LIMITS.maxEdges) {
-        stop = true;
-        break;
-      }
-      const counterId = nodeId(job.chain, row.address);
-      if (!nodes.has(counterId) && nodes.size >= LIMITS.maxNodes) {
-        stop = true;
-        break;
-      }
+  /** Put one wallet's largest counterparties on the board and queue them for the next hop. */
+  const apply = (job: Job, flows: Flow[], next: Job[]) => {
+    const possible = flows.filter((flow) => flow.timeMs >= (job.from ?? 0) && flow.timeMs <= (job.until ?? Infinity));
+    for (const row of selectCounterparties(job.address, possible, job.follow)) {
+      if (edges.length >= LIMITS.maxEdges) return;
       if (!isTxHash(row.flow.hash)) continue;
+      if (!nodes.has(nodeId(job.chain, row.address)) && nodes.size >= maxNodes) continue;
 
-      const counterpartyIsTo = row.flow.to.toLowerCase() === row.address;
+      const outgoing = row.flow.to === row.address;
       ensureNode(nodes, lookup, {
         chain: job.chain,
         address: row.address,
         createdAt,
         addedBy: "tracer",
-        isContract: counterpartyIsTo ? row.flow.toIsContract : row.flow.fromIsContract,
+        isContract: outgoing ? row.flow.toIsContract : row.flow.fromIsContract,
       });
-      const fromId = nodeId(job.chain, row.flow.from);
-      const toId = nodeId(job.chain, row.flow.to);
-      if (!nodes.has(fromId) || !nodes.has(toId)) continue;
-
-      pushEdge(edges, edgeIds, transferEdge(row.flow, fromId, toId));
-
-      if (job.depth + 1 < depth && !resolveLabel(lookup, job.chain, row.address).terminal) {
-        enqueue(jobs, queued, expanded, {
-          chain: job.chain,
-          address: row.address,
-          depth: job.depth + 1,
-          seed: false,
-          scoreUsd: row.scoreUsd,
-          scoreValue: row.scoreValue,
-          tie: tie++,
-        });
+      const edge = transferEdge(row.flows, nodeId(job.chain, row.flow.from), nodeId(job.chain, row.flow.to));
+      if (!edgeFlows.has(edge.id)) {
+        edgeFlows.set(edge.id, row.flows);
+        edges.push(edge);
       }
+
+      const id = nodeId(job.chain, row.address);
+      if (job.depth + 1 >= depth || queued.has(id) || resolveLabel(lookup, job.chain, row.address).terminal) continue;
+      queued.add(id);
+      next.push({
+        chain: job.chain,
+        address: row.address,
+        depth: job.depth + 1,
+        seed: false,
+        // Money that left keeps being followed forward, money that came in keeps being followed back.
+        follow: outgoing ? "out" : "in",
+        ...(outgoing
+          ? { from: Math.min(...row.flows.map((flow) => flow.timeMs)) }
+          : { until: Math.max(...row.flows.map((flow) => flow.timeMs)) }),
+        scoreUsd: row.scoreUsd,
+        scoreValue: row.scoreValue,
+        tie: tie++,
+      });
     }
-    if (stop) break;
+  };
+
+  while (jobs.length > 0 && jobs[0].depth < depth) {
+    const batch = jobs
+      .filter((job) => !resolveLabel(lookup, job.chain, job.address).terminal || job.seed)
+      .sort(compareJobs);
+    const next: Job[] = [];
+    const loaded: (Flow[] | undefined)[] = [];
+    let applied = 0;
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < batch.length) {
+        const index = cursor++;
+        const job = batch[index];
+        if (budget.used >= budget.max || outOfTime() || deadChains.has(job.chain)) loaded[index] = [];
+        else {
+          const { rows, failed } = await loadAddressActivity(job.chain, job.address, adapterDeps, {
+            first: job.seed,
+            maxPages: job.seed ? 3 : undefined,
+          });
+          if (failed && !deadChains.has(job.chain)) failedWallets.push(job.address);
+          loaded[index] = toFlows(rows);
+          flowsByNode.set(nodeId(job.chain, job.address), loaded[index]);
+        }
+        // Wallets finish in any order, but go on the board in order, so a run is repeatable.
+        for (; loaded[applied]; applied += 1) apply(batch[applied], loaded[applied]!, next);
+        progress();
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, batch.length) }, worker));
+    jobs = next;
   }
 
-  await huntBridges({
-    chains,
-    nodes,
-    edges,
-    edgeIds,
-    flowsByNode,
-    budget,
-    deadChains,
-    lookup,
-    createdAt,
-    adapterDeps,
-  });
+  const graph = { nodes, edges, edgeFlows, lookup, createdAt, maxNodes };
+  followIntoBitcoin(graph);
+  progress();
+  if (!outOfTime()) await huntBridges({ ...graph, chains, flowsByNode, budget, deadChains, adapterDeps });
 
   for (const chain of deadChains) warnings.push(`${chain} Blockscout request failed`);
+  for (const wallet of failedWallets) warnings.push(`Blockscout could not read ${shortAddress(wallet)}, skipped`);
+  if (outOfTime()) warnings.push("time limit reached, smaller flows were not followed");
 
   return { nodes: [...nodes.values()], edges, apiCalls: budget.used, warnings };
 }
 
-async function huntBridges(input: {
-  chains: Chain[];
+interface Graph {
   nodes: Map<string, CaseNode>;
   edges: CaseEdge[];
-  edgeIds: Set<string>;
-  flowsByNode: Map<string, Flow[]>;
-  budget: ApiBudget;
-  deadChains: Set<Chain>;
+  edgeFlows: Map<string, Flow[]>;
   lookup: (input: { chain: Chain; address: string }) => LookupLabelResult | null;
   createdAt: string;
-  adapterDeps: AdapterDeps;
-}): Promise<void> {
-  const triggers = input.edges.filter((edge) => edge.kind === "transfer");
+  maxNodes: number;
+}
 
-  for (const edge of triggers) {
+/**
+ * A THORChain or MAYAChain deposit names the Bitcoin address to pay. That is the sender's own
+ * instruction, recorded onchain, but the payout happens on another chain, so it stays a guess.
+ */
+function followIntoBitcoin(graph: Graph): void {
+  for (const edge of [...graph.edges]) {
+    const byDestination = new Map<string, Flow[]>();
+    for (const flow of graph.edgeFlows.get(edge.id) ?? []) {
+      if (!flow.bitcoinDestination) continue;
+      byDestination.set(flow.bitcoinDestination, [...(byDestination.get(flow.bitcoinDestination) ?? []), flow]);
+    }
+    for (const [address, flows] of byDestination) {
+      const id = `bitcoin:${address}`;
+      if (graph.edges.length >= LIMITS.maxEdges) return;
+      if (!graph.nodes.has(id)) {
+        if (graph.nodes.size >= graph.maxNodes) continue;
+        const label = lookupBitcoin(address);
+        graph.nodes.set(id, {
+          id,
+          kind: "wallet",
+          address,
+          title: label?.name ?? shortAddress(address),
+          ...(label ? { label } : {}),
+          meta: { network: "bitcoin" },
+          addedBy: "bridge-hunter",
+          createdAt: graph.createdAt,
+        });
+      }
+      const total = sum(flows);
+      graph.edges.push({
+        id: `swap:${edge.from}:${address}`,
+        from: edge.to,
+        to: id,
+        kind: "inference",
+        amount: { value: total.value, token: flows[0].token, ...(total.usd != null ? { usd: total.usd } : {}) },
+        time: total.time,
+        evidence: receipts(flows).map((item, index) =>
+          index === 0 ? { ...item, quote: `The swap memo asks for Bitcoin to be sent to ${address}` } : item,
+        ),
+        confidence: 0.95,
+        status: "proposed",
+        addedBy: "bridge-hunter",
+      });
+    }
+  }
+}
+
+async function huntBridges(
+  input: Graph & {
+    chains: Chain[];
+    flowsByNode: Map<string, Flow[]>;
+    budget: ApiBudget;
+    deadChains: Set<Chain>;
+    adapterDeps: AdapterDeps;
+  },
+): Promise<void> {
+  for (const edge of input.edges.filter((item) => item.kind === "transfer")) {
     if (input.edges.length >= LIMITS.maxEdges) return;
     const bridgeNode = input.nodes.get(edge.to);
     const sourceNode = input.nodes.get(edge.from);
     if (bridgeNode?.label?.category !== "bridge") continue;
     if (!sourceNode?.address || !sourceNode.chain) continue;
-
-    const sourceFlow = findFlow(input.flowsByNode, edge);
-    if (!sourceFlow) continue;
+    const deposits = (input.edgeFlows.get(edge.id) ?? []).filter((flow) => !flow.bitcoinDestination);
+    if (deposits.length === 0) continue;
 
     for (const chain of input.chains) {
       if (chain === sourceNode.chain || input.deadChains.has(chain)) continue;
       const senderKey = nodeId(chain, sourceNode.address);
       if (input.flowsByNode.has(senderKey)) continue;
       if (input.budget.used >= input.budget.max) break;
-      const activity = await loadAddressActivity(chain, sourceNode.address, input.adapterDeps);
-      input.flowsByNode.set(senderKey, toFlows(activity));
+      const { rows } = await loadAddressActivity(chain, sourceNode.address, input.adapterDeps, { maxPages: 1 });
+      input.flowsByNode.set(senderKey, toFlows(rows));
     }
 
     const candidates = input.chains
       .filter((chain) => chain !== sourceNode.chain)
       .flatMap((chain) => flowsOnChain(input.flowsByNode, chain));
-    const match = bestBridgeMatch({
-      source: sourceFlow,
-      sender: sourceNode.address,
-      candidates,
-    });
-    if (!match || !isTxHash(match.flow.hash)) continue;
+    let best: { source: Flow; match: BridgeMatch } | null = null;
+    for (const source of deposits) {
+      const match = bestBridgeMatch({ source, sender: sourceNode.address, candidates });
+      if (match && isTxHash(match.flow.hash) && (!best || match.confidence > best.match.confidence)) best = { source, match };
+    }
+    if (!best) continue;
 
+    const { source, match } = best;
     const destId = nodeId(match.flow.chain, match.flow.to);
-    if (!input.nodes.has(destId) && input.nodes.size >= LIMITS.maxNodes) continue;
+    if (!input.nodes.has(destId) && input.nodes.size >= input.maxNodes) continue;
     ensureNode(input.nodes, input.lookup, {
       chain: match.flow.chain,
       address: match.flow.to,
@@ -241,12 +297,8 @@ async function huntBridges(input: {
       addedBy: "bridge-hunter",
       isContract: match.flow.toIsContract,
     });
-
-    pushEdge(
-      input.edges,
-      input.edgeIds,
-      inferenceEdge(bridgeNode, destId, sourceFlow, match.flow, match.confidence),
-    );
+    const guess = inferenceEdge(bridgeNode, destId, source, match.flow, match.confidence);
+    if (!input.edges.some((item) => item.id === guess.id)) input.edges.push(guess);
   }
 }
 
@@ -296,42 +348,36 @@ function flowsOnChain(flowsByNode: Map<string, Flow[]>, chain: Chain): Flow[] {
   return rows;
 }
 
-function findFlow(flowsByNode: Map<string, Flow[]>, edge: CaseEdge): Flow | null {
-  const ref = edge.evidence.find((item) => item.type === "tx")?.ref;
-  if (!ref) return null;
-  for (const flows of flowsByNode.values()) {
-    const found = flows.find(
-      (flow) =>
-        flow.hash === ref &&
-        (edge.amount == null || (flow.token === edge.amount.token && flow.value === edge.amount.value)),
-    );
-    if (found) return found;
-  }
-  return null;
+/** Totals for one line on the board. Blockscout amounts are exact, the sum is rounded to 6 decimals. */
+function sum(flows: Flow[]): { value: string; usd?: number; time: string } {
+  const value = flows.length === 1 ? flows[0].value : String(Number(flows.reduce((n, f) => n + f.valueNum, 0).toFixed(6)));
+  const priced = flows.every((flow) => flow.usd != null);
+  const usd = priced ? Math.round(flows.reduce((n, f) => n + (f.usd ?? 0), 0) * 100) / 100 : undefined;
+  const first = flows.reduce((best, flow) => (flow.timeMs < best.timeMs ? flow : best));
+  return { value, time: first.time, ...(usd != null ? { usd } : {}) };
 }
 
-function transferEdge(flow: Flow, fromId: string, toId: string): CaseEdge {
+function receipts(flows: Flow[]): CaseEdge["evidence"] {
+  const hashes = new Map(flows.map((flow) => [flow.hash, flow]));
+  return [...hashes.values()]
+    .slice(0, MAX_RECEIPTS)
+    .map((flow) => ({ type: "tx", ref: flow.hash, date: flow.time.slice(0, 10) }));
+}
+
+/** One line per pair of wallets: the total of every transfer, with each transaction as a receipt. */
+function transferEdge(flows: Flow[], fromId: string, toId: string): CaseEdge {
+  const total = sum(flows);
   return {
-    id: `transfer:${flow.hash}:${flow.from}:${flow.to}:${flow.token}`,
+    id: `transfer:${fromId}:${toId}:${flows[0].token}`,
     from: fromId,
     to: toId,
     kind: "transfer",
-    amount: {
-      value: flow.value,
-      token: flow.token,
-      ...(flow.usd != null ? { usd: flow.usd } : {}),
-    },
-    time: flow.time,
-    evidence: [{ type: "tx", ref: flow.hash, date: flow.time.slice(0, 10) }],
+    amount: { value: total.value, token: flows[0].token, ...(total.usd != null ? { usd: total.usd } : {}) },
+    time: total.time,
+    evidence: receipts(flows),
     status: "proposed",
     addedBy: "tracer",
   };
-}
-
-function pushEdge(edges: CaseEdge[], edgeIds: Set<string>, edge: CaseEdge): void {
-  if (edgeIds.has(edge.id) || edges.length >= LIMITS.maxEdges) return;
-  edgeIds.add(edge.id);
-  edges.push(edge);
 }
 
 function ensureNode(
@@ -375,21 +421,10 @@ function resolveLabel(
   return { terminal, label: found };
 }
 
-function enqueue(jobs: Job[], queued: Set<string>, expanded: Set<string>, job: Job): void {
-  const id = nodeId(job.chain, job.address);
-  if (expanded.has(id) || queued.has(id)) return;
-  queued.add(id);
-  jobs.push(job);
-}
-
-function compareJobs(a: Job, b: Job, expansions: Map<Chain, number>): number {
-  if (a.seed !== b.seed) return a.seed ? -1 : 1;
+function compareJobs(a: Job, b: Job): number {
   if (a.scoreUsd != null && b.scoreUsd != null && a.scoreUsd !== b.scoreUsd) return b.scoreUsd - a.scoreUsd;
   if ((a.scoreUsd != null) !== (b.scoreUsd != null)) return a.scoreUsd != null ? -1 : 1;
   if (a.scoreValue !== b.scoreValue) return b.scoreValue - a.scoreValue;
-  const aExp = expansions.get(a.chain) ?? 0;
-  const bExp = expansions.get(b.chain) ?? 0;
-  if (aExp !== bExp) return aExp - bExp;
   return a.tie - b.tie;
 }
 
@@ -397,6 +432,8 @@ function toFlows(rows: ParsedTransfer[]): Flow[] {
   const flows: Flow[] = [];
   for (const row of rows) {
     if (!row.to || !isTxHash(row.hash)) continue;
+    // A token nobody prices is usually a scam airdrop, often one named "ETH" or "USDT".
+    if (row.tokenAddress && row.usd == null) continue;
     const timeMs = Date.parse(row.time);
     const valueNum = Number(row.value);
     if (!Number.isFinite(timeMs) || !Number.isFinite(valueNum)) continue;
@@ -413,6 +450,7 @@ function toFlows(rows: ParsedTransfer[]): Flow[] {
       ...(row.usd != null ? { usd: row.usd } : {}),
       fromIsContract: row.fromIsContract,
       toIsContract: row.toIsContract,
+      ...(row.bitcoinDestination ? { bitcoinDestination: row.bitcoinDestination } : {}),
     });
   }
   return flows;
@@ -422,8 +460,7 @@ function nodeId(chain: Chain, address: string): string {
   return `${chain}:${address.toLowerCase()}`;
 }
 
-function shortAddress(address: string): string {
-  const value = address.toLowerCase();
+function shortAddress(value: string): string {
   return `${value.slice(0, 6)}…${value.slice(-4)}`;
 }
 

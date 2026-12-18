@@ -107,7 +107,10 @@ export function applyEvent(state: CaseView, payload: SsePayload): CaseView {
 }
 
 function addNode(state: CaseView, node: CaseNode | undefined): CaseView {
-  if (!node?.id || state.nodes.some((row) => row.id === node.id)) return state;
+  if (!node?.id) return state;
+  // A card is sent again when an agent learns more about it.
+  if (state.nodes.some((row) => row.id === node.id))
+    return { ...state, nodes: state.nodes.map((row) => (row.id === node.id ? node : row)) };
   return {
     ...state,
     seed: seedFromNode(state, node),

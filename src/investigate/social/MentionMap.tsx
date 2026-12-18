@@ -17,7 +17,6 @@ import "@xyflow/react/dist/style.css";
 import type { Investigation, Post, Risk } from "../types";
 import { EmptyState, MonoAddr, shortAddr } from "../ui";
 import {
-  formatReach,
   layoutMentionMap,
   NODE_SIZE,
   stanceLabel,
@@ -122,7 +121,6 @@ const AccountNode = memo(function AccountNode({ data }: NodeProps): JSX.Element 
   const handle = String(data.handle ?? "unknown account");
   const platform = isPlatform(data.platform) ? data.platform : "forum";
   const stance = isStance(data.stance) ? data.stance : "neutral";
-  const reach = typeof data.reach === "number" ? data.reach : 0;
   const active = graph?.activeHandle === handleKey;
   const dim = Boolean(graph?.activeHandle) && !active;
   const platformName = platform === "x" ? "X" : platform.charAt(0).toUpperCase() + platform.slice(1);
@@ -144,7 +142,6 @@ const AccountNode = memo(function AccountNode({ data }: NodeProps): JSX.Element 
           <span className={`soc-map-stance is-${stance}`}>{stanceLabel(stance)}</span>
         </span>
         <span className="soc-map-handle">{handle}</span>
-        <span className="soc-map-reach">{formatReach(reach)} reach</span>
       </button>
     </div>
   );
@@ -327,8 +324,8 @@ export function MentionMap({
     <GraphContext.Provider value={graph}>
       <div className="soc-map-canvas">
         <p className="sr-only">
-          Accounts sit on the outer ring and point to the wallets they mention. Thicker lines mean higher reach.
-          Flagging posts use a red line.
+          Accounts sit on the outer ring and point to the wallets they mention.
+          Posts from accounts we know use a red line.
         </p>
         <ReactFlowProvider>
           <Flow nodes={nodes} edges={edges} />
@@ -337,15 +334,11 @@ export function MentionMap({
         <ul className="soc-legend" aria-label="Line legend">
           <li>
             <span className="soc-swatch" aria-hidden="true" />
-            Mention
+            Weak source
           </li>
           <li>
             <span className="soc-swatch is-flag" aria-hidden="true" />
-            Flagging
-          </li>
-          <li>
-            <span className="soc-swatch is-thick" aria-hidden="true" />
-            Higher reach
+            Known source
           </li>
         </ul>
       </div>

@@ -52,7 +52,8 @@ test("source lookup failures return verified false", async () => {
     const deps = { fetchImpl, apiKey: "test-key" };
     assert.deepEqual(await getContractSource({ chain: "arbitrum", address }, deps), { verified: false });
     assert.deepEqual(await getContractSource({ chain: "arbitrum", address }, deps), { verified: false });
-    assert.equal(calls, 1, item.name);
+    // An outage is asked again, an answer is not.
+    assert.equal(calls, item.name === "http" ? 2 : 1, item.name);
   }
 
   const address = randomAddress();

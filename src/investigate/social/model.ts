@@ -85,9 +85,9 @@ export function displayHandle(handle: string): string {
 }
 
 export function stanceLabel(stance: Post["stance"]): string {
-  if (stance === "flagging") return "Flagging";
+  if (stance === "flagging") return "Known source";
   if (stance === "promoting") return "Promoting";
-  return "Neutral";
+  return "Weak source";
 }
 
 export function formatReach(reach: number): string {
