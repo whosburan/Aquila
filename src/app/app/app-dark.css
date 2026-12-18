@@ -41,6 +41,36 @@
 :root[data-theme="dark"] .inv-shell .tb-page-body > p {
     color: #b2b2b2
 }
+:root[data-theme="dark"] .inv-shell .tb-card {
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    color: #b2b2b2
+}
+:root[data-theme="dark"] .inv-shell .tb-card strong {
+    color: #ededed
+}
+:root[data-theme="dark"] .inv-shell .tb-card:hover {
+    border-color: #5c5c5c
+}
+:root[data-theme="dark"] .inv-shell .tb-card:focus-visible {
+    outline: 2px solid #5c5c5c
+}
+:root[data-theme="dark"] .inv-shell .tb-card-tag {
+    background: #d4d4d4;
+    color: #0a0a0a
+}
+:root[data-theme="dark"] .inv-shell .tb-card-end {
+    color: #999999
+}
+:root[data-theme="dark"] .inv-shell .tb-card-end > span {
+    color: #ededed
+}
+:root[data-theme="dark"] .inv-shell .tb-card-new {
+    border: 1.5px dashed #5c5c5c
+}
+:root[data-theme="dark"] .inv-shell .tb-card-new svg {
+    color: #ededed
+}
 :root[data-theme="dark"] .inv-shell .tb-page .tb-form button {
     border-color: #5c5c5c;
     background: #d4d4d4;

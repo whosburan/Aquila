@@ -1005,6 +1005,16 @@ body {
 .tb-page-body { max-width: 640px; padding-top: 8vh; margin: 0 auto; }
 .tb-page-body h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
 .tb-page-body > p { margin: 0 0 24px; color: #4d4d4d; font-size: 15px; line-height: 1.6; }
+.tb-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 32px; }
+.tb-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; color: #4d4d4d; font: inherit; font-size: 14px; line-height: 1.55; text-align: left; text-decoration: none; cursor: pointer; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.tb-card strong { color: #0a0a0a; font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+.tb-card:hover { border-color: #0a0a0a; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+.tb-card:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 3px; }
+.tb-card-tag { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #0a0a0a; color: #fff; font-size: 12px; font-weight: 500; }
+.tb-card-end { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; color: #666; font-size: 13px; }
+.tb-card-end > span { color: #0a0a0a; font-weight: 500; }
+.tb-card-new { align-items: center; justify-content: center; min-height: 180px; border: 1.5px dashed #a3a3a3; background: transparent; text-align: center; }
+.tb-card-new svg { color: #0a0a0a; }
 .tb-page input { height: 46px; font-size: 14px; }
 .tb-page .tb-form button { height: 46px; padding: 0 22px; border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
 .tb-dialog { width: min(400px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; color: #0a0a0a; text-align: left; }
