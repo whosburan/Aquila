@@ -29,6 +29,10 @@ function notify(caseId: string, payload: SsePayload) {
   }
 }
 
+/**
+ * Every write below starts its transaction with `immediate`, which takes the write lock first. One
+ * that reads first and then writes fails at once when another process wrote in between.
+ */
 function writeEvent(caseId: string, payload: SsePayload) {
   const db = database();
   const row = db.prepare("SELECT COALESCE(MAX(seq), 0) AS seq FROM events WHERE case_id = ?").get(caseId) as {
@@ -45,7 +49,7 @@ export function appendEvent(caseId: string, payload: SsePayload): void {
   const db = database();
   db.transaction(() => {
     writeEvent(caseId, payload);
-  })();
+  }).immediate();
   notify(caseId, payload);
 }
 
@@ -111,7 +115,7 @@ export function copyCase(seed: CaseSeed, events: SsePayload[]): string {
       else if (payload.event === "case.done") appendEvent(id, { ...payload, data: { ...payload.data, caseId: id } });
       else appendEvent(id, payload);
     }
-  })();
+  }).immediate();
   return id;
 }
 
@@ -188,7 +192,7 @@ export function saveNode(caseId: string, node: CaseNode): void {
       "INSERT INTO nodes (case_id, id, json) VALUES (?, ?, ?) ON CONFLICT(case_id, id) DO UPDATE SET json = excluded.json",
     ).run(caseId, node.id, JSON.stringify(node));
     writeEvent(caseId, payload);
-  })();
+  }).immediate();
   notify(caseId, payload);
 }
 
@@ -211,7 +215,7 @@ export function saveEdge(caseId: string, edge: CaseEdge): void {
   db.transaction(() => {
     db.prepare("INSERT INTO edges (case_id, id, json) VALUES (?, ?, ?)").run(caseId, edge.id, JSON.stringify(edge));
     writeEvent(caseId, payload);
-  })();
+  }).immediate();
   notify(caseId, payload);
 }
 
@@ -226,7 +230,7 @@ export function replaceEdge(caseId: string, edge: CaseEdge): void {
       .run(JSON.stringify(edge), caseId, edge.id);
     if (result.changes === 0) throw new Error(`Edge ${edge.id} was not stored`);
     writeEvent(caseId, payload);
-  })();
+  }).immediate();
   notify(caseId, payload);
 }
 
@@ -236,7 +240,7 @@ export function setNotes(caseId: string, notes: CaseNotes): void {
   db.transaction(() => {
     db.prepare("UPDATE cases SET notes_json = ? WHERE id = ?").run(JSON.stringify(notes), caseId);
     writeEvent(caseId, payload);
-  })();
+  }).immediate();
   notify(caseId, payload);
 }
 
