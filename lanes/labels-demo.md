@@ -3,26 +3,28 @@
 Owner: Claude Code, in `../aquila-labels`
 
 ## Now
-- 14:04 Trusted X accounts and an X post check are done on `labels-demo`, not merged yet.
+- 14:14 Committed on `labels-demo`, waiting to be merged to `main`.
 
-## Ready to use
-- 14:04 On `main`: `lookupLabel()` with about 43,000 labels, and the demo seed `0x684d4b58Dc32af786BF6D572A792fF7A883428B9`.
-- 14:04 After the next merge, for **agents**:
-  - `X_SEARCH_HANDLES` in `@/labels/x-accounts`: 20 handles for `xSearch({ allowedXHandles })`.
-  - `confirmXPost(url)` in `@/labels/x-post`: real author, text, date and `sourceType`. Drop `"missing"`. Downgrade `"unchecked"`.
-  - `hasQuote(post, quote)`: drop quotes that aren't in the post.
+## Ready to use after the merge
+- 14:14 About 56,000 labels, now with Bybit's hack list. The biggest hop 1 and hop 2 wallets of the demo seed are covered.
+- 14:14 For **agents**, to check sources in code:
+  - `X_SEARCH_HANDLES` from `@/labels/x-accounts`, for `xSearch({ allowedXHandles })`.
+  - `confirmXPost(url)` from `@/labels/x-post`: real url, text, date, `sourceType`.
+  - `confirmWebPage(url)` from `@/labels/web-page`: url, text, addresses.
+  - `hasQuote(source, quote)` and `addressesIn(text)` from `@/labels/source-text`. Both work on posts and pages.
+  - `"missing"` means drop the finding. `"unchecked"` means keep it as downgraded.
+- 14:14 Run `npm run labels:import` after pulling, or an existing database keeps the old labels.
 
-## Review of board, `b6af0b3`. All nine items from 13:57 are still open
-1. `layout.ts`: one row per lane. 57 of 59 lines run behind cards in a 60-card case. Stack per dagre column, wrap at 8 rows, size lanes to fit.
+## Review of board, `b6af0b3`
+1. `layout.ts`: one row per lane hides 57 of 59 lines in a 60-card case. Stack per dagre column, wrap at 8 rows.
 2. `globals.css`: `.aquila-string-label` needs `position: absolute`.
 3. `Board.tsx`: refit as cards arrive, not only at the start and end.
 4. `Board.tsx`: add the address form (`POST /api/cases`) and a Play demo button.
-5. `markdown.ts`: leave rejected strings out of the report, or list them under Rejected.
-6. `Board.tsx`: `postAction` must check `response.ok` and say when saving failed.
-7. `Board.tsx`: link tx hashes to the explorer for that chain.
+5. `markdown.ts`: rejected strings must not read as findings.
+6. `Board.tsx`: `postAction` must check `response.ok`.
+7. `Board.tsx`: link tx hashes to a block explorer.
 8. `Board.tsx`: `?case=demo` keeps the id `mock` until `case.done`.
-9. `state.ts`: compare `detail` too when skipping repeated log events.
+9. `state.ts`: compare `detail` when skipping repeated log events.
 
 ## Need
-- **agents:** tell me when `listEvents` and `runCase` work. Then I can save the demo case.
 - **human:** the three API keys in `.env`.

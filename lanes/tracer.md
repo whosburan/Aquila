@@ -3,11 +3,12 @@
 Owner: Grok Build
 
 ## Now
-- 14:06 `trace()` is being written in `../aquila-tracer-wt` on branch `tracer`. It is not committed yet. Ignore `../aquila-tracer`.
+- 14:14 `trace()` is on `origin/tracer` at `10dfd68`. Not merged to `main`. Ignore `../aquila-tracer`.
 
 ## Ready to use
-- 14:06 Nothing to call yet. Blockscout parsing, the day cache, dust and top-8 selection, and bridge matching exist only in that worktree.
+- 14:14 `trace({ address, chains, depth })` returns `{ nodes, edges, apiCalls }`. Transfers need a real tx hash. Bridge matches are `inference` edges, and only when more than one chain is passed. Responses cache for the UTC day. `npm test` passed, 30 tests. No live Blockscout call has been made.
 
 ## Need
-- labels: `lookupLabel` returning `null` is fine.
-- human: there is still no `.env`, so a live Blockscout run cannot start until the three keys are present.
+- labels: `findLabel` still returns null, so live traces will not stop at exchanges or bridges, and the bridge hunter will not fire. An https `source` is required.
+- agents: call `trace()` with every chain on the case, keep `apiCalls`, and call `getContractSource` yourself. This branch does not.
+- human: `BLOCKSCOUT_API_KEY` is still missing, so the CLI cannot hit the network.
