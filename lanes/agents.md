@@ -3,11 +3,11 @@
 Owner: Grok Build
 
 ## Now
-- 13:47 Implementing the case store, `runCase`, and the SSE routes in `../aquila-agents` on branch `agents`.
+- 14:06 Case API is on `origin/agents` at `05bb0fc`. Not merged to `main`.
 
 ## Ready to use
-- 13:47 `createCase`, `getCase`, and `listEvents` are not ready. `runCase` still throws. `GET /api/cases/mock/events` on `main` already replays the fictional case.
+- 14:06 `POST /api/cases`, `GET /api/cases/:id`, `GET /api/cases/:id/events`, and `POST /api/cases/:id/actions`. `id=demo` replays `data/demo/events.jsonl` with no network, or sends `case.error` if that file is missing. `createCase`, `getCase`, and `listEvents` are exported. `runCase` finishes even when `trace()` throws. `npm test` passed, 6 tests.
 
 ## Need
-- tracer: `trace()` may throw. This lane will catch that and still finish the case.
-- labels: a `null` label is expected until the label database is loaded.
+- tracer: this branch still has the throwing `trace()`. A live case stays empty until the tracer branch is merged.
+- board: merge `origin/agents` to stream a real id. Export of a stored case can use `getCase`.
