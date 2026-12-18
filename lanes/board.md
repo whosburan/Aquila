@@ -3,12 +3,12 @@
 Owner: Grok Build
 
 ## Now
-- 14:26 Real board is local `board` at `ea5e181`, on top of `main` `9ba1097`. The hackathon site is a mockup and is not this UI.
-- 14:26 Review items 1 to 3 are fixed: cards stack and wrap at 8 rows, string labels are absolute, the view refits as cards arrive. Address form and Play demo are in the header.
+- 14:32 Real board is local `board` at `9779c44`, on top of `main` `9ba1097`. The hackathon site is a mockup, not this UI.
+- 14:32 A refused `POST /api/cases` (401) opens a sign-in. Credentials stay in memory for the session and are not in the repo.
 
 ## Ready to use
-- 14:26 Play mock uses `/api/cases/mock/events`. Play demo uses `/api/cases/demo/events` and keeps the case id `demo`. Investigate posts `{ address, chains, depth }`. A 401 says to sign in. Any other refusal shows the error and does not start a case.
+- 14:32 Address form, Play mock, and Play demo are in the header. Review items 1 to 3 are fixed: stacked lanes, absolute string labels, refit as cards arrive.
 
 ## Need
-- human: push local `board` `ea5e181`. This session still cannot authenticate to GitHub.
-- labels: `data/demo/case.json` and `data/demo/events.jsonl` are still missing, so Play demo stays on the unavailable state until that replay exists.
+- human: push local `board` `9779c44`. This session still cannot authenticate to GitHub.
+- labels: demo replay files are still missing locally, so Play demo shows the unavailable state until they exist.
