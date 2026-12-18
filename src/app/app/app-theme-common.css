@@ -1,0 +1,105 @@
+/* Parts of the app's look that hold in both themes. scripts/app-dark.mjs appends this file as it is. */
+
+/* Same seal as the landing nav, in place of the line eagle. */
+:root .inv-shell .inv-lockup svg {
+  display: none;
+}
+:root .inv-shell .inv-lockup::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: url("/aquila-logo-512.png") center / contain no-repeat;
+}
+:root .inv-shell .inv-word {
+  font-size: 17px;
+}
+
+/* Narrow screens: the breadcrumb and the buttons each get their own row instead of overlapping. */
+@media (max-width: 899px) {
+  :root .inv-shell .inv-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .inv-shell .inv-top-end {
+    grid-row: 2;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root .inv-shell .inv-search {
+    grid-row: 3;
+  }
+}
+
+/* Light theme: the board canvases are a soft gray, so the white cards on them stand out. */
+:root:not([data-theme="dark"]) .inv-shell .react-flow,
+:root:not([data-theme="dark"]) .inv-shell .aqm,
+:root:not([data-theme="dark"]) .inv-shell .aqm .react-flow__renderer,
+:root:not([data-theme="dark"]) .inv-shell .aqm .react-flow__pane {
+  --xy-background-color: #f4f4f5;
+  --xy-background-pattern-dots-color: #dcdcdf;
+  background-color: #f4f4f5;
+}
+:root:not([data-theme="dark"]) .inv-shell .react-flow {
+  --surface: #f4f4f5;
+  --dot: #dcdcdf;
+  --board-grid: radial-gradient(#dcdcdf 1px, transparent 1px);
+}
+:root:not([data-theme="dark"]) .inv-shell [style*="background-color: rgb(250, 250, 250)"],
+:root:not([data-theme="dark"]) .inv-shell .react-flow__background {
+  background-color: #f4f4f5 !important;
+}
+:root:not([data-theme="dark"]) .inv-shell [style*="radial-gradient(rgb(225, 225, 225)"] {
+  background-color: #f4f4f5 !important;
+  background-image: radial-gradient(#dcdcdf 1px, transparent 1px) !important;
+}
+:root:not([data-theme="dark"]) .inv-shell .react-flow__background circle {
+  fill: #dcdcdf;
+}
+
+/* Light theme: web-source, list and bridge cards in neutral gray instead of amber, green and brown. */
+:root:not([data-theme="dark"]) .inv-shell .aqm-node[data-tone="sanctions"],
+:root:not([data-theme="dark"]) .inv-shell .aqm-node[data-kind="cluster"],
+:root:not([data-theme="dark"]) .inv-shell .aqm-node[data-kind="wallet"][data-icon="bridge"] {
+  --edge: #c4c7cc;
+  --face: #fff;
+  --chip: #f2f3f4;
+  --chip-ink: #4d4d4d;
+}
+
+/* Light theme: the trace field is one control with the button inside, as in dark mode. */
+:root:not([data-theme="dark"]) .inv-shell .tb-form {
+  gap: 0;
+  padding: 3px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #fff;
+}
+:root:not([data-theme="dark"]) .inv-shell .tb-form:focus-within {
+  border-color: #6b6f76;
+  box-shadow: 0 0 0 3px rgba(107, 111, 118, 0.15);
+}
+:root:not([data-theme="dark"]) .inv-shell .tb-form input {
+  border: 0;
+  background: transparent;
+}
+:root:not([data-theme="dark"]) .inv-shell .tb-form input:focus-visible {
+  box-shadow: none;
+}
+:root:not([data-theme="dark"]) .inv-shell .tb-form button {
+  border: 0;
+  background: #0a0a0a;
+  color: #fff;
+}
+:root:not([data-theme="dark"]) .inv-shell .tb-form button:hover {
+  background: #262626;
+}
+:root .inv-shell .tb-bar .tb-form input,
+:root .inv-shell .tb-bar .tb-form button {
+  height: 28px;
+}
+:root .inv-shell .tb-page .tb-form input,
+:root .inv-shell .tb-page .tb-form button {
+  height: 40px;
+}

@@ -1,4 +1,4 @@
-/* Hand-written part of the app's dark theme. scripts/app-dark.mjs appends it to app-dark.css. */
+/* Hand-written part of the app's dark theme. scripts/app-dark.mjs scopes it to [data-theme="dark"] and appends it to app-dark.css. */
 
 /* The app's shared colour tokens, dark, matching the landing page. */
 :root .inv-shell {
@@ -36,22 +36,6 @@
 :root .inv-shell ::selection {
   background: #3a3d42;
   color: #fff;
-}
-
-/* Same seal as the landing nav, in place of the line eagle. */
-:root .inv-shell .inv-lockup svg {
-  display: none;
-}
-:root .inv-shell .inv-lockup::before {
-  content: "";
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: url("/aquila-logo-512.png") center / contain no-repeat;
-}
-:root .inv-shell .inv-word {
-  font-size: 17px;
 }
 
 /* Buttons like the landing: light filled primary, dark bordered secondary. */
@@ -237,8 +221,8 @@
 }
 
 /* No white page showing past the app frame. */
-html:has(.inv-shell),
-html:has(.inv-shell) body {
+html[data-theme="dark"]:has(.inv-shell),
+html[data-theme="dark"]:has(.inv-shell) body {
   background: #000;
 }
 
@@ -262,22 +246,6 @@ html:has(.inv-shell) body {
 }
 :root .inv-shell .aqm-node:hover {
   --face: #2c2d33;
-}
-
-/* Narrow screens: the breadcrumb and the buttons each get their own row instead of overlapping. */
-@media (max-width: 899px) {
-  :root .inv-shell .inv-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  :root .inv-shell .inv-top-end {
-    grid-row: 2;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  :root .inv-shell .inv-search {
-    grid-row: 3;
-  }
 }
 
 /* The board canvases (overview, money flow, mention map, web sources) are graphite, so the cards on them stand out.
