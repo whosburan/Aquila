@@ -97,8 +97,14 @@ export function caseToMarkdown(caseFile: Case): string {
   lines.push("## Cards", "");
   for (const node of caseFile.nodes) lines.push(...nodeSection(node));
 
+  const visible = caseFile.edges.filter((edge) => edge.status !== "rejected");
+  const rejected = caseFile.edges.filter((edge) => edge.status === "rejected");
   lines.push("## Strings", "");
-  for (const edge of caseFile.edges) lines.push(...edgeSection(edge, titles));
+  for (const edge of visible) lines.push(...edgeSection(edge, titles));
+  if (rejected.length) {
+    lines.push("## Rejected", "");
+    for (const edge of rejected) lines.push(...edgeSection(edge, titles));
+  }
 
   if (caseFile.log.length) {
     lines.push("## Log", "");

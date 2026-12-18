@@ -73,14 +73,19 @@ export function applySse(state: BoardState, name: SseEventName, data: unknown): 
     if (!record || !record.event || typeof record.event !== "object") return state;
     const event = record.event as AgentEvent;
     if (!event.agent || !event.action) return state;
-    const seen = state.log.some((item) => item.at === event.at && item.agent === event.agent && item.action === event.action);
+    const seen = state.log.some(
+      (item) =>
+        item.at === event.at &&
+        item.agent === event.agent &&
+        item.action === event.action &&
+        item.detail === event.detail,
+    );
     if (seen) return state;
     return { ...state, log: [...state.log, event] };
   }
   if (name === "case.done") {
     const stats = record?.stats as BoardState["stats"];
-    const caseId = typeof record?.caseId === "string" ? record.caseId : state.caseId;
-    return { ...state, done: true, caseId, stats, error: undefined };
+    return { ...state, done: true, stats, error: undefined };
   }
   if (name === "case.error") {
     const message = typeof record?.message === "string" ? record.message : "The case stream failed.";
