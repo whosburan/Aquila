@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { classifyEthLabel, isExploitTag, mergeLabels, phishingName } from "./classify";
+import { classifyEthLabel, dropKnownVenues, isExploitTag, mergeLabels, phishingName } from "./classify";
 import { parseCsv, toCsv } from "./csv";
 
 const A = "0x684d4b58Dc32af786BF6D572A792fF7A883428B9";
@@ -53,6 +53,14 @@ test("sanctions outrank other labels, and bad rows are dropped", () => {
   assert.deepEqual(merged.map((r) => [r.address, r.name]), [[A.toLowerCase(), "OFAC"]]);
 });
 
+test("a listed address that is a known venue keeps the venue's name", () => {
+  const listed = [A, "0x28C6c06298d514Db089934071355E5743bf21d60"].map((address) => ({
+    address, chain: "ethereum" as const, name: "listed", category: "exploiter" as const, source: "bybit",
+  }));
+  const known = [{ ...listed[1], address: listed[1].address.toLowerCase(), name: "Binance 14", category: "exchange" as const }];
+  assert.deepEqual(dropKnownVenues(listed, known).map((r) => r.address), [A]);
+});
+
 test("a fresh clone can look up labels without an import", async () => {
   const home = process.cwd();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aquila-labels-"));
@@ -63,6 +71,8 @@ test("a fresh clone can look up labels without an import", async () => {
     const seed = lookupLabel({ chain: "ethereum", address: A });
     assert.equal(seed?.category, "exploiter");
     assert.equal(seed?.source, "https://www.ic3.gov/PSA/2025/PSA250226");
+    const hop = lookupLabel({ chain: "ethereum", address: "0x8b62111bd342c352daf453ccd0676833c0a31ca1" });
+    assert.equal(hop?.source, "https://hackscan.hackbounty.io/public/hack-address.json");
     const router = lookupLabel({ chain: "ethereum", address: "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146" });
     assert.equal(router?.category, "bridge");
     assert.equal(lookupLabel({ chain: "base", address: "0x1234567890123456789012345678901234567890" }), null);

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findXAccount, X_ACCOUNTS, X_SEARCH_HANDLES } from "./x-accounts";
-import { confirmXPost, hasQuote, xPostId } from "./x-post";
+import { hasQuote } from "./source-text";
+import { confirmXPost, xPostId } from "./x-post";
 
 const reply = (status: number, body: unknown = {}) =>
   (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;

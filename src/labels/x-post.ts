@@ -1,4 +1,5 @@
 import type { SourceType } from "@/contracts/types";
+import { plainText } from "./source-text";
 import { findXAccount } from "./x-accounts";
 
 export interface XPost {
@@ -21,17 +22,6 @@ export function xPostId(link: string): string | null {
   } catch {
     return null;
   }
-}
-
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", mdash: "—", nbsp: " " };
-
-function plainText(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(#?\w+);/g, (whole, name: string) => ENTITIES[name] ?? whole)
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function isoDate(text: string): string | undefined {
@@ -72,11 +62,4 @@ export async function confirmXPost(
   } catch {
     return "unchecked";
   }
-}
-
-/** True when the quote really appears in the post. Ignores case, spacing and curly quotes. */
-export function hasQuote(post: XPost, quote: string): boolean {
-  const flat = (s: string) =>
-    s.toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…|\.{3}$/g, "").replace(/\s+/g, " ").trim();
-  return flat(quote) !== "" && flat(post.text).includes(flat(quote));
 }
