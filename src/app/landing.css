@@ -177,18 +177,18 @@
 .lp-seal-grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(#262626 1px, transparent 1px);
+  background-image: radial-gradient(#1f1f1f 1px, transparent 1px);
   background-size: 20px 20px;
   mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
-.lp-seal .aq-ascii {
+.lp-hero-bg .aq-ascii {
   position: relative;
   display: grid;
   place-items: center;
   transform-style: preserve-3d;
   will-change: transform;
 }
-.lp-seal .aq-ascii pre {
+.lp-hero-bg .aq-ascii pre {
   margin: 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: clamp(4.5px, 0.78vw, 8.5px);
@@ -197,7 +197,7 @@
   white-space: pre;
   user-select: none;
 }
-.lp-seal .aq-ascii-scan {
+.lp-hero-bg .aq-ascii-scan {
   position: absolute;
   inset: 0 0 auto;
   height: 14%;
@@ -312,10 +312,72 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-in,
   .lp-pill-dot,
-  .lp-seal .aq-ascii-scan {
+  .lp-hero-bg .aq-ascii-scan {
     animation: none;
   }
-  .lp-seal .aq-ascii-scan {
+  .lp-hero-bg .aq-ascii-scan {
     display: none;
   }
+}
+
+/* Seal behind the hero text */
+.lp-hero {
+  overflow: hidden;
+  min-height: 640px;
+  justify-content: center;
+  background: #0a0a0a;
+  color: #fafafa;
+}
+.lp-hero > :not(.lp-hero-bg) {
+  position: relative;
+  z-index: 1;
+}
+.lp-hero-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.lp-hero-bg .aq-ascii {
+  opacity: 0.38;
+}
+.lp-hero-bg .aq-ascii pre {
+  font-size: clamp(5px, 1vw, 11px);
+}
+.lp-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 30% at 50% 50%, rgba(10, 10, 10, 0.75), transparent);
+}
+.lp-hero h1 {
+  color: #fafafa;
+}
+.lp-hero .lp-sub {
+  color: #a3a7ad;
+}
+.lp-hero .lp-pill {
+  border-color: #2e2e2e;
+  color: #c7cacf;
+  background: rgba(10, 10, 10, 0.6);
+}
+.lp-hero .lp-pill:hover {
+  border-color: #8a8f96;
+  color: #fff;
+}
+.lp-hero .lp-plus {
+  color: #3a3a3a;
+}
+.lp-statrow .lp-stats {
+  width: 100%;
+  margin: 0;
+  border-top: 0;
+}
+.lp-hero .tb-form button[type="submit"] {
+  background: #fafafa;
+  color: #0a0a0a;
+}
+.lp-hero .tb-form button[type="submit"]:hover {
+  background: #e8e9eb;
 }

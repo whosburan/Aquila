@@ -86,7 +86,11 @@ export default function Home() {
       </header>
 
       <div className="lp-frame">
-        <section className="lp-hero" aria-labelledby="lp-title">
+        <section className="lp-hero" data-seal-area aria-labelledby="lp-title">
+          <div className="lp-hero-bg" aria-hidden="true">
+            <div className="lp-seal-grid" />
+            <AsciiSeal />
+          </div>
           <Plus className="lp-plus lp-plus-tl" />
           <Plus className="lp-plus lp-plus-tr" />
           <Link href="/app/case/demo" className="lp-pill lp-in" style={{ animationDelay: "0ms" }}>
@@ -106,9 +110,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="lp-seal" data-seal-area aria-label="Aquila seal">
-          <div className="lp-seal-grid" aria-hidden="true" />
-          <AsciiSeal />
+        <section className="lp-statrow" aria-label="The demo case in numbers">
           <ul className="lp-stats">
             {STATS.map((stat, i) => (
               <li key={stat.label} className="lp-in" style={{ animationDelay: `${700 + i * 120}ms` }}>
