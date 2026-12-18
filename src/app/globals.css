@@ -1,26 +1,528 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --aq-bg: #f2f3f5;
+  --aq-card: #fbfbfc;
+  --aq-ink: #1a1d21;
+  --aq-secondary: #5c6570;
+  --aq-hairline: #d8dbe1;
+  --aq-metal: #8e97a3;
+  --aq-rule: #e4e6ea;
+  --aq-shadow: 0 1px 2px rgba(26, 29, 33, 0.06);
+  --font-sans: var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
+  background: var(--aq-bg);
+  color: var(--aq-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+.aquila-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  height: 100%;
+  background: var(--aq-bg);
+  color: var(--aq-ink);
+}
+
+.aquila-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--aq-hairline);
+  background: var(--aq-card);
+}
+
+.aquila-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aquila-mark {
+  display: block;
+  width: 34px;
+  height: 28px;
+  color: #5c6570;
+}
+
+.aquila-brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #1a1d21;
+}
+
+.aquila-case {
+  margin: 0;
+  color: var(--aq-secondary);
+  font-size: 13px;
+}
+
+.aquila-header-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.aquila-header-actions button,
+.aquila-actions button,
+.aquila-panel-bar button {
+  border: 1px solid var(--aq-hairline);
+  background: var(--aq-card);
+  color: var(--aq-ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.aquila-header-actions button:hover,
+.aquila-actions button:hover,
+.aquila-panel-bar button:hover,
+.aquila-chip:hover {
+  border-color: var(--aq-metal);
+}
+
+.aquila-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--aq-hairline);
+}
+
+.aquila-filters div {
+  display: flex;
+  gap: 6px;
+}
+
+.aquila-chip {
+  border: 1px solid var(--aq-hairline);
+  background: var(--aq-card);
+  color: var(--aq-secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.aquila-chip[aria-pressed="true"] {
+  background: var(--aq-ink);
+  border-color: var(--aq-ink);
+  color: var(--aq-card);
+}
+
+.aquila-notice {
+  margin: 0;
+  color: var(--aq-secondary);
+  font-size: 12px;
+}
+
+.aquila-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.aquila-flow {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 480px;
+}
+
+.aquila-flow .react-flow {
+  background: var(--aq-bg);
+}
+
+.react-flow__node-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.react-flow__node-card.selected,
+.react-flow__node-card:focus,
+.react-flow__node-card:focus-visible {
+  box-shadow: none;
+}
+
+.react-flow__controls {
+  border: 1px solid var(--aq-hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--aq-shadow);
+}
+
+.react-flow__controls-button {
+  background: var(--aq-card);
+  border-bottom-color: var(--aq-hairline);
+  fill: var(--aq-secondary);
+}
+
+.aquila-lane-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4600px;
+  height: 980px;
+  pointer-events: none;
+}
+
+.aquila-lane {
+  position: absolute;
+  left: 0;
+  width: 4600px;
+  border-top: 1px solid var(--aq-rule);
+}
+
+.aquila-lane-tags {
+  position: absolute;
+  left: 12px;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.aquila-lane-tags span {
+  position: absolute;
+  left: 0;
+  color: var(--aq-metal);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.aquila-card {
+  width: 220px;
+  min-height: 104px;
+  padding: 10px 12px 8px;
+  background: var(--aq-card);
+  color: var(--aq-ink);
+  border: 1px solid var(--aq-hairline);
+  border-radius: 8px;
+  box-shadow: var(--aq-shadow);
+}
+
+.aquila-card[data-selected="true"] {
+  border-color: var(--aq-metal);
+}
+
+.aquila-card h2 {
+  margin: 4px 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.aquila-card p,
+.aquila-card footer,
+.aquila-card-kicker {
+  margin: 0;
+  color: var(--aq-secondary);
+  font-size: 12px;
+}
+
+.aquila-card-kicker,
+.aquila-card footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.aquila-card footer {
+  margin-top: 8px;
+}
+
+.aquila-badge {
+  display: inline-flex;
+  border: 1px solid var(--aq-hairline);
+  border-radius: 999px;
+  padding: 1px 7px;
+  color: var(--aq-secondary);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.aquila-card .react-flow__handle {
+  width: 6px;
+  height: 6px;
+  background: var(--aq-metal);
+  border: none;
+}
+
+@keyframes aquila-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.aquila-card-in {
+  animation: aquila-in 480ms ease-out;
+}
+
+.aquila-string-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 6px;
+  background: var(--aq-card);
+  border: 1px solid var(--aq-hairline);
+  border-radius: 999px;
+  color: var(--aq-secondary);
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: all;
+}
+
+.aquila-string-label em {
+  font-style: normal;
+  color: var(--aq-metal);
+  letter-spacing: 0.04em;
+}
+
+.aquila-legend {
+  display: flex;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--aq-card);
+  border: 1px solid var(--aq-hairline);
+  border-radius: 8px;
+  box-shadow: var(--aq-shadow);
+  color: var(--aq-secondary);
+  font-size: 12px;
+}
+
+.aquila-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top-width: 2px;
+  border-top-style: solid;
+}
+
+.swatch.fact { border-top-color: #2f343b; }
+.swatch.claim { border-top-color: #6d7580; border-top-style: dashed; }
+.swatch.guess { border-top-color: #a0a7b1; border-top-style: dotted; }
+
+.aquila-panel {
+  width: 340px;
+  overflow: auto;
+  background: var(--aq-card);
+  border-left: 1px solid var(--aq-hairline);
+  padding: 12px 14px 20px;
+}
+
+.aquila-panel-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.aquila-detail h2,
+.aquila-notes h2 {
+  margin: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.aquila-detail h3,
+.aquila-notes h3 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aq-secondary);
+}
+
+.aquila-kicker,
+.aquila-muted {
+  color: var(--aq-secondary);
+  font-size: 12px;
+}
+
+.aquila-detail code,
+.aquila-evidence code,
+.aquila-evidence a {
+  display: block;
+  margin: 4px 0;
+  color: var(--aq-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.aquila-detail dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.aquila-detail dt {
+  color: var(--aq-secondary);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.aquila-detail dd {
+  margin: 2px 0 0;
+}
+
+.aquila-evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aquila-evidence li {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--aq-hairline);
+}
+
+.aquila-evidence span,
+.aquila-evidence time {
+  display: block;
+  color: var(--aq-secondary);
+  font-size: 11px;
+}
+
+.aquila-evidence q {
+  display: block;
+  margin-top: 4px;
+  color: var(--aq-secondary);
+  font-size: 13px;
+  quotes: none;
+}
+
+.aquila-notes ul,
+.aquila-notes p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.aquila-notes ul {
+  padding-left: 18px;
+}
+
+.aquila-notes li {
+  margin: 6px 0;
+}
+
+.aquila-notes time {
+  display: block;
+  color: var(--aq-secondary);
+  font-size: 12px;
+}
+
+.aquila-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.aquila-ticker {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--aq-hairline);
+  color: var(--aq-secondary);
+  font-size: 13px;
+}
+
+.aquila-ticker p,
+.aquila-disclaimer {
+  margin: 0;
+}
+
+.aquila-disclaimer {
+  padding: 0 16px 10px;
+  color: var(--aq-metal);
+  font-size: 11px;
+}
+
+.aquila-print {
+  display: none;
+  white-space: pre-wrap;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1a1d21;
+}
+
+@media (max-width: 800px) {
+  .aquila-header {
+    flex-wrap: wrap;
+  }
+
+  .aquila-stage {
+    flex-direction: column;
+  }
+
+  .aquila-panel {
+    width: 100%;
+    max-height: 42vh;
+    border-left: none;
+    border-top: 1px solid var(--aq-hairline);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aquila-card-in {
+    animation: none;
+  }
+}
+
+@media print {
+  .aquila-header,
+  .aquila-filters,
+  .aquila-stage,
+  .aquila-ticker,
+  .aquila-disclaimer {
+    display: none !important;
+  }
+
+  .aquila-print {
+    display: block;
+  }
+
+  body {
+    background: white;
+  }
 }
