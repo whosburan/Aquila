@@ -9,8 +9,13 @@ import { applyEvent, initialCaseView, viewFromCase, type CaseView } from "./case
  * Follow one case. A finished case loads in one go, a running one streams. With `recorded`, a saved
  * case is played back step by step, the way it was first traced.
  */
-export function useCase(id: string, recorded = false): { view: CaseView; skip: () => void; replay: () => void } {
+export function useCase(
+  id: string,
+  recorded = false,
+): { view: CaseView; skip: () => void; replay: () => void; resume: () => void } {
   const [mode, setMode] = useState({ run: 0, skipped: false });
+  // Counts the follow-ups. Each one connects again, with the board left as it is.
+  const [round, setRound] = useState(0);
   const key = `${id}:${mode.run}`;
   const [state, setState] = useState(() => ({ key, view: initialCaseView(id) }));
   const { skipped } = mode;
@@ -65,11 +70,15 @@ export function useCase(id: string, recorded = false): { view: CaseView; skip: (
       alive = false;
       close();
     };
-  }, [id, key, recorded, skipped]);
+  }, [id, key, recorded, skipped, round]);
 
   const skip = useCallback(() => setMode((m) => ({ run: m.run + 1, skipped: true })), []);
   const replay = useCallback(() => setMode((m) => ({ run: m.run + 1, skipped: false })), []);
-  return { view: state.key === key ? state.view : initialCaseView(id), skip, replay };
+  const resume = useCallback(() => {
+    setState((now) => ({ ...now, view: { ...now.view, status: "live" } }));
+    setRound((n) => n + 1);
+  }, []);
+  return { view: state.key === key ? state.view : initialCaseView(id), skip, replay, resume };
 }
 
 function isCase(value: unknown): value is Case {

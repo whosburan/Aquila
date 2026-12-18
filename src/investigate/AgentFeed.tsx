@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import type { CaseView } from "@/board/caseState";
+import { explorerTx, type CaseView } from "@/board/caseState";
 import type { AgentEvent, AgentName } from "@/contracts/types";
+import { Instruct } from "./Instruct";
 import { clockText, type Progress } from "./progress";
 import { useSelection } from "./selection";
 import type { Wallet } from "./types";
@@ -34,26 +35,60 @@ function Message({ text, wallets, onWallet }: { text: string; wallets: Wallet[];
   });
 }
 
+/** The transactions and pages an answer rests on. */
+function Receipts({ refs, view }: { refs: string[]; view: CaseView }) {
+  return (
+    <p className="fd-refs">
+      {refs.map((ref) => {
+        const tx = ref.startsWith("0x");
+        const edge = tx ? view.edges.find((item) => item.evidence.some((evidence) => evidence.ref === ref)) : undefined;
+        const chain = view.nodes.find((node) => node.id === edge?.from)?.chain;
+        return (
+          <a key={ref} href={tx ? explorerTx(chain, ref) : ref} target="_blank" rel="noopener noreferrer">
+            {tx ? `${ref.slice(0, 6)}…${ref.slice(-4)}` : new URL(ref).hostname.replace(/^www\./, "")}
+          </a>
+        );
+      })}
+    </p>
+  );
+}
+
 /** What every agent is doing, as it happens. Reads like a chat, newest at the bottom. */
-export function AgentFeed({ view, progress, wallets }: { view: CaseView; progress: Progress; wallets: Wallet[] }) {
+export function AgentFeed({
+  view,
+  progress,
+  wallets,
+  onContinue,
+}: {
+  view: CaseView;
+  progress: Progress;
+  wallets: Wallet[];
+  onContinue: (caseId: string) => void;
+}) {
   const { setSel } = useSelection();
   const box = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
+  const ran = useRef(false);
   const live = view.status === "live" || view.status === "loading";
   const { log } = view;
-  const start = log.length > 0 ? Date.parse(log[0].at) : 0;
 
   useEffect(() => {
     // Stay at the newest message, unless the reader has scrolled up.
-    if (live && follow.current && box.current) box.current.scrollTop = box.current.scrollHeight;
+    // The last messages arrive together with the end of a round, so they count too.
+    if (live) ran.current = true;
+    if (ran.current && follow.current && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [live, log.length, progress.working.length]);
 
-  const groups: AgentEvent[][] = [];
+  // Times count from the start of each round.
+  const groups: { events: AgentEvent[]; own: boolean; start: number }[] = [];
+  let start = log.length > 0 ? Date.parse(log[0].at) : 0;
   for (const event of log) {
     if (!event.detail) continue;
+    const own = event.action === "instruction";
+    if (own) start = Date.parse(event.at);
     const group = groups.at(-1);
-    if (group && group[0].agent === event.agent) group.push(event);
-    else groups.push([event]);
+    if (group && !own && !group.own && group.events[0].agent === event.agent) group.events.push(event);
+    else groups.push({ events: [event], own, start });
   }
 
   return (
@@ -75,24 +110,34 @@ export function AgentFeed({ view, progress, wallets }: { view: CaseView; progres
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
       >
-        {groups.map((group, index) => (
-          <article key={`${group[0].at}-${index}`} className="fd-group" data-agent={group[0].agent}>
-            <span className="fd-mark" aria-hidden="true">
-              {AGENTS[group[0].agent].mark}
-            </span>
-            <div>
-              <p className="fd-who">
-                {AGENTS[group[0].agent].name}
-                <time dateTime={group[0].at}>{clockText(Date.parse(group[0].at) - start)}</time>
-              </p>
-              {group.map((event, line) => (
-                <p key={`${event.at}-${line}`} className={event.action === "error" ? "fd-text is-error" : "fd-text"}>
-                  <Message text={event.detail!} wallets={wallets} onWallet={(id) => setSel({ kind: "wallet", id })} />
+        {groups.map(({ events, own, start: from }, index) =>
+          own ? (
+            <article key={`${events[0].at}-${index}`} className="fd-own">
+              <p className="fd-who">You</p>
+              <p className="fd-text">{events[0].detail}</p>
+            </article>
+          ) : (
+            <article key={`${events[0].at}-${index}`} className="fd-group" data-agent={events[0].agent}>
+              <span className="fd-mark" aria-hidden="true">
+                {AGENTS[events[0].agent].mark}
+              </span>
+              <div>
+                <p className="fd-who">
+                  {AGENTS[events[0].agent].name}
+                  <time dateTime={events[0].at}>{clockText(Date.parse(events[0].at) - from)}</time>
                 </p>
-              ))}
-            </div>
-          </article>
-        ))}
+                {events.map((event, line) => (
+                  <Fragment key={`${event.at}-${line}`}>
+                    <p className={event.action === "error" ? "fd-text is-error" : event.action === "answer" ? "fd-text is-answer" : "fd-text"}>
+                      <Message text={event.detail!} wallets={wallets} onWallet={(id) => setSel({ kind: "wallet", id })} />
+                    </p>
+                    {event.refs?.length ? <Receipts refs={event.refs} view={view} /> : null}
+                  </Fragment>
+                ))}
+              </div>
+            </article>
+          ),
+        )}
         {live
           ? (progress.working.length > 0 ? progress.working.map((event) => event.agent) : (["orchestrator"] as AgentName[])).map((agent) => (
               <p key={agent} className="fd-typing" data-agent={agent}>
@@ -111,6 +156,7 @@ export function AgentFeed({ view, progress, wallets }: { view: CaseView; progres
             ))
           : null}
       </div>
+      <Instruct caseId={view.id} busy={live} wallets={wallets} onContinue={onContinue} />
     </aside>
   );
 }

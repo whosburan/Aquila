@@ -23,9 +23,9 @@ import {
   setNotes,
 } from "@/db/cases";
 import { confirmSwap } from "@/tracer/thorchain";
-import { trace as defaultTrace, type TraceDeps, type TraceResult } from "@/tracer/trace";
+import { trace as defaultTrace, type TraceDeps, type TraceInput, type TraceResult } from "@/tracer/trace";
 
-type TraceFn = (input: { address: string; chains: Chain[]; depth: number }, deps?: TraceDeps) => Promise<TraceResult>;
+type TraceFn = (input: TraceInput, deps?: TraceDeps) => Promise<TraceResult>;
 
 /** Room kept on the board for articles and posts. */
 const TRACE_NODES = LIMITS.maxNodes - LIMITS.osintFindings - 2;
@@ -40,6 +40,9 @@ const inflight = new Map<string, Promise<void>>();
 export function _setTraceForTests(fn: TraceFn | null): void {
   traceImpl = fn ?? defaultTrace;
 }
+
+/** The tracer in use, which tests replace. */
+export const runTrace: TraceFn = (input, deps) => traceImpl(input, deps);
 
 export function runCase(seed: CaseSeed, caseId: string): Promise<void> {
   const existing = inflight.get(caseId);
@@ -602,13 +605,13 @@ function prune(nodes: CaseNode[], edges: CaseEdge[]): { nodes: CaseNode[]; edges
 }
 
 /** How the feed refers to a source: the site, or whose post it is. */
-function sourceName(url: string): string {
+export function sourceName(url: string): string {
   const { hostname, pathname } = new URL(url);
   const author = pathname.split("/")[1];
   return isXUrl(url) && author && author !== "i" ? `@${author}'s post` : hostname.replace(/^www\./, "");
 }
 
-function tally(names: string[]): string {
+export function tally(names: string[]): string {
   const counts = new Map<string, number>();
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, n]) => (n > 1 ? `${name} x${n}` : name)).join(", ");
@@ -636,9 +639,9 @@ If a source names a private individual, set claim to "named in source" and do no
 ${prior.length > 0 ? `Do not repeat these URLs:\n${prior.join("\n")}` : ""}`;
 }
 
-function analystPrompt(nodes: CaseNode[], edges: CaseEdge[], aliases: Aliases): string {
-  // Two receipts per line are enough to cite. All 25 would make the model slow for nothing.
-  const graph = {
+/** The board as the model sees it. Two receipts per line are enough to cite, all 25 would only make it slow. */
+export function boardGraph(nodes: CaseNode[], edges: CaseEdge[], aliases: Aliases) {
+  return {
     nodes: nodes.map((node) => ({
       id: aliases.of(node.id),
       kind: node.kind,
@@ -661,6 +664,10 @@ function analystPrompt(nodes: CaseNode[], edges: CaseEdge[], aliases: Aliases): 
         ...(edge.kind === "claim" && edge.evidence[0]?.quote ? { quote: edge.evidence[0].quote } : {}),
       })),
   };
+}
+
+export function analystPrompt(nodes: CaseNode[], edges: CaseEdge[], aliases: Aliases): string {
+  const graph = boardGraph(nodes, edges, aliases);
   return `Write case notes as JSON from this graph only:
 { "summary": "110 words or fewer", "timeline": [{"time":"YYYY-MM-DD","event":"one sentence, 30 words or fewer","evidence":["r1"]}], "patterns": [{"name":"one short sentence","nodes":["r2"],"evidence":["r1"]}], "openQuestions": [""] }
 

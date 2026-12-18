@@ -37,6 +37,8 @@ Fill in `.env` to investigate new addresses:
 | `BLOCKSCOUT_API_KEY` | Transactions and token transfers |
 | `ETHERSCAN_API_KEY` | Contract names, and transfers when Blockscout is slow |
 
+When a case is finished, tell the agents what to do next in the box under their messages: follow a wallet further, look for sources, or ask a question. They continue on the same board and answer with receipts. A follow-up on the demo case opens a copy, so the recording stays as it is.
+
 The demo case is saved in the repo and replays without keys or a network connection.
 
 ## Commands

@@ -178,7 +178,7 @@ function Refit({ nodes, canvas }: { nodes: MindNode[]; canvas: RefObject<HTMLDiv
       width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
       height: Math.max(...boxes.map((box) => box.y + box.height)) - y,
     };
-    void setViewport(getViewportForBounds(bounds, width, height, ZOOM.min, ZOOM.max, PADDING), { duration: 200 });
+    void setViewport(getViewportForBounds(bounds, width, height, ZOOM.min, ZOOM.max, PADDING));
   }, [count, width, height, setViewport]);
   return null;
 }

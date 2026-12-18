@@ -12,6 +12,8 @@ export interface Progress {
   share: number;
   stages: Stage[];
   elapsedMs: number;
+  /** True when this is a later round, started by an instruction. */
+  followUp: boolean;
   /** Agents still at work, each with the last thing they said. */
   working: AgentEvent[];
 }
@@ -22,17 +24,22 @@ export interface Progress {
  * measure of how far along it is.
  */
 const STAGES: { id: string; label: string; agents: AgentName[]; ends: string[]; weight: number; usualMs: number }[] = [
-  { id: "trace", label: "Follow the money", agents: ["tracer"], ends: ["trace"], weight: 0.42, usualMs: 25_000 },
-  { id: "names", label: "Name the addresses", agents: ["labeler"], ends: ["label"], weight: 0.05, usualMs: 2_000 },
+  { id: "trace", label: "Follow the money", agents: ["tracer"], ends: ["trace", "skip"], weight: 0.42, usualMs: 25_000 },
+  { id: "names", label: "Name the addresses", agents: ["labeler"], ends: ["label", "skip"], weight: 0.05, usualMs: 2_000 },
   { id: "sources", label: "Search and check sources", agents: ["osint"], ends: ["done", "skip"], weight: 0.28, usualMs: 25_000 },
   { id: "notes", label: "Write the notes", agents: ["analyst"], ends: ["notes", "skip"], weight: 0.2, usualMs: 18_000 },
   { id: "check", label: "Check every link", agents: ["fact-checker"], ends: ["verdict"], weight: 0.05, usualMs: 2_000 },
 ];
 
+/** Written when someone confirms or hides something. Not the work of an agent. */
+const BY_HAND = new Set(["confirm", "reject", "hide", "pin"]);
+
 const at = (event: AgentEvent) => Date.parse(event.at);
 
 export function progressOf(view: Pick<CaseView, "log" | "status">, now: number): Progress {
-  const { log } = view;
+  const work = view.log.filter((event) => !(event.agent === "orchestrator" && BY_HAND.has(event.action)));
+  const asked = work.findLastIndex((event) => event.action === "instruction");
+  const log = asked > 0 ? work.slice(asked) : work;
   const finished = view.status === "done" || view.status === "error";
   const start = log.length > 0 ? at(log[0]) : now;
   const last = log.length > 0 ? at(log[log.length - 1]) : now;
@@ -63,6 +70,7 @@ export function progressOf(view: Pick<CaseView, "log" | "status">, now: number):
     share: finished ? 1 : Math.min(0.98, share),
     stages,
     elapsedMs: Math.max(0, clock - start),
+    followUp: asked > 0,
     working: finished ? [] : [...latest.values()].filter((event) => event.busy),
   };
 }

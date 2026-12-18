@@ -101,6 +101,8 @@ export interface AgentEvent {
   busy?: boolean;
   /** Wallets read so far, out of those found so far. */
   progress?: { done: number; total: number };
+  /** What an answer rests on: transaction hashes and https links. */
+  refs?: string[];
 }
 
 export interface CaseSeed {

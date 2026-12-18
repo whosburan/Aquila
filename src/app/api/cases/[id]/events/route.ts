@@ -1,5 +1,5 @@
 import { SSE_EVENTS, encodeSse, type SseEventName, type SsePayload } from "@/contracts/events";
-import { getCase, listEvents, subscribe } from "@/db/cases";
+import { currentEvents, getCase, listEvents, subscribe } from "@/db/cases";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -79,7 +79,7 @@ function liveCase(id: string, signal: AbortSignal) {
     if (signal.aborted) abort();
     else signal.addEventListener("abort", abort, { once: true });
     try {
-      for (const payload of listEvents(id)) {
+      for (const payload of currentEvents(listEvents(id))) {
         emit(payload);
         if (finished) break;
       }

@@ -82,6 +82,39 @@ export function createCase(seed: CaseSeed): Case {
   };
 }
 
+/** The entry that opens another round on a finished case. Its detail is what the investigator wrote. */
+export const INSTRUCTION = "instruction";
+
+export const isInstruction = (payload: SsePayload) => payload.event === "agent.event" && payload.data.event.action === INSTRUCTION;
+const isEnd = ({ event }: SsePayload) => event === "case.done" || event === "case.error";
+
+/** A case is finished when nothing was asked of the agents after it last ended. */
+export function isFinished(events: SsePayload[]): boolean {
+  return events.findLastIndex(isEnd) > events.findLastIndex(isInstruction);
+}
+
+/** The events without the endings of earlier rounds, so a stream doesn't stop halfway. */
+export function currentEvents(events: SsePayload[]): SsePayload[] {
+  const resumed = events.findLastIndex(isInstruction);
+  return events.filter((payload, index) => index > resumed || !isEnd(payload));
+}
+
+/** A new case that starts with everything in a recorded one. */
+export function copyCase(seed: CaseSeed, events: SsePayload[]): string {
+  const { id } = createCase(seed);
+  database().transaction(() => {
+    for (const payload of events) {
+      if (payload.event === "node.added") saveNode(id, payload.data.node);
+      else if (payload.event === "edge.added") saveEdge(id, payload.data.edge);
+      else if (payload.event === "edge.updated") replaceEdge(id, payload.data.edge);
+      else if (payload.event === "notes.ready") setNotes(id, payload.data.notes);
+      else if (payload.event === "case.done") appendEvent(id, { ...payload, data: { ...payload.data, caseId: id } });
+      else appendEvent(id, payload);
+    }
+  })();
+  return id;
+}
+
 export function listEvents(caseId: string): SsePayload[] {
   const rows = database()
     .prepare("SELECT json FROM events WHERE case_id = ? ORDER BY seq ASC")

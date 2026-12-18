@@ -9,26 +9,75 @@ let credentials: { user: string; password: string } | null = null;
 
 const CHAINS: Chain[] = ["ethereum", "arbitrum"];
 
-type Started = { id: string } | { needsLogin: true } | { error: string };
+type Posted = { caseId: string } | { needsLogin: true } | { error: string };
 
-async function startTrace(address: string): Promise<Started> {
+/** Work that spends paid credit sits behind a password. Sends it once the person has signed in. */
+export async function postWithLogin(path: string, payload: unknown): Promise<Posted> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (credentials) headers.Authorization = `Basic ${btoa(`${credentials.user}:${credentials.password}`)}`;
   try {
-    const response = await fetch("/api/cases", {
+    const response = await fetch(path, {
       method: "POST",
       headers,
       // Without this the browser opens its own password prompt on top of ours.
       credentials: "omit",
-      body: JSON.stringify({ address, chains: CHAINS, depth: 2 }),
+      body: JSON.stringify(payload),
     });
     if (response.status === 401) return { needsLogin: true };
     const body = (await response.json().catch(() => ({}))) as { caseId?: unknown; error?: unknown };
-    if (response.ok && typeof body.caseId === "string") return { id: body.caseId };
-    return { error: typeof body.error === "string" ? body.error : `The trace could not start (${response.status}).` };
+    if (response.ok && typeof body.caseId === "string") return { caseId: body.caseId };
+    return { error: typeof body.error === "string" ? body.error : `That could not start (${response.status}).` };
   } catch {
     return { error: "The server can't be reached. Check your connection and try again." };
   }
+}
+
+/** Our own sign-in box. `retry` runs again what was refused, now with the login. */
+export function useLogin(title: string, button: string, pending: boolean, retry: () => void) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [refused, setRefused] = useState(false);
+
+  function onLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    credentials = { user: String(form.get("user") ?? "").trim(), password: String(form.get("password") ?? "") };
+    retry();
+  }
+
+  return {
+    ask() {
+      setRefused(credentials !== null);
+      credentials = null;
+      if (!dialog.current?.open) dialog.current?.showModal();
+    },
+    close: () => dialog.current?.close(),
+    box: (
+      <dialog ref={dialog} className="tb-dialog" aria-labelledby={`${id}-login`}>
+        <form onSubmit={onLogin}>
+          <h2 id={`${id}-login`}>{title}</h2>
+          <p>The agents use paid data, so this needs a login. The demo case is open to everyone.</p>
+          {refused ? (
+            <p className="tb-refused" role="alert">
+              That login was not accepted. Check it and try again.
+            </p>
+          ) : null}
+          <label htmlFor={`${id}-user`}>User</label>
+          <input id={`${id}-user`} name="user" autoComplete="username" autoCapitalize="off" required />
+          <label htmlFor={`${id}-password`}>Password</label>
+          <input id={`${id}-password`} name="password" type="password" autoComplete="current-password" required />
+          <div className="tb-actions">
+            <button type="button" onClick={() => dialog.current?.close()}>
+              Cancel
+            </button>
+            <button type="submit" className="tb-primary" disabled={pending}>
+              {pending ? "Starting…" : button}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    ),
+  };
 }
 
 export function TraceBox({
@@ -43,11 +92,10 @@ export function TraceBox({
   const router = useRouter();
   const fallbackId = useId();
   const id = inputId ?? fallbackId;
-  const dialog = useRef<HTMLDialogElement>(null);
   const [address, setAddress] = useState(defaultValue);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [refused, setRefused] = useState(false);
+  const login = useLogin("Sign in to start a trace", "Sign in and trace", pending, () => void run());
 
   useEffect(() => {
     if (!message || variant !== "bar") return;
@@ -63,17 +111,15 @@ export function TraceBox({
     }
     setPending(true);
     setMessage(null);
-    const started = await startTrace(value);
+    const started = await postWithLogin("/api/cases", { address: value, chains: CHAINS, depth: 2 });
     setPending(false);
-    if ("id" in started) {
-      dialog.current?.close();
-      router.push(`/app/case/${encodeURIComponent(started.id)}`);
+    if ("caseId" in started) {
+      login.close();
+      router.push(`/app/case/${encodeURIComponent(started.caseId)}`);
     } else if ("needsLogin" in started) {
-      setRefused(credentials !== null);
-      credentials = null;
-      if (!dialog.current?.open) dialog.current?.showModal();
+      login.ask();
     } else {
-      dialog.current?.close();
+      login.close();
       setMessage(started.error);
     }
   }
@@ -81,13 +127,6 @@ export function TraceBox({
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pending) void run();
-  }
-
-  function onLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    credentials = { user: String(form.get("user") ?? "").trim(), password: String(form.get("password") ?? "") };
-    void run();
   }
 
   return (
@@ -117,29 +156,7 @@ export function TraceBox({
           {message}
         </p>
       ) : null}
-      <dialog ref={dialog} className="tb-dialog" aria-labelledby={`${id}-login`}>
-        <form onSubmit={onLogin}>
-          <h2 id={`${id}-login`}>Sign in to start a trace</h2>
-          <p>New traces use paid data, so they need a login. The demo case is open to everyone.</p>
-          {refused ? (
-            <p className="tb-refused" role="alert">
-              That login was not accepted. Check it and try again.
-            </p>
-          ) : null}
-          <label htmlFor={`${id}-user`}>User</label>
-          <input id={`${id}-user`} name="user" autoComplete="username" autoCapitalize="off" required />
-          <label htmlFor={`${id}-password`}>Password</label>
-          <input id={`${id}-password`} name="password" type="password" autoComplete="current-password" required />
-          <div className="tb-actions">
-            <button type="button" onClick={() => dialog.current?.close()}>
-              Cancel
-            </button>
-            <button type="submit" className="tb-primary" disabled={pending}>
-              {pending ? "Starting…" : "Sign in and trace"}
-            </button>
-          </div>
-        </form>
-      </dialog>
+      {login.box}
     </div>
   );
 }

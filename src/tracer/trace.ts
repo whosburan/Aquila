@@ -22,6 +22,16 @@ export interface TraceResult {
   warnings: string[];
 }
 
+export interface TraceInput {
+  address: string;
+  chains: Chain[];
+  depth: number;
+  /** Which way to follow the money. Both, unless a trail is being continued. */
+  follow?: Follow;
+  /** Only money that moved from here on, in epoch milliseconds. Set when a trail is being continued. */
+  since?: number;
+}
+
 export interface TraceDeps {
   fetchImpl?: typeof fetch;
   now?: Date;
@@ -68,7 +78,7 @@ interface ResolvedLabel {
 }
 
 export async function trace(
-  input: { address: string; chains: Chain[]; depth: number },
+  input: TraceInput,
   deps: TraceDeps = {},
 ): Promise<TraceResult> {
   const depth = clampDepth(input.depth);
@@ -127,7 +137,7 @@ export async function trace(
     if (nodes.size >= maxNodes) break;
     ensureNode(nodes, lookup, { chain, address, createdAt, addedBy: "tracer", isContract: false });
     queued.add(nodeId(chain, address));
-    jobs.push({ chain, address, depth: 0, seed: true, follow: "both", scoreUsd: null, scoreValue: 0, tie: tie++ });
+    jobs.push({ chain, address, depth: 0, seed: true, follow: input.follow ?? "both", ...(input.since ? { from: input.since } : {}), scoreUsd: null, scoreValue: 0, tie: tie++ });
   }
 
   progress();

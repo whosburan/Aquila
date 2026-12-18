@@ -136,6 +136,8 @@ Stop the case at the first limit:
 
 OSINT stores at most 8 findings, at most 4 of them from X.
 
+A follow-up instruction starts another round on the same case, with a fresh 200 calls, about 80 seconds, and at most 4 more findings. The 60 nodes and 150 edges count for the whole case. A round never reports a finding without a receipt.
+
 ## Secrets
 
 The repo is public.

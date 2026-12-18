@@ -1,6 +1,6 @@
 import { caseSchema } from "@/contracts/schemas";
 import mock from "@/contracts/mock-case.json";
-import { getCase, listEvents } from "@/db/cases";
+import { getCase, isFinished, listEvents } from "@/db/cases";
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -15,7 +15,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const current = getCase(id);
   if (!current) return NextResponse.json({ error: "Case not found" }, { status: 404 });
   // Later confirms and rejects live in the case itself, so a finished case is read, not replayed.
-  const finished = listEvents(id).some(({ event }) => event === "case.done" || event === "case.error");
+  const finished = isFinished(listEvents(id));
   return NextResponse.json({ ...current, finished });
 }
 

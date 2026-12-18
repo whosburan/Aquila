@@ -49,7 +49,7 @@ export function ProgressCard({
     return progress.elapsedMs > 0 ? (
       <p className="pg-finished">
         <StageMark state="done" />
-        Finished in {clockText(progress.elapsedMs)}
+        {progress.followUp ? "Follow-up finished" : "Finished"} in {clockText(progress.elapsedMs)}
       </p>
     ) : null;
 
@@ -59,8 +59,10 @@ export function ProgressCard({
     <section className="pg" aria-label="Progress">
       <div className="pg-head">
         <p>
-          <strong>{recorded ? "Replaying a real trace" : "Agents are working on this case"}</strong>
-          <span>{recorded ? "Recorded earlier, sped up" : "Usually takes 1 to 1½ minutes. You can look around while it runs."}</span>
+          <strong>{recorded ? "Replaying a real trace" : progress.followUp ? "Agents are working on your instruction" : "Agents are working on this case"}</strong>
+          <span>{recorded ? "Recorded earlier, sped up" : progress.followUp
+                ? "Usually takes about a minute. The case stays open while it runs."
+                : "Usually takes 1 to 1½ minutes. You can look around while it runs."}</span>
         </p>
         <time className="pg-clock" aria-label={`${clockText(progress.elapsedMs)} so far`}>
           {clockText(progress.elapsedMs)}

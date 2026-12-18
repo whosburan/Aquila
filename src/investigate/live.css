@@ -1,4 +1,6 @@
 /* Progress, the agent feed, and the thin bar under the header. */
+/* Keeps text for screen readers inside the scrolling area, where it can't stretch the page. */
+.inv-scroll, .fd-list { position: relative; }
 .inv-topline { position: relative; z-index: 4; flex: none; height: 3px; margin-top: -1px; overflow: hidden; background: #eaeaea; }
 .inv-topline span { display: block; height: 100%; background: #0a0a0a; transition: width 600ms ease; }
 
@@ -52,6 +54,25 @@
 .fd-typing { display: flex; align-items: center; gap: 10px; margin: 0; color: #4d4d4d; font-size: 13px; }
 .fd-typing + .fd-typing { margin-top: -6px; }
 .fd-typing i { display: inline-flex; gap: 3px; margin-left: 6px; } .fd-typing b { width: 5px; height: 5px; border-radius: 50%; background: var(--agent, #5b6068); }
+
+.fd-text.is-answer { background: #efeaf8; color: #262626; }
+.fd-refs { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; padding: 0 2px; font-family: var(--font-geist-mono), monospace; font-size: 11px; }
+.fd-refs a { color: #4d4d4d; text-decoration: underline; text-underline-offset: 3px; }
+.fd-refs a:hover { color: #0a0a0a; }
+.fd-own { display: flex; flex-direction: column; align-items: flex-end; }
+.fd-own .fd-text { max-width: 88%; border-radius: 12px 4px 12px 12px; background: #0a0a0a; color: #fff; }
+
+.fd-ask { display: flex; flex: none; flex-direction: column; gap: 8px; padding: 12px; border-top: 1px solid #eaeaea; }
+.fd-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.fd-ideas button { padding: 5px 10px; border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; color: #262626; font: inherit; font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
+.fd-ideas button:hover:not(:disabled) { border-color: #0a0a0a; }
+.fd-ask form { display: flex; align-items: flex-end; gap: 8px; }
+.fd-ask > form textarea { flex: 1; min-width: 0; padding: 8px 10px; resize: none; border: 1px solid #d4d4d4; border-radius: 8px; background: #fff; color: #0a0a0a; font: inherit; font-size: 13px; line-height: 1.45; }
+.fd-ask > form textarea::placeholder { color: #666; }
+.fd-ask > form textarea:focus-visible { border-color: #0a0a0a; outline: none; }
+.fd-ask > form > button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #0a0a0a; color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.fd-ask button:disabled, .fd-ask textarea:disabled { opacity: 0.55; cursor: default; }
+.fd-ask-error { margin: 0; color: #8f1d17; font-size: 12px; line-height: 1.45; }
 
 @media (prefers-reduced-motion: no-preference) {
   .pg-bar span::after { animation: pg-shine 1.8s ease-in-out infinite; }

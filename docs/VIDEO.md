@@ -10,6 +10,7 @@ Record from the saved demo case by 16:30. Run `npm run demo:check` first.
 | 0:55 | Click the dotted line to Bitcoin | Ethereum can't show a Bitcoin payout, so this is marked as a guess. The swap memo names the address, and THORChain's own record confirms the largest payout. |
 | 1:15 | Social and Web sources | Grok searches the web and X. Aquila opens every source itself and checks that the quote is really there. |
 | 1:35 | Case notes, then Export | Grok writes the notes from the board only. The report keeps every transaction and link. |
+| 1:45 | Overview, click "Follow the money one step further" | You can send the agents further. They carry on with the same case and answer with receipts. |
 | 1:50 | Main trail again | Two steps, Ethereum and Arbitrum. This case was recorded earlier today. An investigative aid, not legal evidence. |
 
 Only show what the saved case really contains. The current recording has no downgraded source, and two Grok searches in it timed out (shown in red in the agent feed).

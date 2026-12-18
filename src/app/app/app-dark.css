@@ -419,6 +419,49 @@
 :root .inv-shell .fd-typing b {
     background: var(--agent, #8b8b8b)
 }
+:root .inv-shell .fd-text.is-answer {
+    background: #131313;
+    color: #d9d9d9
+}
+:root .inv-shell .fd-refs a {
+    color: #b2b2b2
+}
+:root .inv-shell .fd-refs a:hover {
+    color: #ededed
+}
+:root .inv-shell .fd-own .fd-text {
+    background: #d4d4d4;
+    color: #0a0a0a
+}
+:root .inv-shell .fd-ask {
+    border-top: 1px solid #1f1f1f
+}
+:root .inv-shell .fd-ideas button {
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    color: #d9d9d9
+}
+:root .inv-shell .fd-ideas button:hover:not(:disabled) {
+    border-color: #5c5c5c
+}
+:root .inv-shell .fd-ask > form textarea {
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    color: #ededed
+}
+:root .inv-shell .fd-ask > form textarea::placeholder {
+    color: #999999
+}
+:root .inv-shell .fd-ask > form textarea:focus-visible {
+    border-color: #5c5c5c
+}
+:root .inv-shell .fd-ask > form > button {
+    background: #d4d4d4;
+    color: #0a0a0a
+}
+:root .inv-shell .fd-ask-error {
+    color: #e0786f
+}
 /*  from src/investigate/overview/mindmap.css  */
 :root .inv-shell .aqm {
     background-color: #0a0a0a;

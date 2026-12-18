@@ -14,6 +14,7 @@ import { SelectionProvider } from "@/investigate/selection";
 import type { Investigation } from "@/investigate/types";
 import { MonoAddr, RiskTag } from "@/investigate/ui";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import "@/investigate/live.css";
 import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
@@ -366,7 +367,8 @@ function TabPanel({ id, active, children }: { id: TabId; active: boolean; childr
 
 export default function InvestigatePage({ id }: { id: string }) {
   const recorded = id === "demo";
-  const { view: stored, skip, replay } = useCase(id, recorded);
+  const { view: stored, skip, replay, resume } = useCase(id, recorded);
+  const router = useRouter();
   const [decisions, setDecisions] = useState<Record<string, "confirmed" | "rejected">>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -520,7 +522,13 @@ export default function InvestigatePage({ id }: { id: string }) {
                   ) : (
                     <MindMap inv={inv} />
                   )}
-                  <AgentFeed view={view} progress={progress} wallets={inv.wallets} />
+                  <AgentFeed
+                    view={view}
+                    progress={progress}
+                    wallets={inv.wallets}
+                    // The recording itself never changes, so its first follow-up opens a copy.
+                    onContinue={(caseId) => (caseId === id ? resume() : router.push(`/app/case/${encodeURIComponent(caseId)}`))}
+                  />
                 </div>
               ) : empty && tab !== "notes" ? (
                 <div className="inv-empty">
