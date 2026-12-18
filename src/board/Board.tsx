@@ -498,6 +498,10 @@ export function Board() {
 
   async function investigate() {
     setNotice(null);
+    if (!/^0x[a-fA-F0-9]{40}$/.test(address.trim())) {
+      setNotice("Enter a 0x wallet address.");
+      return;
+    }
     if (requestChains.length === 0) {
       setNotice("Pick at least one chain.");
       return;
@@ -513,8 +517,19 @@ export function Board() {
       setNotice("Live cases are not available yet.");
       return;
     }
+    if (response.status === 401) {
+      setNotice("The case was refused. Sign in, then investigate again.");
+      return;
+    }
     if (!response.ok) {
-      setNotice("Live cases are not available yet.");
+      let message = "The case was not started.";
+      try {
+        const errorBody = (await response.json()) as { error?: string };
+        if (errorBody.error) message = errorBody.error;
+      } catch {
+        message = "The case was not started.";
+      }
+      setNotice(message);
       return;
     }
     const body = (await response.json()) as { caseId?: string; id?: string };
