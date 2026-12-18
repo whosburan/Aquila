@@ -1,0 +1,641 @@
+{
+  "id": "mock",
+  "seed": {
+    "address": "0x1111111111111111111111111111111111111111",
+    "chains": [
+      "ethereum",
+      "arbitrum",
+      "base"
+    ],
+    "depth": 2
+  },
+  "apiCalls": 0,
+  "nodes": [
+    {
+      "id": "n-seed",
+      "kind": "wallet",
+      "chain": "ethereum",
+      "address": "0x1111111111111111111111111111111111111111",
+      "title": "Seed wallet",
+      "meta": {
+        "txCount": 4
+      },
+      "addedBy": "tracer",
+      "createdAt": "2024-06-12T15:00:00.000Z"
+    },
+    {
+      "id": "n-hop",
+      "kind": "wallet",
+      "chain": "ethereum",
+      "address": "0x2222222222222222222222222222222222222222",
+      "title": "Hop 1",
+      "meta": {
+        "txCount": 3
+      },
+      "addedBy": "tracer",
+      "createdAt": "2024-06-12T15:00:01.000Z"
+    },
+    {
+      "id": "n-split",
+      "kind": "wallet",
+      "chain": "ethereum",
+      "address": "0x3333333333333333333333333333333333333333",
+      "title": "Hop 2",
+      "meta": {
+        "txCount": 2
+      },
+      "addedBy": "tracer",
+      "createdAt": "2024-06-12T15:00:02.000Z"
+    },
+    {
+      "id": "n-router",
+      "kind": "contract",
+      "chain": "ethereum",
+      "address": "0x4444444444444444444444444444444444444444",
+      "title": "Unverified contract",
+      "meta": {
+        "verified": false
+      },
+      "addedBy": "labeler",
+      "createdAt": "2024-06-12T15:00:03.000Z"
+    },
+    {
+      "id": "n-deposit",
+      "kind": "wallet",
+      "chain": "ethereum",
+      "address": "0x5555555555555555555555555555555555555555",
+      "title": "Example Exchange deposit",
+      "label": {
+        "name": "Example Exchange",
+        "category": "exchange",
+        "source": "https://example.com/labels/example-exchange"
+      },
+      "addedBy": "labeler",
+      "createdAt": "2024-06-12T15:00:04.000Z"
+    },
+    {
+      "id": "n-exchange",
+      "kind": "entity",
+      "title": "Example Exchange",
+      "label": {
+        "name": "Example Exchange",
+        "category": "exchange",
+        "source": "https://example.com/labels/example-exchange"
+      },
+      "addedBy": "labeler",
+      "createdAt": "2024-06-12T15:00:05.000Z"
+    },
+    {
+      "id": "n-bridge",
+      "kind": "contract",
+      "chain": "ethereum",
+      "address": "0x6666666666666666666666666666666666666666",
+      "title": "Example Bridge",
+      "label": {
+        "name": "Example Bridge",
+        "category": "bridge",
+        "source": "https://example.com/labels/example-bridge"
+      },
+      "meta": {
+        "verified": true
+      },
+      "addedBy": "labeler",
+      "createdAt": "2024-06-12T15:00:06.000Z"
+    },
+    {
+      "id": "n-arb",
+      "kind": "wallet",
+      "chain": "arbitrum",
+      "address": "0x7777777777777777777777777777777777777777",
+      "title": "Bridge destination",
+      "meta": {
+        "txCount": 1
+      },
+      "addedBy": "bridge-hunter",
+      "createdAt": "2024-06-12T15:00:07.000Z"
+    },
+    {
+      "id": "n-base",
+      "kind": "wallet",
+      "chain": "base",
+      "address": "0x8888888888888888888888888888888888888888",
+      "title": "Base hop",
+      "meta": {
+        "txCount": 1
+      },
+      "addedBy": "bridge-hunter",
+      "createdAt": "2024-06-12T15:00:08.000Z"
+    },
+    {
+      "id": "n-fresh",
+      "kind": "wallet",
+      "chain": "ethereum",
+      "address": "0x9999999999999999999999999999999999999999",
+      "title": "Fresh wallet",
+      "meta": {
+        "txCount": 2
+      },
+      "addedBy": "tracer",
+      "createdAt": "2024-06-12T15:00:09.000Z"
+    },
+    {
+      "id": "n-mixer",
+      "kind": "entity",
+      "chain": "ethereum",
+      "address": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Example Mixer",
+      "label": {
+        "name": "Example Mixer",
+        "category": "mixer",
+        "source": "https://example.com/labels/example-mixer"
+      },
+      "addedBy": "labeler",
+      "createdAt": "2024-06-12T15:00:10.000Z"
+    },
+    {
+      "id": "n-fbi",
+      "kind": "article",
+      "title": "Official statement on the seed address",
+      "meta": {
+        "outlet": "Example Authority",
+        "evidence": [
+          {
+            "type": "url",
+            "ref": "https://example.com/official/mock-statement",
+            "quote": "The statement lists the seed address among published addresses.",
+            "date": "2024-06-01",
+            "sourceType": "official"
+          }
+        ]
+      },
+      "addedBy": "osint",
+      "createdAt": "2024-06-12T15:00:11.000Z"
+    },
+    {
+      "id": "n-news",
+      "kind": "article",
+      "title": "News write-up of the mock incident",
+      "meta": {
+        "outlet": "Example News",
+        "evidence": [
+          {
+            "type": "url",
+            "ref": "https://example.com/news/mock-incident",
+            "quote": "Funds moved from the seed through a fresh hop the same day.",
+            "date": "2024-06-02",
+            "sourceType": "news"
+          }
+        ]
+      },
+      "addedBy": "osint",
+      "createdAt": "2024-06-12T15:00:12.000Z"
+    },
+    {
+      "id": "n-post",
+      "kind": "post",
+      "title": "named in source",
+      "meta": {
+        "handle": "example_researcher",
+        "evidence": [
+          {
+            "type": "url",
+            "ref": "https://example.com/x/mock-thread",
+            "quote": "A thread links the seed to the hop and names a private individual.",
+            "date": "2024-06-03",
+            "sourceType": "forum"
+          }
+        ]
+      },
+      "addedBy": "osint",
+      "createdAt": "2024-06-12T15:00:13.000Z"
+    },
+    {
+      "id": "n-notes",
+      "kind": "note",
+      "title": "Case notes",
+      "pinned": true,
+      "meta": {
+        "evidence": [
+          {
+            "type": "url",
+            "ref": "https://example.com/official/mock-statement",
+            "quote": "Official statement lists the seed address.",
+            "date": "2024-06-01",
+            "sourceType": "official"
+          }
+        ]
+      },
+      "addedBy": "analyst",
+      "createdAt": "2024-06-12T15:00:14.000Z"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-seed-hop",
+      "from": "n-seed",
+      "to": "n-hop",
+      "kind": "transfer",
+      "amount": {
+        "value": "120000",
+        "token": "USDT",
+        "usd": 120000
+      },
+      "time": "2024-06-12T12:00:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-hop-deposit",
+      "from": "n-hop",
+      "to": "n-deposit",
+      "kind": "transfer",
+      "amount": {
+        "value": "80000",
+        "token": "USDT",
+        "usd": 80000
+      },
+      "time": "2024-06-12T12:20:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-hop-bridge",
+      "from": "n-hop",
+      "to": "n-bridge",
+      "kind": "transfer",
+      "amount": {
+        "value": "30000",
+        "token": "USDT",
+        "usd": 30000
+      },
+      "time": "2024-06-12T12:40:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-bridge-arb",
+      "from": "n-bridge",
+      "to": "n-arb",
+      "kind": "inference",
+      "amount": {
+        "value": "29400",
+        "token": "USDT",
+        "usd": 29400
+      },
+      "time": "2024-06-12T12:55:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+          "quote": "Incoming amount is within 2 percent inside 60 minutes.",
+          "date": "2024-06-12"
+        }
+      ],
+      "confidence": 0.82,
+      "status": "proposed",
+      "addedBy": "bridge-hunter"
+    },
+    {
+      "id": "e-hop-split",
+      "from": "n-hop",
+      "to": "n-split",
+      "kind": "transfer",
+      "amount": {
+        "value": "10000",
+        "token": "USDT",
+        "usd": 10000
+      },
+      "time": "2024-06-12T13:00:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-split-fresh",
+      "from": "n-split",
+      "to": "n-fresh",
+      "kind": "transfer",
+      "amount": {
+        "value": "9500",
+        "token": "USDT",
+        "usd": 9500
+      },
+      "time": "2024-06-12T13:10:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xf6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-fresh-base",
+      "from": "n-fresh",
+      "to": "n-base",
+      "kind": "inference",
+      "amount": {
+        "value": "9000",
+        "token": "USDC",
+        "usd": 9000
+      },
+      "time": "2024-06-12T14:10:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xa7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+          "quote": "Amount is close but the delay is outside the usual window.",
+          "date": "2024-06-12"
+        }
+      ],
+      "confidence": 0.44,
+      "status": "proposed",
+      "addedBy": "bridge-hunter"
+    },
+    {
+      "id": "e-seed-router",
+      "from": "n-seed",
+      "to": "n-router",
+      "kind": "transfer",
+      "amount": {
+        "value": "5.2",
+        "token": "ETH",
+        "usd": 18000
+      },
+      "time": "2024-06-12T11:40:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xb8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-router-split",
+      "from": "n-router",
+      "to": "n-split",
+      "kind": "transfer",
+      "amount": {
+        "value": "5.0",
+        "token": "ETH",
+        "usd": 17300
+      },
+      "time": "2024-06-12T11:48:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xc9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-fresh-mixer",
+      "from": "n-fresh",
+      "to": "n-mixer",
+      "kind": "transfer",
+      "amount": {
+        "value": "4000",
+        "token": "USDT",
+        "usd": 4000
+      },
+      "time": "2024-06-12T13:30:00.000Z",
+      "evidence": [
+        {
+          "type": "tx",
+          "ref": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+          "date": "2024-06-12"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "tracer"
+    },
+    {
+      "id": "e-fbi-seed",
+      "from": "n-fbi",
+      "to": "n-seed",
+      "kind": "claim",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://example.com/official/mock-statement",
+          "quote": "The statement lists the seed address among published addresses.",
+          "date": "2024-06-01",
+          "sourceType": "official"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "osint"
+    },
+    {
+      "id": "e-news-hop",
+      "from": "n-news",
+      "to": "n-hop",
+      "kind": "claim",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://example.com/news/mock-incident",
+          "quote": "Funds moved from the seed through a fresh hop the same day.",
+          "date": "2024-06-02",
+          "sourceType": "news"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "osint"
+    },
+    {
+      "id": "e-post-seed",
+      "from": "n-post",
+      "to": "n-seed",
+      "kind": "claim",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://example.com/x/mock-thread",
+          "quote": "A thread links the seed to the hop and names a private individual.",
+          "date": "2024-06-03",
+          "sourceType": "forum"
+        }
+      ],
+      "status": "downgraded",
+      "addedBy": "fact-checker"
+    },
+    {
+      "id": "e-label-deposit",
+      "from": "n-exchange",
+      "to": "n-deposit",
+      "kind": "claim",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://example.com/labels/example-exchange",
+          "quote": "Public label list marks this address as an exchange deposit.",
+          "date": "2024-01-15",
+          "sourceType": "other"
+        }
+      ],
+      "status": "proposed",
+      "addedBy": "labeler"
+    }
+  ],
+  "notes": {
+    "summary": "Mock case. About 120,000 USDT left the seed for Hop 1, then split toward an exchange deposit, a bridge, and a fresh wallet. The bridge hop onto Arbitrum is a guess at 82 percent. A second hop onto Base is a weaker guess. An official page and a news page name the seed. A forum post was downgraded. The trail stops at the exchange, the mixer, and the two destination wallets.",
+    "timeline": [
+      {
+        "time": "2024-06-01",
+        "event": "An official statement publishes the seed address.",
+        "evidence": [
+          {
+            "type": "url",
+            "ref": "https://example.com/official/mock-statement",
+            "date": "2024-06-01",
+            "sourceType": "official"
+          }
+        ]
+      },
+      {
+        "time": "2024-06-12T12:00:00.000Z",
+        "event": "120,000 USDT moves from the seed to Hop 1.",
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "date": "2024-06-12"
+          }
+        ]
+      },
+      {
+        "time": "2024-06-12T12:20:00.000Z",
+        "event": "80,000 USDT reaches the Example Exchange deposit address.",
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "date": "2024-06-12"
+          }
+        ]
+      },
+      {
+        "time": "2024-06-12T12:55:00.000Z",
+        "event": "A likely bridge arrival on Arbitrum. Guess, 82 percent.",
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+            "date": "2024-06-12"
+          }
+        ]
+      }
+    ],
+    "patterns": [
+      {
+        "name": "Split after the first hop",
+        "nodes": [
+          "n-hop",
+          "n-deposit",
+          "n-bridge",
+          "n-split"
+        ],
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "date": "2024-06-12"
+          }
+        ]
+      },
+      {
+        "name": "Possible bridge to Arbitrum",
+        "nodes": [
+          "n-bridge",
+          "n-arb"
+        ],
+        "evidence": [
+          {
+            "type": "tx",
+            "ref": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+            "date": "2024-06-12"
+          }
+        ]
+      }
+    ],
+    "openQuestions": [
+      "Is the Arbitrum wallet the same holder, or only a similar amount?",
+      "Did the exchange deposit get credited to an account we cannot see?",
+      "The Base hop is weak. Is there a better match inside the hour?"
+    ]
+  },
+  "log": [
+    {
+      "at": "2024-06-12T15:00:00.000Z",
+      "agent": "tracer",
+      "action": "trace.start",
+      "detail": "Ethereum, depth 2"
+    },
+    {
+      "at": "2024-06-12T15:00:04.000Z",
+      "agent": "labeler",
+      "action": "label",
+      "detail": "Example Exchange on the deposit address"
+    },
+    {
+      "at": "2024-06-12T15:00:07.000Z",
+      "agent": "bridge-hunter",
+      "action": "guess",
+      "detail": "Arbitrum arrival, confidence 0.82"
+    },
+    {
+      "at": "2024-06-12T15:00:11.000Z",
+      "agent": "osint",
+      "action": "finding",
+      "detail": "3 sources, 1 will be downgraded"
+    },
+    {
+      "at": "2024-06-12T15:00:14.000Z",
+      "agent": "analyst",
+      "action": "notes.ready",
+      "detail": "Mock summary"
+    },
+    {
+      "at": "2024-06-12T15:00:15.000Z",
+      "agent": "fact-checker",
+      "action": "downgrade",
+      "detail": "e-post-seed is an anonymous thread"
+    }
+  ]
+}
