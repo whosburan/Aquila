@@ -1,4 +1,5 @@
 import { continueCase, logInstruction, MAX_INSTRUCTION } from "@/agents/follow-up";
+import { limitMessage, takeRun } from "@/agents/run-limit";
 import { hasPrivateMarker } from "@/agents/text";
 import { SSE_EVENTS, type SsePayload } from "@/contracts/events";
 import { caseSchema } from "@/contracts/schemas";
@@ -26,6 +27,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   let caseId = id;
   if (id === "demo") {
+    const wait = takeRun();
+    if (wait > 0) return NextResponse.json({ error: limitMessage(wait) }, { status: 429 });
     const copied = copyDemo();
     if (!copied) return NextResponse.json({ error: "The demo case could not be copied." }, { status: 500 });
     caseId = copied;
@@ -36,6 +39,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const quiet = last?.event === "agent.event" ? Date.now() - Date.parse(last.data.event.at) : 0;
     if (!isFinished(events) && quiet < STALE_MS)
       return NextResponse.json({ error: "The agents are still working. Wait until they are done." }, { status: 409 });
+    const wait = takeRun();
+    if (wait > 0) return NextResponse.json({ error: limitMessage(wait) }, { status: 429 });
   }
 
   // Written before the answer goes out, so the page finds the case running when it reconnects.

@@ -1,4 +1,5 @@
 import { runCase } from "@/agents/orchestrator";
+import { limitMessage, takeRun } from "@/agents/run-limit";
 import { chainSchema } from "@/contracts/schemas";
 import { listEvents, markError, createCase } from "@/db/cases";
 import { NextResponse } from "next/server";
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
     chains: [...new Set(parsed.data.chains)],
     depth: parsed.data.depth,
   };
+  const wait = takeRun();
+  if (wait > 0) return NextResponse.json({ error: limitMessage(wait) }, { status: 429 });
   const created = createCase(seed);
   const task = runCase(seed, created.id)
     .catch((error: unknown) => {

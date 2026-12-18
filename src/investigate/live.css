@@ -93,3 +93,18 @@
 @media (max-width: 1099px) { .ov { grid-template-columns: minmax(0, 1fr); } .fd { height: 420px; } .ov-wait { min-height: 360px; } }
 @media (max-width: 599px) { .pg-head { flex-wrap: wrap; } .pg-head p { flex: 1 1 100%; } .pg-stages { flex-direction: column; gap: 8px; } }
 @media (max-width: 720px) { .ov .aqm { height: 440px; } }
+
+/* Finished traces in the sidebar. */
+.inv-side .inv-nav { flex: none; }
+.st { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #eaeaea; }
+.st h2 { margin: 0; padding: 0 10px; color: #666; font-size: 12px; font-weight: 500; }
+.st ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.st a { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid transparent; border-radius: 6px; color: #262626; text-decoration: none; }
+.st a:hover { background: #f2f2f2; }
+.st a[aria-current="page"] { border-color: #eaeaea; background: #fff; }
+.st a:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 1px; }
+.st code { font-family: var(--font-geist-mono), monospace; font-size: 13px; }
+.st a > span { display: flex; justify-content: space-between; gap: 8px; color: #666; font-size: 12px; line-height: 1.35; }
+.st em { overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.st time { flex: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) { .st { display: none; } }

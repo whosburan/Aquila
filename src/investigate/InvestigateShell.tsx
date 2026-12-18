@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { TraceBox } from "@/board/startTrace";
 import { ThemeToggle } from "@/board/ThemeToggle";
+import { SavedTraces } from "@/investigate/TraceHistory";
 import { shortAddr } from "@/investigate/ui";
+import "@/investigate/live.css";
 
 const SHELL_CSS = `
 .inv-shell {
@@ -410,6 +412,7 @@ export function InvestigateShell({
             </li>
           )}
         </ul>
+        <SavedTraces current={id} />
       </nav>
       <div className="inv-col">
         <header className="inv-top">

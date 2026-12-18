@@ -492,6 +492,28 @@
 :root[data-theme="dark"] .inv-shell .fd-ask-error {
     color: #e0786f
 }
+:root[data-theme="dark"] .inv-shell .st {
+    border-top: 1px solid #1f1f1f
+}
+:root[data-theme="dark"] .inv-shell .st h2 {
+    color: #999999
+}
+:root[data-theme="dark"] .inv-shell .st a {
+    color: #d9d9d9
+}
+:root[data-theme="dark"] .inv-shell .st a:hover {
+    background: #0d0d0d
+}
+:root[data-theme="dark"] .inv-shell .st a[aria-current="page"] {
+    border-color: #1f1f1f;
+    background: #000000
+}
+:root[data-theme="dark"] .inv-shell .st a:focus-visible {
+    outline: 2px solid #5c5c5c
+}
+:root[data-theme="dark"] .inv-shell .st a > span {
+    color: #999999
+}
 /*  from src/investigate/overview/mindmap.css  */
 :root[data-theme="dark"] .inv-shell .aqm {
     background-color: #0a0a0a;

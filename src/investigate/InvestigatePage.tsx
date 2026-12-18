@@ -8,6 +8,7 @@ import { AgentFeed } from "@/investigate/AgentFeed";
 import { InvestigateShell } from "@/investigate/InvestigateShell";
 import NotesTab from "@/investigate/NotesTab";
 import { ProgressCard, useProgress } from "@/investigate/ProgressCard";
+import { saveTrace } from "@/investigate/savedTraces";
 import { useStable } from "@/investigate/stable";
 import { ReviewProvider, type Decision } from "@/investigate/review";
 import { SelectionProvider } from "@/investigate/selection";
@@ -16,7 +17,7 @@ import { MonoAddr, RiskTag } from "@/investigate/ui";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import "@/investigate/live.css";
-import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 const PAGE_CSS = `
 .inv-page {
@@ -402,6 +403,12 @@ export default function InvestigatePage({ id }: { id: string }) {
 
   const subject = inv.wallets.find((wallet) => wallet.id === inv.subjectWalletId);
   const address = subject?.address ?? view.seed.address;
+  const known = subject && !["Traced wallet", "Unlabeled wallet"].includes(subject.label) ? subject.label : "";
+  const endedAt = view.status === "done" && view.log.length > 0 ? Date.parse(view.log[view.log.length - 1].at) : 0;
+  useEffect(() => {
+    // The recording and the sample are always one click away already.
+    if (endedAt > 0 && address && id !== "demo" && id !== "mock") saveTrace({ id, address, name: known, at: endedAt });
+  }, [endedAt, address, id, known]);
   const empty = inv.wallets.length === 0;
   const finished = view.status === "done" || view.status === "error";
   const searching = !finished && inv.flows.length === 0;
